@@ -236,4 +236,4 @@ Bookd is an independent project. It is not affiliated with X Corp.
 
 ## License
 
-Bookd has no license yet, so all rights are reserved by [@t4nmoy](https://github.com/t4nmoy).
+Bookd is available under the [MIT License](LICENSE).

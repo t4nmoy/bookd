@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "description": "Search and organise your X bookmarks. Everything stays on your machine.",
+  "license": "MIT",
   "type": "module",
   "scripts": {
     "build": "wxt build",
