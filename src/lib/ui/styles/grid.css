@@ -1,0 +1,150 @@
+/* The page "Media": the pictures and videos of the library. */
+
+/* Its head stands beside the search box, or under it where that leaves less than 470px. */
+.topbar > .listhead {
+  container: head / inline-size;
+  flex: 1 1 470px;
+  min-width: 0;
+  min-height: 49px;
+  padding-top: 4px;
+}
+
+.topbar__search:not(:last-child) {
+  padding-bottom: 11px;
+}
+
+.tagfilter {
+  display: flex;
+  min-width: 0;
+}
+
+.tagfilter .button--quiet {
+  min-width: 0;
+  max-width: 220px;
+}
+
+.tagfilter__more {
+  font-weight: 600;
+}
+
+.grid {
+  padding: 0 var(--list-end) 0 16px;
+  scrollbar-gutter: stable;
+}
+
+.tile {
+  position: absolute;
+  top: 0;
+  left: 0;
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
+  border: none;
+  background: var(--hover);
+}
+
+.tile img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* The edge of a picture that has the colour of the page. It lies over the picture. */
+.tile::after {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px var(--picture-edge);
+  content: '';
+}
+
+/* The picture that was open last has the focus. */
+.tile:is([aria-current], :focus)::after {
+  box-shadow: inset 0 0 0 3px var(--accent);
+}
+
+.tile:focus-visible {
+  z-index: 1;
+}
+
+.tile__kind {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.tile__kind .lucide {
+  width: 11px;
+  height: 11px;
+  fill: currentColor;
+}
+
+.tile__who {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 22px 8px 6px;
+  overflow: hidden;
+  background: linear-gradient(transparent, var(--picture-shade));
+  color: #fff;
+  font-size: var(--small);
+  opacity: 0;
+  text-align: left;
+  text-overflow: ellipsis;
+  transition: opacity var(--quick);
+}
+
+.tile:is(:hover, :focus-visible) .tile__who {
+  opacity: 1;
+}
+
+.tile:is(:hover, :focus-visible) .tile__kind {
+  opacity: 0;
+}
+
+.listhead__tools:has(.choice) {
+  flex-wrap: wrap;
+  row-gap: 6px;
+}
+
+.listhead__tools .choice {
+  margin-left: 11px;
+}
+
+/* The filters start after the title, so that no name of a tag moves the button that is under the mouse. */
+@container head (min-width: 440px) {
+  .listhead__name {
+    flex: none;
+  }
+
+  .listhead__tools:has(.choice) {
+    flex: 1;
+    flex-wrap: nowrap;
+    order: 0;
+    min-width: 0;
+    margin: 0;
+  }
+}
+
+/* The row gets shorter before it gets a second line. */
+@container head (min-width: 440px) and (max-width: 690px) {
+  .listhead__actions span {
+    display: none;
+  }
+
+  .choice button {
+    padding: 0 8px;
+  }
+}
+
+@container head (min-width: 440px) and (max-width: 580px) {
+  .choice__count {
+    display: none;
+  }
+}
+
+@container list (max-width: 340px) {
+  .choice button {
+    gap: 4px;
+    padding: 0 5px;
+  }
+}

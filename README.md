@@ -1,0 +1,239 @@
+# Bookd
+
+[![Chrome 123 or newer](https://img.shields.io/badge/Chrome-123%2B-4285F4?logo=googlechrome&logoColor=white)](#requirements)
+[![Manifest V3](https://img.shields.io/badge/Manifest-V3-4285F4)](https://developer.chrome.com/docs/extensions/develop/migrate/what-is-mv3)
+[![TypeScript 5.9](https://img.shields.io/badge/TypeScript-5.9-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+
+Search and organise your X bookmarks. Everything stays on your machine.
+
+Bookd is a Chrome extension that copies your X (Twitter) bookmarks into a library in your browser. Find a post by its words, by its meaning, or by the text in its pictures. Group your posts with tags that Bookd suggests from your own bookmarks. The models run in your browser, so there is no account, no server and no analytics.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/search-dark.webp">
+  <img alt="The Bookd dashboard. A search for “make a database faster” finds four posts about slow Postgres queries, and the first one is open beside the list." src="docs/images/search-light.webp">
+</picture>
+
+> [!NOTE]
+> Bookd is at version 0.1.0 and is not in the Chrome Web Store yet. You build it from source, as [Getting started](#getting-started) shows.
+
+## Contents
+
+- [Features](#features)
+- [Getting started](#getting-started)
+- [Usage](#usage)
+- [Privacy and permissions](#privacy-and-permissions)
+- [How it works](#how-it-works)
+- [Development](#development)
+- [Limitations](#limitations)
+- [Roadmap](#roadmap)
+- [Contributing](#contributing)
+- [Acknowledgements](#acknowledgements)
+- [License](#license)
+
+## Features
+
+- **Search by meaning.** "cheap flights" finds a post about low-cost airlines, even when no word is the same.
+- **Search in pictures.** Bookd reads the words in screenshots and slides. If you turn it on, it also finds a photo by what it shows.
+- **Suggested tags.** Bookd groups posts about the same subject and suggests a tag for each group. You accept, rename or drop it. New bookmarks that fit one of your tags get it automatically.
+- **Tags by hand.** Drag a post onto a tag, or select many posts at once. Rename and merge tags, or split a long one into short ones.
+- **Notes.** Write a note on any post. Search finds it too.
+- **Media.** See every picture and video of your bookmarks on one page, filter them by tag, and download one or all of them.
+- **Fast sync.** A post that you bookmark on X in the same Chrome is in Bookd a few seconds later.
+- **A copy that lasts.** A synced post stays in your library when it is gone from X, with small copies of its pictures.
+- **Light and dark themes, and keyboard shortcuts** for the things you do most.
+
+| Suggested tags | Media |
+|---|---|
+| <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/suggested-tags-dark.webp"><img alt="Three suggested tags, each with its number of bookmarks and the buttons Accept and Drop." src="docs/images/suggested-tags-light.webp"></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/media-dark.webp"><img alt="The pictures and videos of all bookmarks in four columns." src="docs/images/media-light.webp"></picture> |
+
+<sub>The posts, people and pictures in these screenshots are made up.</sub>
+
+## Getting started
+
+### Requirements
+
+- Google Chrome 123 or newer, on a desktop computer
+- [Node.js](https://nodejs.org/) 24, with npm
+- An X account that is logged in in the same Chrome
+
+### Install
+
+1. Build the extension:
+
+   ```bash
+   git clone https://github.com/t4nmoy/bookd.git
+   cd bookd
+   npm install
+   npm run build
+   ```
+
+2. Open `chrome://extensions` and turn on **Developer mode**.
+3. Click **Load unpacked** and choose the folder `.output/chrome-mv3`. On a Mac, press <kbd>⌘</kbd> <kbd>Shift</kbd> <kbd>.</kbd> in the dialog to see hidden folders.
+4. Click **Bookd** in the extensions menu (the puzzle piece in the toolbar). The dashboard opens and the first sync starts.
+
+> [!WARNING]
+> Your library belongs to this installation. If you remove the extension or move its folder, you start with an empty library, without your tags and notes. Bookd has no export yet.
+
+### The first run
+
+1. Bookd loads your bookmarks from X, through an X tab that it opens in the background if you have none. It waits a moment between pages so that X does not limit your account. You can read and search what is there already.
+2. It downloads the model for search by meaning: 110 MB, once.
+3. It reads your bookmarks and suggests the first tags. This needs a library of at least 50 bookmarks.
+
+### Update
+
+```bash
+git pull
+npm install
+npm run build
+```
+
+Then click the reload button of Bookd on `chrome://extensions`. Your library stays.
+
+## Usage
+
+### Search
+
+One search box covers all of these. The button in the box, **Search in**, turns each one on or off.
+
+| Search in | What it finds | Default |
+|---|---|---|
+| Words in the post | Words in the post, in its links and in your note | On |
+| Text in pictures | Words inside a screenshot or a slide | On |
+| Similar meaning | Posts about the same thing in other words | On |
+| What pictures show | A photo of a red car, for "a red car" | Off: downloads 154 MB, once |
+
+### Keyboard shortcuts
+
+| Key | What it does |
+|---|---|
+| <kbd>/</kbd> | Search |
+| <kbd>↑</kbd> <kbd>↓</kbd> | Previous or next post |
+| <kbd>t</kbd> | Tag the open post |
+| <kbd>o</kbd> | Open the post on X |
+| <kbd>Shift</kbd> <kbd>?</kbd> | Show all shortcuts |
+
+## Privacy and permissions
+
+- **Your library stays in your browser.** Posts, tags, notes and search data are in Chrome's own storage. No bookmark, search or note is sent anywhere.
+- **Bookd only reads from X.** It never posts, and never adds or removes a bookmark there.
+- **Your X login stays with X.** Bookd does not read your password or your login cookie. X wants a security token (the cookie `ct0`) with each request. Bookd reads it for that one request, sends it only to `x.com`, and never stores it.
+
+Bookd sends requests to these hosts and to no others:
+
+| Host | What for |
+|---|---|
+| `x.com` | The list of your bookmarks |
+| `pbs.twimg.com` | Pictures and avatars |
+| `video.twimg.com` | Videos that you open or download |
+| `huggingface.co` and its file servers | The files of the models, once |
+
+Chrome gives Bookd these permissions:
+
+| Permission | Why Bookd needs it |
+|---|---|
+| Access to `x.com` | To sync your bookmarks |
+| Access to `api.x.com` | To notice that you bookmarked a post. Bookd sends no request there |
+| Access to `pbs.twimg.com` | To read the text in pictures and to keep small copies |
+| `webRequest` | To see which request X's page uses for bookmarks, and when you add one |
+| `storage`, `unlimitedStorage` | To keep your library, your settings and the models |
+| `offscreen` | To run the models outside the page, so that the page stays fast |
+| `downloads` | To save pictures and videos that you download |
+
+## How it works
+
+```mermaid
+flowchart LR
+  X(["x.com"]) --> CS["Content<br/>script"]
+  CS --> SW["Service<br/>worker"]
+  SW --> DB[("Library<br/>IndexedDB")]
+  DB <--> UI["Dashboard"]
+  DB <--> OFF["Offscreen<br/>document"]
+```
+
+| Part | Job |
+|---|---|
+| Content script on `x.com` | Asks X for your bookmarks, one page at a time |
+| Service worker | Runs the sync and saves each page of bookmarks |
+| Offscreen document | Runs the models, reads the text in pictures and suggests tags |
+| Dashboard | Shows the library, searches by words, and saves your tags and notes. For a search by meaning it asks the offscreen document |
+
+Bookd is built with [WXT](https://wxt.dev/), React, TypeScript, [Dexie](https://dexie.org/), [MiniSearch](https://lucaong.github.io/minisearch/), [Transformers.js](https://huggingface.co/docs/transformers.js), [Tesseract.js](https://github.com/naptha/tesseract.js) and [Base UI](https://base-ui.com/). [CLAUDE.md](CLAUDE.md) describes the architecture in detail, with the rules that the code keeps.
+
+## Development
+
+| Command | What it does |
+|---|---|
+| `npm run build` | Builds the extension into `.output/chrome-mv3` |
+| `npm run zip` | Builds it and packs it into a ZIP file |
+| `npm run compile` | Checks the types |
+| `npm test` | Runs the unit tests |
+| `npm run e2e` | Builds a separate copy and runs the browser tests, in about 8 minutes |
+
+The browser tests need two downloads, once:
+
+```bash
+npm run e2e:browser   # Chromium for Playwright
+npm run e2e:model     # the two models, 266 MB
+```
+
+They run against a local stand-in for X with made-up posts, so no test asks the real X.
+
+```text
+src/
+  entrypoints/    The four parts of the extension: thin files that connect the code of lib/
+  lib/
+    background/   The service worker and the sync
+    db/           The library: its stores and everything that changes them
+    embed/        The models
+    images/       The text in pictures
+    indexer/      The work on new bookmarks, one job at a time
+    media/        The download of pictures and videos
+    search/       Search by words and by meaning
+    sync/         The pace and the steps of a sync
+    tags/         Suggested and automatic tags
+    testing/      Helpers of the unit tests
+    ui/           The dashboard
+    x/            Requests to X and the reading of its answers
+e2e/              Browser tests, with the stand-in for X
+tools/            Scripts that measure the limits of search and tags
+```
+
+Unit tests are next to the code that they test.
+
+## Limitations
+
+- **English works best.** The models and the reader of text in pictures know only English. Search by words also finds posts in other languages.
+- **X can break the sync.** Bookd uses the same request as X's own bookmarks page, not the official API. When X changes that page, the sync can stop until Bookd gets an update. Your library and its search still work.
+- **Desktop Chrome only.** Other browsers are not tested.
+
+## Roadmap
+
+- Export and import of the library
+- Search in the pages that a post links to, off until you turn it on
+- Related bookmarks and duplicates
+- A settings page
+
+## Contributing
+
+Report bugs and ask questions in the [issues](https://github.com/t4nmoy/bookd/issues). For a larger change, open an issue before you write code.
+
+Before you open a pull request:
+
+1. Read [CLAUDE.md](CLAUDE.md), and the `CLAUDE.md` in the folder that you change.
+2. Add tests next to the code. Use made-up posts only, never real ones.
+3. Run `npm run compile` and `npm test`. Run `npm run e2e` when the change is visible in the browser.
+
+Ask first about a new permission, a new host or a new package.
+
+## Acknowledgements
+
+- [bge-base-en-v1.5](https://huggingface.co/BAAI/bge-base-en-v1.5) by BAAI, for search by meaning and for tags
+- [CLIP](https://github.com/openai/CLIP) by OpenAI, for what pictures show
+- [Tesseract](https://github.com/tesseract-ocr/tesseract), for the text in pictures
+
+Bookd is an independent project. It is not affiliated with X Corp.
+
+## License
+
+Bookd has no license yet, so all rights are reserved by [@t4nmoy](https://github.com/t4nmoy).

@@ -1,0 +1,5 @@
+{
+  "extends": "./.wxt/tsconfig.json",
+  "compilerOptions": { "allowImportingTsExtensions": true, "jsx": "react-jsx" },
+  "exclude": ["spikes", "e2e", "tools", ".output", ".cache", "node_modules"]
+}

@@ -1,0 +1,11 @@
+# Browser tests
+
+`e2e/fixtures.ts` starts Playwright's Chromium with the built extension. The flag `--host-resolver-rules` sends every host name to `e2e/fake-x/server.ts`, which plays x.com, X's two media hosts and `huggingface.co` with made-up posts and the local copies of the models.
+
+- A request for a host that the stand-in does not play is listed in `fakeX.strangers`.
+- `fakeX.pictures` says which picture has words in it (`e2e/fake-x/words.png`), which one is a bar chart (`chart.png`) and which one X no longer has. Every other picture is one pixel, and the reader reads those too. Every video is a few bytes that no player can play.
+- Chrome's window for a folder cannot be used in a test. `stubFolder` in `e2e/media.spec.ts` puts a folder of the browser's own storage in its place.
+- `fakeX.log` tells the extension's requests from those of X's page by the missing `x-client-transaction-id` header (`own`).
+- The posts and searches of the meaning tests are in `e2e/meaning-posts.ts`. They are tuned for the model in use: `tools/meaning-floor.ts --check` also checks them.
+- A test that scrolls the list by script scrolls between two frames, in a timer task (`scroll` in `e2e/list.spec.ts`). A `scrollBy` inside `requestAnimationFrame` comes after the browser told the page the scroll position of that frame: the list library then corrects from the older position, and the step is lost.
+- The posts of the proposal tests are in `e2e/tag-posts.ts`: three subjects of eight posts and thirty posts about other things. Four Postgres posts say `#performance`, which gives a further tag, and four say `#sql`, which means the same as the main tag and gives none. `tools/tag-limits.ts --check` checks them. The test browser has no built-in model, so a proposal there has a word of its bookmarks for a name.

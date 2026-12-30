@@ -1,0 +1,172 @@
+/* The width of the list. The search box has it on every page. */
+.app,
+.topbar__search {
+  --list: clamp(max(var(--list-min), var(--room) * 0.25), var(--room) * var(--share), min(var(--room) * 0.6, var(--room) - var(--post-min)));
+}
+
+.app {
+  --side: clamp(200px, var(--sidebar), min(360px, 100% - var(--list-min) - var(--post-min)));
+  --room: (100% - var(--side));
+  --share: 0.4;
+  --list-min: 360px;
+  --post-min: 400px;
+
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--side) var(--list) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  max-width: var(--page-max);
+  height: 100%;
+  margin: 0 auto;
+  /* The edges of the page. In a window that is not wider they are outside it. */
+  box-shadow: 0 0 0 1px var(--line);
+}
+
+.app[data-sidebar='strip'] {
+  --side: 56px;
+}
+
+/* Each part has its own column: the open sidebar over the list is in none. */
+.side {
+  grid-area: 1 / 1;
+}
+
+.main {
+  container: list / inline-size;
+  position: relative;
+  display: flex;
+  grid-area: 1 / 2;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  border-right: 1px solid var(--line);
+}
+
+.panel {
+  container: post / inline-size;
+  grid-area: 1 / 3;
+}
+
+/* More of it is over the part after the border: the part before has its scrollbar there. */
+.divider {
+  position: relative;
+  z-index: 6;
+  grid-area: 1 / 3;
+  justify-self: start;
+  width: 9px;
+  margin-left: -4px;
+  cursor: col-resize;
+  touch-action: none;
+  user-select: none;
+}
+
+.divider[data-for='sidebar'] {
+  grid-area: 1 / 2;
+}
+
+.divider::after {
+  position: absolute;
+  inset: 0 auto 0 2px;
+  width: 2px;
+  background: transparent;
+  content: '';
+  transition: background var(--quick);
+}
+
+.divider:is(:hover, :active, :focus-visible)::after {
+  background: var(--accent);
+}
+
+.divider:focus-visible {
+  outline: none;
+}
+
+.app__shade {
+  position: absolute;
+  z-index: 19;
+  inset: 0;
+  background: var(--shade);
+}
+
+.app--bare {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  place-items: center;
+  box-shadow: none;
+}
+
+.app--bare .main {
+  --list-end: 16px;
+  grid-column: 1;
+  width: min(520px, 100%);
+  border: none;
+}
+
+@media (min-width: 1800px) {
+  .app {
+    --share: 0.44;
+  }
+}
+
+@media (max-width: 999px) {
+  .app {
+    --list-min: 264px;
+    --post-min: 360px;
+  }
+}
+
+@container list (max-width: 379px) {
+  .row__handle:not(:has(mark)) {
+    display: none;
+  }
+}
+
+/* The name needs the room, and the opened post has the date. */
+@container list (max-width: 340px) {
+  .row__date {
+    display: none;
+  }
+}
+
+@media (max-width: 679px) {
+  .app[data-sidebar='strip'] {
+    grid-template-columns: 56px minmax(0, 1fr);
+  }
+
+  .panel {
+    grid-area: 1 / 2;
+  }
+
+  .divider {
+    display: none;
+  }
+
+  .main {
+    border: none;
+  }
+
+  .app[data-open] .main,
+  .app:not([data-open]) .panel,
+  .panel__close {
+    display: none;
+  }
+}
+
+@media (min-width: 680px) {
+  .panel__back {
+    display: none;
+  }
+
+  .app[data-layout='media'] .main {
+    grid-column: 2 / -1;
+    border-right: none;
+  }
+
+  .app[data-layout='media'] .topbar__search {
+    --room: 100%;
+    /* The list has a border of 1px. The title that can follow has 16px on its left. */
+    width: calc(var(--list) - 17px);
+    padding-right: calc(var(--list-end) - 16px);
+  }
+}
+

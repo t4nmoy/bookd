@@ -1,0 +1,19 @@
+# Packages and build output
+node_modules/
+.output/
+.wxt/
+dist/
+stats.html
+web-ext.config.ts
+*.log
+
+# Downloaded browsers and models for local tests
+.cache/
+
+.DS_Store
+.idea/
+.vscode/
+
+# Playwright
+test-results/
+playwright-report/

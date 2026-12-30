@@ -1,0 +1,11 @@
+# The library
+
+Before a change of `proposals.ts`, or of `addAutoTags` and `splitTag` in `tags.ts`, read `src/lib/tags/CLAUDE.md`.
+
+- **Stores** (version 3 of the database): `tags`, `bookmarkTags`, and `tagRejections` for a tag that the user took off a bookmark. Bookd never puts such a tag back by itself: `addAutoTags` reads `tagRejections`, and so do `acceptProposal` and `splitTag` (through `putAutoTag`), and `mergeTags` carries the rows of the merged tag over to the tag that stays. "Accept" also writes rows, for what the user took off on the card of the proposal (`refuseTag`).
+- **One transaction for one action of the user.** A move, a merge, a removal: all of it is saved, or nothing.
+- **No row without its bookmark and its tag.** `countLists` gets "Untagged" as all bookmarks minus the tagged ones. `addTag` checks that the bookmark and the tag exist.
+- **"With notes"** is the view `notes`, over the index on `note`: `withNote` in `lib/db/list.ts` says which bookmarks have a note, for the list, its count and the search. `setNote` saves a note of spaces alone as no note. The rows of this list alone show their note (`showNotes` in `BookmarkList`).
+- **Many IDs: no `anyOf`.** `anyOf` with thousands of IDs is one step of a cursor for each ID: 4 seconds for 5,000 in the test database. A function that gets a list of bookmark IDs reads every key of the store once and filters (`knownIds` in `lib/db/list.ts`), or asks for the rows by their keys (`bulkGet`, as `take` in `lib/db/tags.ts`). For the same reason a list is read forwards and turned (`listIds`).
+- **The colour of a tag** is `Tag.color`, a number for `[data-color]`. `ensureTag` gives a new tag the colour that is used least, and `colorTags` gives one to the tags of an older library.
+- **Undo** (`lib/db/tag-undo.ts`, `UndoBar.tsx`). A change of tags reads the rows of the bookmarks and tags that it touches, writes, and gives a function that puts those rows back, `tagRejections` too. Other tags of the bookmark stay as they are. A removal, a delete and a merge ask first and have no undo. A change of a proposal (a bookmark out, a further tag off a bookmark or left out) returns the proposal from before, and `restoreProposal` puts it back with the names that it has now and without the bookmarks that left the library. "Accept" and "Drop" end that undo and have none.

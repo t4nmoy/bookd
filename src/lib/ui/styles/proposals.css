@@ -1,0 +1,275 @@
+.proposals__intro {
+  margin-top: -8px;
+  padding: 0 var(--list-end) 14px 16px;
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+  font-size: var(--label);
+  text-wrap: pretty;
+}
+
+.proposals {
+  flex: 1;
+  min-height: 0;
+  padding: 12px var(--list-end) 24px 16px;
+  overflow-y: auto;
+}
+
+.proposals__hint {
+  margin: 4px 0 12px;
+  color: var(--muted);
+  font-size: var(--label);
+}
+
+.proposal {
+  margin-bottom: 12px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-large);
+  background: var(--raised);
+}
+
+.proposal__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.proposal__name,
+.proposal__extraname {
+  min-width: 0;
+  min-height: 24px;
+  padding: 0;
+  border: none;
+  background: none;
+  font-weight: 600;
+}
+
+.proposal__name {
+  font-size: var(--body);
+}
+
+.proposal__extraname {
+  font-size: var(--label);
+}
+
+.proposal__name span,
+.proposal__extraname span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.proposal .lucide-pencil,
+.proposalpage .lucide-pencil {
+  width: 13px;
+  height: 13px;
+  color: var(--muted);
+}
+
+/* The letters stay in their place, and the line keeps its height. */
+.proposal__head .namefield {
+  max-width: 360px;
+  margin: -2px 0 -2px -7px;
+  font-size: var(--body);
+  font-weight: 600;
+}
+
+/* The whole chip is the field. */
+.proposal__extra:has(.namefield) {
+  border: 1px solid var(--accent);
+  background: var(--field);
+  box-shadow: var(--focus-ring);
+}
+
+.proposal__extra .namefield {
+  font-size: var(--label);
+  font-weight: 600;
+}
+
+.proposal__extra .namefield input {
+  field-sizing: content;
+  min-width: 80px;
+  height: 24px;
+  padding: 0;
+  border: none;
+  background: none;
+  box-shadow: none;
+}
+
+.proposal__name:hover .lucide-pencil,
+.proposal__extraname:hover .lucide-pencil,
+.proposalpage__rename:hover .lucide-pencil {
+  color: var(--accent);
+}
+
+.proposal__count {
+  color: var(--muted);
+  font-size: var(--label);
+  white-space: nowrap;
+}
+
+/* The tags that go only on a part of the group. */
+.proposal__further {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  margin-top: 6px;
+}
+
+.proposal__label {
+  color: var(--muted);
+  font-size: var(--label);
+}
+
+.proposal__extras {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.proposal__extra {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  padding: 0 4px 0 8px;
+  border: 1px dashed var(--field-line);
+  border-radius: var(--radius);
+}
+
+.proposal__some {
+  color: var(--muted);
+  font-size: var(--small);
+}
+
+.proposal__extra .tag__remove {
+  margin-right: 0;
+}
+
+.proposal__samples {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 10px -8px 8px;
+  padding: 0;
+  list-style: none;
+}
+
+.proposal__sample {
+  display: block;
+  width: 100%;
+  min-height: 0;
+  padding: 8px;
+  overflow: hidden;
+  border: none;
+  background: none;
+  font-size: var(--body);
+  text-align: left;
+  text-overflow: ellipsis;
+}
+
+.proposal__sample:hover {
+  background: var(--hover);
+}
+
+.proposal__sample[aria-current] {
+  background: var(--selected);
+}
+
+.proposal__handle,
+.proposal__which {
+  color: var(--muted);
+}
+
+.proposal__which {
+  display: block;
+  font-size: var(--small);
+}
+
+.proposal__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.proposal__choice {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
+}
+
+/* Its box starts where those of the posts do. */
+.proposal__more {
+  margin-left: -8px;
+  padding: 0 7px;
+}
+
+.proposalpage {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.proposalpage__back {
+  align-self: flex-start;
+  margin: 8px 0 0 5px;
+}
+
+.proposalpage .listhead {
+  min-height: 0;
+  padding-block: 2px 14px;
+}
+
+.proposalpage .listhead__actions {
+  gap: 8px;
+}
+
+/* The name cuts itself: the title must not cut the ring of the button and of the field. */
+.proposalpage .listhead__title {
+  overflow: visible;
+}
+
+.proposalpage__rename {
+  max-width: 100%;
+  min-height: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  font-size: inherit;
+  letter-spacing: inherit;
+}
+
+.proposalpage__rename span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.proposalpage .listhead__title .namefield {
+  margin: -4px 0 -4px -7px;
+}
+
+.proposalpage .listhead__title .namefield input {
+  field-sizing: content;
+  min-width: 200px;
+  height: calc(1.3em + 8px);
+}
+
+.proposalpage .proposal__further {
+  margin-top: -6px;
+  padding: 0 var(--list-end) 14px 16px;
+}
+
+/* No higher than the first line of the row, or it covers the text under it. */
+.proposalpage__out {
+  min-height: 24px;
+}
+
+.proposalpage__out:not(:disabled):hover {
+  color: var(--danger);
+}

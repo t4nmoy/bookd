@@ -1,0 +1,218 @@
+/* The open picture of the page "Media", with its post beside it. It lies over the grid, whose pictures keep their places. */
+.viewer {
+  z-index: 5;
+  display: grid;
+  grid-area: 1 / 2 / auto / -1;
+  grid-template-columns: minmax(0, 1fr) clamp(320px, 33%, 400px);
+  min-width: 0;
+  min-height: 0;
+  background: var(--bg);
+  animation: viewer-in var(--quick);
+}
+
+@keyframes viewer-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.viewer__stage {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 24px 24px 10px;
+  outline: none;
+}
+
+.viewer__room {
+  position: relative;
+  display: grid;
+  flex: 1;
+  place-items: center;
+  min-height: 0;
+  container-type: size;
+}
+
+/* As large as the room allows, but not larger than the picture itself. */
+.viewer__frame {
+  position: relative;
+  width: min(var(--width) * 1px, 100cqw, 100cqh * var(--width) / var(--height));
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: var(--hover);
+  aspect-ratio: var(--width) / var(--height);
+}
+
+.viewer__frame > img,
+.viewer__frame video,
+.viewer__frame .media__still img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.viewer__frame > :not(img) {
+  position: absolute;
+  inset: 0;
+}
+
+.viewer__frame::after {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px var(--picture-edge);
+  content: '';
+  pointer-events: none;
+}
+
+.viewer__frame .gallery {
+  --yarl__color_backdrop: transparent;
+}
+
+.viewer__frame .gallery__panel {
+  height: 100%;
+}
+
+/* The frame cuts the corners. */
+.viewer__frame .gallery__panel .yarl__container {
+  border-radius: 0;
+}
+
+/* The gallery limits a picture to the size of its file. A small copy in the place of a lost file must fill the frame too. */
+.viewer__frame .gallery__panel .yarl__slide_image {
+  width: 100%;
+  max-width: none !important;
+  height: 100%;
+  max-height: none !important;
+}
+
+.viewer__frame .yarl__slide_loading {
+  display: none;
+}
+
+.viewer__step {
+  position: absolute;
+  top: 50%;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  min-height: 0;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: var(--picture-button);
+  color: #fff;
+  translate: 0 -50%;
+}
+
+.viewer__step .lucide {
+  width: 20px;
+  height: 20px;
+}
+
+.viewer__step:not(:disabled):hover {
+  background: var(--picture-shade);
+  color: #fff;
+}
+
+.viewer__step--previous {
+  left: 8px;
+}
+
+.viewer__step--next {
+  right: 8px;
+}
+
+.viewer__stage figcaption {
+  flex: none;
+  max-height: 4.5em;
+  overflow-y: auto;
+  color: var(--muted);
+  font-size: var(--label);
+  overflow-wrap: anywhere;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.viewer__tools {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 2px 8px;
+  min-height: 32px;
+}
+
+.viewer__tools .mediatools {
+  margin: 0;
+}
+
+.viewer__place {
+  color: var(--muted);
+  font-size: var(--label);
+  font-variant-numeric: tabular-nums;
+}
+
+.viewer__side {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  border-left: 1px solid var(--line);
+}
+
+.viewer__side .panel {
+  flex: 1;
+}
+
+.viewer__side .problem {
+  padding-top: 14px;
+}
+
+@media (max-width: 1099px) {
+  .viewer__stage {
+    padding: 16px 16px 8px;
+  }
+}
+
+/* No room for both side by side: the buttons of the post, the picture, and the post under it. */
+@media (max-width: 759px) {
+  .viewer {
+    container: post / inline-size;
+    grid-template: auto auto minmax(0, 3fr) minmax(0, 2fr) / minmax(0, 1fr);
+  }
+
+  .viewer__side,
+  .viewer__side .panel {
+    display: contents;
+    container: none;
+  }
+
+  .viewer__side .problem {
+    grid-area: 1 / 1;
+  }
+
+  .viewer__side .panel__tools {
+    grid-area: 2 / 1;
+  }
+
+  .viewer__stage {
+    grid-area: 3 / 1;
+  }
+
+  .viewer__side .panel__body {
+    grid-area: 4 / 1;
+    border-top: 1px solid var(--line);
+  }
+
+  .viewer__side .undo {
+    grid-area: 4 / 1;
+    align-self: end;
+  }
+}

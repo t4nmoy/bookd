@@ -1,0 +1,79 @@
+:root {
+  color-scheme: light dark;
+
+  --shell: light-dark(#e9efea, #0f1412);
+  --bg: light-dark(#fbfcfb, #151b18);
+  --raised: light-dark(#ffffff, #1d2521);
+  --field: light-dark(#ffffff, #0f1412);
+  /* See-through, so that it shows on the page and on a card. */
+  --hover: light-dark(rgb(20 104 74 / 0.07), rgb(230 236 232 / 0.05));
+  --shell-hover: light-dark(#dde6df, #1a221e);
+  --selected: light-dark(#d9eae0, #20382c);
+
+  --text: light-dark(#15201a, #e6ece8);
+  --muted: light-dark(#54625a, #9daba3);
+  --line: light-dark(#dbe3dd, #29332e);
+  --button-line: light-dark(#acb8b0, #48554e);
+  --field-line: light-dark(#7f8e84, #65746b);
+
+  --accent: light-dark(#14684a, #74d3a4);
+  --on-accent: light-dark(#ffffff, #0c1a13);
+  --danger: light-dark(#b0271d, #f2897f);
+  --on-danger: light-dark(#ffffff, #2a0d0a);
+  --mark: light-dark(#ffe58a, #5f4c00);
+  --shade: light-dark(rgb(21 32 26 / 0.28), rgb(0 0 0 / 0.5));
+  --shadow: 0 1px 2px light-dark(rgb(21 32 26 / 0.12), rgb(0 0 0 / 0.4)), 0 12px 32px light-dark(rgb(21 32 26 / 0.14), rgb(0 0 0 / 0.5));
+  /* On a picture, in both themes: behind white text, under a white icon, and around the picture. */
+  --picture-shade: rgb(0 0 0 / 0.72);
+  --picture-button: rgb(15 20 25 / 0.6);
+  --picture-edge: light-dark(rgb(0 0 0 / 0.08), rgb(255 255 255 / 0.1));
+  /* Around a field with the focus, with a border of the same colour. */
+  --focus-ring: 0 0 0 1px var(--accent);
+
+  --small: 13px;
+  --label: 14px;
+  --body: 15px;
+  --title: 18px;
+  --heading: 22px;
+  --reading: 17px;
+  --sidebar: clamp(240px, 11.25vw, 288px);
+  --page-max: 2560px;
+  /* The right side of the list column: 16px for a scrollbar that lies over the page, and 8px between it and a picture. */
+  --list-end: 24px;
+
+  --radius: 6px;
+  --radius-large: 10px;
+  --quick: 160ms cubic-bezier(0.2, 0.7, 0.3, 1);
+}
+
+/* As many as TAG_COLORS. */
+[data-color='0'] {
+  --ribbon: light-dark(#1a8078, #35b5aa);
+}
+[data-color='1'] {
+  --ribbon: light-dark(#8a4fc4, #b48be3);
+}
+[data-color='2'] {
+  --ribbon: light-dark(#a87408, #dba73a);
+}
+[data-color='3'] {
+  --ribbon: light-dark(#3b6fc8, #7ba6ee);
+}
+[data-color='4'] {
+  --ribbon: light-dark(#c3405a, #ee7f92);
+}
+[data-color='5'] {
+  --ribbon: light-dark(#53822b, #8fc05f);
+}
+[data-color='6'] {
+  --ribbon: light-dark(#c25a21, #ee935d);
+}
+[data-color='7'] {
+  --ribbon: light-dark(#b3439a, #e288cc);
+}
+[data-color='8'] {
+  --ribbon: light-dark(#6a7280, #a4adbb);
+}
+[data-color='9'] {
+  --ribbon: light-dark(#855c3f, #c79b7a);
+}

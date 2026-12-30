@@ -1,0 +1,724 @@
+.topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  padding-top: 12px;
+}
+
+.topbar__search {
+  width: 100%;
+  padding: 0 var(--list-end) 0 16px;
+}
+
+.find {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 38px;
+  padding: 0 6px 0 10px;
+  border: 1px solid var(--field-line);
+  border-radius: var(--radius-large);
+  background: var(--field);
+  color: var(--muted);
+  transition: border-color var(--quick);
+}
+
+.find:focus-within {
+  border-color: var(--accent);
+  box-shadow: var(--focus-ring);
+}
+
+.find__label {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  height: 100%;
+}
+
+.find input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: none;
+  outline: none;
+  background: none;
+  color: var(--text);
+  font: inherit;
+}
+
+.find input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.find input::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+
+.find:focus-within kbd {
+  visibility: hidden;
+}
+
+.find__ways {
+  position: relative;
+}
+
+/* A way of search is off. */
+.find__ways[data-off]::after {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  content: '';
+}
+
+.notebar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  padding: 10px 12px;
+  border-radius: var(--radius-large);
+  background: var(--hover);
+  font-size: var(--label);
+}
+
+.notebar > .lucide-triangle-alert,
+.notebar > .lucide-triangle-exclamation-point {
+  color: var(--danger);
+}
+
+.notebar p {
+  flex: 1 1 200px;
+}
+
+.notebar .bar {
+  flex-basis: 100%;
+}
+
+.syncactions {
+  display: flex;
+  gap: 8px;
+}
+
+.listhead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 12px;
+  min-height: 60px;
+  /* The text of the last button ends in the line of the dates and pictures, not its box. */
+  padding: 15px calc(var(--list-end) - 11px) 15px 16px;
+}
+
+.listhead__name {
+  display: flex;
+  flex: 1;
+  align-items: baseline;
+  gap: 10px;
+  min-width: 0;
+}
+
+.listhead__title {
+  min-width: 0;
+  overflow: hidden;
+  font-size: var(--title);
+  font-weight: 650;
+  letter-spacing: -0.015em;
+  /* The height of a button, so that the title has one place with and without a button beside it. */
+  line-height: 30px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.listhead__count {
+  color: var(--muted);
+  font-size: var(--body);
+  font-variant-numeric: tabular-nums;
+  /* The title must not move when the count comes. */
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.listhead__tools,
+.listhead__actions {
+  display: flex;
+  gap: 2px;
+}
+
+.listhead__tools {
+  order: 1;
+  flex-basis: 100%;
+  margin: 4px 0 -4px -11px;
+}
+
+.listhead__actions > :not(.button--quiet):last-child {
+  margin-right: 11px;
+}
+
+@container list (max-width: 300px) {
+  /* "Accept" and "Accept all" go under a title that leaves them no room. */
+  .listhead:has(.listhead__actions > :not(.button--quiet)) {
+    row-gap: 8px;
+  }
+
+  .listhead:has(.listhead__actions > :not(.button--quiet)) .listhead__name {
+    flex-basis: auto;
+  }
+}
+
+@container list (min-width: 600px) {
+  .listhead__title {
+    font-size: var(--heading);
+  }
+
+  .listhead__tools:not(:has(.choice)) {
+    order: 0;
+    flex-basis: auto;
+    margin: 0;
+  }
+}
+
+.notice,
+.problem {
+  padding: 0 var(--list-end) 14px 16px;
+  color: var(--muted);
+  font-size: var(--label);
+}
+
+.notice:empty {
+  display: none;
+}
+
+.problem {
+  color: var(--danger);
+}
+
+.list {
+  flex: 1;
+  min-height: 0;
+  padding: 0 calc(var(--list-end) - 8px) 8px 8px;
+  overflow-y: auto;
+}
+
+.list,
+.list__empty {
+  border-top: 1px solid var(--line);
+}
+
+.list__space {
+  position: relative;
+  width: 100%;
+}
+
+.list__item {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+}
+
+.list__empty {
+  display: grid;
+  flex: 1;
+  align-content: center;
+  justify-items: center;
+  gap: 12px;
+  padding: 24px;
+  color: var(--muted);
+  text-align: center;
+  text-wrap: balance;
+}
+
+.row {
+  --lines: 2;
+  position: relative;
+  display: flex;
+  gap: 10px;
+  padding: 10px 8px;
+  border-radius: var(--radius-large);
+  cursor: pointer;
+}
+
+.row:hover {
+  background: var(--hover);
+}
+
+.row--open,
+.row--open:hover,
+.row--picked,
+.row--picked:hover {
+  background: var(--selected);
+}
+
+/* While rows are selected, only they are filled. */
+.row[data-picking].row--open {
+  box-shadow: inset 0 0 0 1px var(--field-line);
+}
+
+.row[data-picking].row--open:not(.row--picked) {
+  background: none;
+}
+
+.row[data-dragging] {
+  outline: 2px dashed var(--accent);
+  outline-offset: -2px;
+}
+
+/* What the pointer carries. The room above and before the sign keeps it off the tag under the pointer. */
+.dragged {
+  position: fixed;
+  top: -100px;
+  left: 0;
+  padding: 16px 0 0 16px;
+}
+
+.dragged span {
+  display: block;
+  padding: 3px 9px;
+  border-radius: var(--radius);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: var(--label);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.row__face {
+  display: grid;
+  flex: none;
+  align-self: flex-start;
+}
+
+.row__face > * {
+  grid-area: 1 / 1;
+}
+
+.row__check {
+  position: relative;
+  width: 16px;
+  height: 16px;
+  margin: 8px;
+  accent-color: var(--accent);
+  cursor: pointer;
+  opacity: 0;
+}
+
+/* A click anywhere on the profile picture is a click on the checkbox. */
+.row__check::after {
+  position: absolute;
+  inset: -8px;
+  content: '';
+}
+
+.row:is(:hover, [data-picking]) .row__check,
+.row__check:focus-visible {
+  opacity: 1;
+}
+
+.row:is(:hover, [data-picking]) .avatar:not(:only-child),
+.avatar:has(+ .row__check:focus-visible) {
+  visibility: hidden;
+}
+
+.row__main {
+  flex: 1;
+  min-width: 0;
+}
+
+.row__open:focus-visible {
+  outline: none;
+}
+
+.row:has(.row__open:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.row__head {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  font-size: var(--label);
+}
+
+.row__name {
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.row__handle {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.row__date {
+  margin-left: auto;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.row__article,
+.row__text,
+.row__found {
+  display: -webkit-box;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+}
+
+.row__article {
+  margin-top: 2px;
+  font-weight: 600;
+  -webkit-line-clamp: 2;
+}
+
+.row__text {
+  margin-top: 2px;
+  text-wrap: pretty;
+  -webkit-line-clamp: var(--lines);
+}
+
+.row__why {
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: var(--label);
+}
+
+.row__reason {
+  display: flex;
+  gap: 6px;
+}
+
+.row__reason .lucide {
+  width: 14px;
+  height: 14px;
+  margin-top: calc((1lh - 14px) / 2);
+}
+
+/* The name of the place, apart from the text that was found there. */
+.row__reason:not(:last-child) {
+  color: var(--text);
+  font-size: var(--small);
+  font-weight: 600;
+}
+
+.row__found {
+  -webkit-line-clamp: 2;
+}
+
+.row__found mark {
+  color: var(--text);
+}
+
+.row__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.row__host {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: var(--small);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* On the row under the pointer or with the focus, over the date. */
+.row__quick {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: flex;
+  border-radius: var(--radius);
+  background: var(--raised);
+  box-shadow: var(--shadow);
+  opacity: 0;
+  transition: opacity var(--quick);
+}
+
+.row:hover .row__quick,
+.row__quick:focus-within,
+.row:has(.row__open:focus-visible) .row__quick,
+.row__quick:has([data-popup-open]) {
+  opacity: 1;
+}
+
+/* A tag now goes on every selected row, from the bar. */
+.row[data-picking] .row__quick {
+  visibility: hidden;
+}
+
+@media (hover: none) {
+  .row__quick {
+    position: static;
+    align-self: flex-start;
+    background: none;
+    box-shadow: none;
+    opacity: 1;
+  }
+}
+
+.thumb {
+  position: relative;
+  flex: none;
+  width: 64px;
+  height: 64px;
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: var(--line);
+}
+
+.thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* A white picture needs an edge on a white page. */
+.thumb::after {
+  position: absolute;
+  inset: 0;
+  border: 1px solid light-dark(rgb(0 0 0 / 0.1), rgb(255 255 255 / 0.1));
+  border-radius: inherit;
+  content: '';
+}
+
+.thumb__badge {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  padding: 0 5px;
+  border-radius: 4px;
+  background: var(--picture-shade);
+  color: #fff;
+  font-size: var(--small);
+  line-height: 17px;
+}
+
+.thumb__play {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+
+.thumb__play .lucide {
+  width: 26px;
+  height: 26px;
+  padding: 7px 6px 7px 8px;
+  border-radius: 50%;
+  background: var(--picture-shade);
+  color: #fff;
+  fill: currentColor;
+}
+
+@container list (min-width: 520px) {
+  .row {
+    --lines: 3;
+  }
+
+  .thumb {
+    width: 92px;
+    height: 76px;
+  }
+}
+
+@container list (min-width: 720px) {
+  .thumb {
+    width: 124px;
+    height: 84px;
+  }
+}
+
+.selbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px;
+  padding: 8px;
+  border-top: 1px solid var(--line);
+  background: var(--raised);
+}
+
+.selbar__count {
+  padding: 0 8px;
+  font-size: var(--label);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.selbar .button--quiet {
+  padding: 0 7px;
+}
+
+.selbar .button--remove {
+  margin-left: auto;
+}
+
+/* Over the end of the list, so that the list does not move. */
+.undo {
+  position: relative;
+  z-index: 5;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  height: 0;
+}
+
+.undo__line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: calc(100% - 32px);
+  margin: 0 16px 12px;
+  padding: 4px 4px 4px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-large);
+  background: var(--raised);
+  box-shadow: var(--shadow);
+  font-size: var(--label);
+  animation: rise var(--quick);
+}
+
+.undo__text {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow-wrap: anywhere;
+}
+
+.undo__line .button--quiet {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(8px);
+    opacity: 0;
+  }
+}
+
+.first {
+  margin: 4px var(--list-end) 12px 16px;
+  padding: 12px;
+  border-radius: var(--radius-large);
+  background: var(--hover);
+}
+
+.first__title {
+  font-size: var(--body);
+  font-weight: 600;
+}
+
+.first__text {
+  margin-top: 4px;
+  color: var(--muted);
+}
+
+.first .syncactions {
+  margin-top: 10px;
+}
+
+.first__steps {
+  display: grid;
+  gap: 8px;
+  margin: 12px 0 0;
+  padding: 0;
+  font-size: var(--label);
+  list-style: none;
+}
+
+.first__steps li {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr) auto;
+  gap: 4px 8px;
+  align-items: center;
+}
+
+.first__steps li[data-state='next'] {
+  color: var(--muted);
+}
+
+.first__steps li[data-state='done'] .lucide {
+  color: var(--accent);
+}
+
+.first__steps li[data-state='stopped'] .lucide {
+  color: var(--danger);
+}
+
+.first__steps li[data-state='now'] .lucide {
+  color: var(--accent);
+  animation: turn 1.1s linear infinite;
+}
+
+.first__detail {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.first__steps .bar {
+  grid-column: 2 / -1;
+}
+
+.skeleton {
+  flex: 1;
+  min-height: 0;
+  padding: 0 var(--list-end) 0 16px;
+  overflow: hidden;
+}
+
+.skeleton__row {
+  display: flex;
+  gap: 10px;
+  padding: 10px 0;
+}
+
+.skeleton__row > span {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--line);
+}
+
+.skeleton__row > div {
+  display: grid;
+  flex: 1;
+  gap: 8px;
+  padding-top: 4px;
+}
+
+.skeleton__row i {
+  height: 9px;
+  border-radius: 5px;
+  background: var(--line);
+}
+
+.skeleton__row i:first-child {
+  width: 40%;
+}
+
+.skeleton__row i:last-child {
+  width: 72%;
+}

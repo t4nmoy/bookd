@@ -1,0 +1,347 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  /* On the body, not on :root: the body of an extension page starts with a smaller font size of its own. */
+  font: var(--body)/1.45 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+
+h1,
+h2,
+p {
+  margin: 0;
+}
+
+strong {
+  font-weight: 600;
+}
+
+a {
+  color: var(--accent);
+}
+
+mark {
+  border-radius: 2px;
+  background: var(--mark);
+  color: inherit;
+}
+
+.lucide {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  stroke-width: 1.8;
+}
+
+:focus-visible {
+  border-radius: var(--radius);
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+button,
+.button--quiet {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 30px;
+  padding: 0 10px;
+  border: 1px solid var(--button-line);
+  border-radius: var(--radius);
+  background: var(--raised);
+  color: inherit;
+  font: inherit;
+  font-size: var(--label);
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--quick),
+    border-color var(--quick),
+    color var(--quick);
+}
+
+button:hover {
+  border-color: var(--field-line);
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+button:disabled:hover {
+  border-color: var(--button-line);
+}
+
+.button--quiet,
+.button--icon {
+  border-color: transparent;
+  background: none;
+  color: var(--muted);
+}
+
+.button--icon {
+  flex: none;
+  width: 28px;
+  min-height: 28px;
+  padding: 0;
+}
+
+.button--quiet:not(:disabled):hover,
+.button--icon:not(:disabled):hover,
+.button--quiet[data-popup-open],
+.button--icon[data-popup-open] {
+  border-color: transparent;
+  background: var(--hover);
+  color: var(--text);
+}
+
+.button--remove:not(:disabled):hover {
+  color: var(--danger);
+}
+
+.choice {
+  display: inline-flex;
+}
+
+.choice button {
+  padding: 0 10px;
+  border-radius: 0;
+  background: none;
+  color: var(--muted);
+}
+
+.choice button:first-child {
+  border-radius: var(--radius) 0 0 var(--radius);
+}
+
+.choice button:last-child {
+  border-radius: 0 var(--radius) var(--radius) 0;
+}
+
+.choice button + button {
+  margin-left: -1px;
+}
+
+.choice button:hover {
+  border-color: var(--button-line);
+  background: var(--hover);
+  color: var(--text);
+}
+
+.choice button[aria-pressed='true'] {
+  background: var(--selected);
+  color: var(--text);
+}
+
+.choice button:focus-visible {
+  z-index: 1;
+}
+
+.choice__count {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.button--main,
+.button--main:hover {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.button--danger,
+.button--danger:hover {
+  border-color: var(--danger);
+  background: var(--danger);
+  color: var(--on-danger);
+}
+
+.button--main:not(:disabled):hover,
+.button--danger:not(:disabled):hover {
+  filter: brightness(1.08);
+}
+
+kbd {
+  display: inline-grid;
+  place-items: center;
+  min-width: 22px;
+  height: 20px;
+  padding: 0 5px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  color: var(--muted);
+  font: inherit;
+  font-size: var(--small);
+}
+
+/* On the page for a screen reader only. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* A name that the user writes in its place. It is on the page only while it has the focus. */
+.namefield {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+
+.namefield input {
+  width: 100%;
+  min-width: 0;
+  height: 28px;
+  padding: 0 6px;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius);
+  outline: none;
+  background: var(--field);
+  box-shadow: var(--focus-ring);
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+}
+
+.namefield input[aria-invalid] {
+  border-color: var(--danger);
+  box-shadow: 0 0 0 1px var(--danger);
+}
+
+.namefield__problem {
+  padding: 5px 7px 4px;
+  color: var(--danger);
+  font-size: var(--small);
+}
+
+.ribbon {
+  flex: none;
+  width: 10px;
+  height: 14px;
+  margin: 0 3px;
+  border-radius: 1.5px 1.5px 0 0;
+  background: var(--ribbon);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 74%, 0 100%);
+}
+
+.avatar {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--selected);
+  color: var(--accent);
+  font-size: var(--small);
+  font-weight: 600;
+}
+
+.avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  max-width: 100%;
+  min-height: 22px;
+  padding: 0 7px 0 4px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--raised);
+  font-size: var(--small);
+}
+
+.tag .ribbon {
+  width: 8px;
+  height: 11px;
+  margin: 0 1px;
+}
+
+.tag--auto {
+  border-color: var(--field-line);
+  border-style: dashed;
+  background: none;
+}
+
+.tag__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tag__remove {
+  width: 18px;
+  min-height: 18px;
+  margin-right: -5px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--muted);
+}
+
+.tag__remove .lucide {
+  width: 12px;
+  height: 12px;
+}
+
+.tag__remove:hover {
+  color: var(--danger);
+}
+
+.bar {
+  height: 4px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--line);
+}
+
+.bar span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  transform-origin: left;
+  transition: transform var(--quick);
+}
+
+.label {
+  padding: 1px 7px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  color: var(--muted);
+  font-size: var(--small);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

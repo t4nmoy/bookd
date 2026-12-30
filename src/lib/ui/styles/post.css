@@ -1,0 +1,219 @@
+.panel {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.panel--empty {
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  padding: 24px;
+  color: var(--muted);
+}
+
+.keys {
+  display: grid;
+  grid-template-columns: minmax(56px, max-content) auto;
+  gap: 10px 12px;
+  margin: 0;
+}
+
+.keys div {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: center;
+}
+
+.keys dt {
+  display: flex;
+  gap: 4px;
+  justify-content: flex-end;
+}
+
+.keys dd {
+  margin: 0;
+}
+
+/* In a narrow window the icons at both ends stand over the edges of the post. */
+.panel__tools {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 2px;
+  min-height: 50px;
+  padding: 0 18px 0 13px;
+  border-bottom: 1px solid var(--line);
+}
+
+.panel__remove {
+  margin-left: auto;
+}
+
+/* With "Move to", the buttons that have a name leave no room for their icons. */
+@container post (max-width: 359px) {
+  .panel__tools > .button--quiet .lucide {
+    display: none;
+  }
+}
+
+.panel__body {
+  flex: 1;
+  min-height: 0;
+  padding: 24px;
+  overflow-y: auto;
+  outline: none;
+}
+
+.panel__column {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+  max-width: clamp(600px, 60cqi, 720px);
+  margin: 0 auto;
+}
+
+.panel__author {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.panel__avatar {
+  width: 44px;
+  height: 44px;
+  font-size: var(--body);
+}
+
+.panel__block .panel__avatar {
+  width: 32px;
+  height: 32px;
+  font-size: var(--small);
+}
+
+.panel__meta {
+  color: var(--muted);
+  font-size: var(--label);
+}
+
+.panel__text {
+  align-self: stretch;
+  overflow-wrap: anywhere;
+  font-size: var(--reading);
+  line-height: 1.55;
+  text-wrap: pretty;
+  white-space: pre-wrap;
+}
+
+@container post (min-width: 1100px) {
+  .panel__column > .panel__text {
+    font-size: var(--title);
+  }
+}
+
+.panel__title {
+  font-size: var(--reading);
+  font-weight: 600;
+}
+
+.panel__block {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  align-self: stretch;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-large);
+}
+
+.panel__block .panel__text {
+  font-size: var(--body);
+}
+
+.panel__media {
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
+  gap: 16px;
+}
+
+.panel__cover {
+  align-self: stretch;
+  min-width: 0;
+  aspect-ratio: 5 / 2;
+  border-radius: var(--radius);
+  background: var(--line);
+  object-fit: cover;
+}
+
+.panel__list {
+  align-self: stretch;
+  margin: 0;
+  padding-left: 18px;
+  overflow-wrap: anywhere;
+}
+
+.panel__tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.panel__tags .tag {
+  min-height: 26px;
+  font-size: var(--label);
+}
+
+.panel__tags .button--quiet {
+  min-height: 26px;
+}
+
+/* The text of the button starts in the line of the post, not its box. */
+.panel__tags > .button--quiet:first-child {
+  margin-left: -11px;
+}
+
+.panel__heading {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--muted);
+  font-size: var(--small);
+  font-weight: 600;
+}
+
+.note {
+  align-self: stretch;
+}
+
+.note textarea {
+  display: block;
+  width: 100%;
+  min-height: 76px;
+  max-height: min(240px, 40vh);
+  padding: 10px 12px;
+  border: 1px solid var(--field-line);
+  border-radius: var(--radius-large);
+  background: var(--field);
+  color: inherit;
+  font: inherit;
+  resize: none;
+  field-sizing: content;
+}
+
+.note textarea::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+
+.note textarea:focus {
+  border-color: var(--accent);
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
