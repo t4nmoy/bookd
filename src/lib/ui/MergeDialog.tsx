@@ -1,6 +1,7 @@
 import { Dialog } from '@base-ui/react/dialog';
 import { useState } from 'react';
 import type { Tag } from '@/lib/model';
+import { TagField } from './TagMenu';
 
 interface MergeDialogProps {
   tag: Tag;
@@ -12,7 +13,8 @@ interface MergeDialogProps {
 
 // The caller takes the dialog off the page: in onMerge or in onClose.
 export function MergeDialog({ tag, others, onMerge, onClose }: MergeDialogProps) {
-  const [intoId, setIntoId] = useState(others[0]?.id ?? '');
+  const [intoId, setIntoId] = useState<string>();
+  const into = others.find(({ id }) => id === intoId);
   return (
     <Dialog.Root open onOpenChange={(open) => !open && onClose()}>
       <Dialog.Portal>
@@ -25,22 +27,13 @@ export function MergeDialog({ tag, others, onMerge, onClose }: MergeDialogProps)
           <form
             onSubmit={(event) => {
               event.preventDefault();
-              if (intoId !== '') onMerge(intoId);
+              if (into) onMerge(into.id);
             }}
           >
-            <label className="dialog__field">
-              <span>Merge into</span>
-              <select value={intoId} onChange={(event) => setIntoId(event.target.value)}>
-                {others.map((other) => (
-                  <option key={other.id} value={other.id}>
-                    {other.name}
-                  </option>
-                ))}
-              </select>
-            </label>
+            <TagField label="Merge into" tags={others} picked={into} onPick={setIntoId} />
             <div className="dialog__actions">
               <Dialog.Close>Cancel</Dialog.Close>
-              <button type="submit" className="button--main" disabled={intoId === ''}>
+              <button type="submit" className="button--main" disabled={!into}>
                 Merge
               </button>
             </div>

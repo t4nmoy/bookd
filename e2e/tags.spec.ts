@@ -286,6 +286,7 @@ test('the field of a tag menu that opens upwards stays in its place while the li
   const page = await openDashboard();
   await synced(page, 20);
   for (const name of ['Bread', 'Business', 'Pasta']) await newTag(page, name);
+  await rowsInPlace(page);
   const last = rows(page).nth(await rows(page).evaluateAll((all) => all.filter((row) => row.getBoundingClientRect().bottom < innerHeight).length - 1));
   await last.hover();
   await last.getByRole('button', { name: 'Tag this bookmark' }).click();
@@ -442,7 +443,8 @@ test('rename, merge and delete keep the bookmarks', async ({ fakeX, openDashboar
   await expect(page.getByRole('button', { name: 'Manage the tag Sourdough' })).toBeFocused();
 
   await manage(page, 'Sourdough', 'Merge into another tag');
-  await expect(page.getByRole('combobox', { name: 'Merge into' })).toHaveValue(/.+/);
+  await page.getByRole('combobox', { name: 'Merge into' }).click();
+  await page.getByRole('option', { name: 'Pasta' }).click();
   await page.getByRole('button', { name: 'Merge', exact: true }).click();
   await expect(line(page, 'Sourdough')).toHaveCount(0);
   await expect(countOf(page, 'Pasta')).toHaveText('2');
@@ -456,6 +458,52 @@ test('rename, merge and delete keep the bookmarks', async ({ fakeX, openDashboar
   await expect(nav(page).locator('.sidebar__tag')).toHaveCount(0);
   await expect(countOf(page, 'Untagged')).toHaveText('6');
   await expect(countOf(page, 'All bookmarks')).toHaveText('6');
+});
+
+test('the tag to merge into is found by typing, and its menu closes without the dialog', async ({ fakeX, openDashboard }) => {
+  fakeX.setPosts(3);
+  const page = await openDashboard();
+  await synced(page, 3);
+  for (const name of ['Bread', 'Pasta', 'Rice']) await newTag(page, name);
+  await tag(page, 0, 'Bread');
+  await manage(page, 'Bread', 'Merge into another tag');
+  const dialog = page.getByRole('dialog', { name: 'Merge "Bread"' });
+  const field = dialog.getByRole('combobox', { name: 'Merge into' });
+  const find = page.getByRole('combobox', { name: 'Find a tag' });
+  const merge = dialog.getByRole('button', { name: 'Merge' });
+  await expect(field).toBeFocused();
+  await expect(field).toHaveText('Choose a tag');
+  await expect(merge).toBeDisabled();
+
+  const box = (await field.boundingBox())!;
+  await field.click();
+  await expect(find).toBeFocused();
+  await expect.poll(async () => Math.round((await page.locator('.tagmenu').boundingBox())!.width)).toBe(Math.round(box.width));
+  await page.keyboard.press('Escape');
+  await expect(find).toHaveCount(0);
+  await expect(field).toBeFocused();
+  // On the dialog, and beside it.
+  for (const [x, y] of [[box.x, box.y - 40], [5, 5]] as const) {
+    await field.click();
+    await expect(find).toBeFocused();
+    await page.mouse.click(x, y);
+    await expect(find).toHaveCount(0);
+    await expect(dialog).toBeVisible();
+  }
+
+  await field.click();
+  await expect(find).toBeFocused();
+  await page.keyboard.type('ri');
+  await page.keyboard.press('Enter');
+  await expect(field).toHaveText('Rice');
+  const ribbon = (await field.locator('.ribbon').boundingBox())!;
+  const arrow = (await field.locator('.lucide').boundingBox())!;
+  expect(Math.abs(ribbon.x - box.x - (box.x + box.width - arrow.x - arrow.width))).toBeLessThanOrEqual(4);
+  expect(Math.abs(arrow.y + arrow.height / 2 - box.y - box.height / 2)).toBeLessThanOrEqual(1);
+  await merge.click();
+  await expect(line(page, 'Bread')).toHaveCount(0);
+  await expect(countOf(page, 'Rice')).toHaveText('1');
+  await expect(countOf(page, 'Pasta')).toHaveText('0');
 });
 
 test('a note and the tags stay after a full sync and after the page loads again', async ({ fakeX, openDashboard }) => {

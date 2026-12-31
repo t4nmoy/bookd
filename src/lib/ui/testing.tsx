@@ -1,3 +1,5 @@
+import { screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import type { ReactNode } from 'react';
 import { vi } from 'vitest';
 import type { PostMedia } from '@/lib/media/media-of';
@@ -69,4 +71,9 @@ export function fakeTransfer(start: Record<string, string> = {}): DataTransfer {
     setDragImage: () => {},
   };
   return transfer as unknown as DataTransfer;
+}
+
+export async function pickMergeTag(name: string) {
+  await userEvent.click(await screen.findByRole('combobox', { name: 'Merge into' }));
+  await userEvent.click(await screen.findByRole('option', { name }));
 }

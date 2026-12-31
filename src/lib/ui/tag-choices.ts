@@ -7,6 +7,8 @@ export interface TagChoice {
   name: string;
 }
 
+export const choiceOf = (tag: Tag): TagChoice => ({ tag, name: tag.name });
+
 const isWordPart = (character: string | undefined) => character !== undefined && /[\p{L}\p{N}]/u.test(character);
 
 function hasWordFrom(name: string, start: string): boolean {
@@ -20,7 +22,7 @@ function hasWordFrom(name: string, start: string): boolean {
 export function tagChoices(tags: Tag[], typed: string, canMake: boolean): TagChoice[] {
   const name = cleanTagName(typed);
   const start = name.toLowerCase();
-  const found = tags.filter((tag) => tag.name.toLowerCase().includes(start)).map((tag): TagChoice => ({ tag, name: tag.name }));
+  const found = tags.filter((tag) => tag.name.toLowerCase().includes(start)).map(choiceOf);
   if (start === '') return found;
   const same = found.filter((choice) => sameName(choice.name, name));
   const others = found.filter((choice) => !same.includes(choice));

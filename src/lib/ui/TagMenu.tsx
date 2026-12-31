@@ -1,13 +1,13 @@
 import { Combobox } from '@base-ui/react/combobox';
-import { Check, Plus } from 'lucide-react';
+import { Check, ChevronDown, Plus } from 'lucide-react';
 import { type CSSProperties, type ReactNode, useMemo, useRef, useState } from 'react';
 import { TAG_NAME_MAX } from '@/lib/db/tags';
 import type { Tag } from '@/lib/model';
 import { Ribbon } from './Ribbon';
-import { type TagChoice, tagChoices } from './tag-choices';
+import { type TagChoice, choiceOf, tagChoices } from './tag-choices';
 import { Tip } from './Tip';
 
-interface TriggerProps {
+interface ButtonProps {
   label: string;
   icon?: ReactNode;
   after?: ReactNode;
@@ -18,13 +18,35 @@ interface TriggerProps {
   className?: string;
 }
 
-interface TagMenuProps extends TriggerProps {
+function MenuButton({ label, icon, after, iconOnly = false, hint, className = '', disabled }: ButtonProps & { disabled?: boolean }) {
+  return (
+    <Tip text={iconOnly ? label : hint}>
+      <Combobox.Trigger
+        className={`${iconOnly ? 'button--icon' : 'button--quiet'} ${className}`}
+        role="button"
+        aria-label={iconOnly ? label : undefined}
+        disabled={disabled}
+      >
+        {icon}
+        {!iconOnly && <span className="menu__name">{label}</span>}
+        {after}
+      </Combobox.Trigger>
+    </Tip>
+  );
+}
+
+interface TagMenuProps {
+  label: string;
+  // What opens the menu. It has a Combobox.Trigger.
+  trigger: ReactNode;
+  layerClass?: string;
   tags: Tag[];
   // With it, the menu shows check marks and stays open after a choice.
   checked?: ReadonlySet<string>;
+  // With it, the menu shows a check mark at this tag, and closes after a choice.
+  picked?: Tag;
   onChoose(choice: TagChoice): void;
   canMake: boolean;
-  disabled?: boolean;
   // With it, the page opens and closes the menu.
   open?: boolean;
   onOpenChange?(open: boolean): void;
@@ -34,28 +56,18 @@ interface TagMenuProps extends TriggerProps {
 
 const isSame = (a: TagChoice, b: TagChoice) => a.tag?.id === b.tag?.id;
 
-function TagMenu({ label, icon, after, iconOnly = false, hint, className = '', disabled, tags, checked, onChoose, canMake, open, onOpenChange, finalFocus }: TagMenuProps) {
+function TagMenu({ label, trigger, layerClass, tags, checked, picked, onChoose, canMake, open, onOpenChange, finalFocus }: TagMenuProps) {
   const [typed, setTyped] = useState('');
   const popup = useRef<HTMLDivElement>(null);
   // The height of the menu with every tag in it.
   const [fullHeight, setFullHeight] = useState(0);
   const choices = useMemo(() => tagChoices(tags, typed, canMake), [tags, typed, canMake]);
-  const chosen = useMemo(() => (checked ? tags.filter((tag) => checked.has(tag.id)).map((tag): TagChoice => ({ tag, name: tag.name })) : []), [tags, checked]);
+  const chosen = useMemo(() => (checked ? tags.filter((tag) => checked.has(tag.id)).map(choiceOf) : []), [tags, checked]);
+  const withChecks = checked !== undefined || picked !== undefined;
   const parts = (
     <>
-      <Tip text={iconOnly ? label : hint}>
-        <Combobox.Trigger
-          className={`${iconOnly ? 'button--icon' : 'button--quiet'} ${className}`}
-          role="button"
-          aria-label={iconOnly ? label : undefined}
-          disabled={disabled}
-        >
-          {icon}
-          {!iconOnly && <span className="menu__name">{label}</span>}
-          {after}
-        </Combobox.Trigger>
-      </Tip>
-      <Combobox.Portal>
+      {trigger}
+      <Combobox.Portal className={layerClass}>
         <Combobox.Positioner className="menu__place" align="start" sideOffset={4}>
           <Combobox.Popup
             className="menu tagmenu"
@@ -76,8 +88,8 @@ function TagMenu({ label, icon, after, iconOnly = false, hint, className = '', d
             </Combobox.Empty>
             <Combobox.List className="tagmenu__list">
               {(choice: TagChoice) => (
-                <Combobox.Item className={`menu__item${checked ? ' menu__item--check' : ''}`} key={choice.tag?.id ?? ''} value={choice}>
-                  {checked && (
+                <Combobox.Item className={`menu__item${withChecks ? ' menu__item--check' : ''}`} key={choice.tag?.id ?? ''} value={choice}>
+                  {withChecks && (
                     <Combobox.ItemIndicator className="menu__check">
                       <Check />
                     </Combobox.ItemIndicator>
@@ -124,7 +136,7 @@ function TagMenu({ label, icon, after, iconOnly = false, hint, className = '', d
   };
   if (!checked) {
     return (
-      <Combobox.Root<TagChoice> {...shared} value={null} onValueChange={(choice, { reason }) => choose(choice, reason)} onOpenChange={opened}>
+      <Combobox.Root<TagChoice> {...shared} value={picked ? choiceOf(picked) : null} onValueChange={(choice, { reason }) => choose(choice, reason)} onOpenChange={opened}>
         {parts}
       </Combobox.Root>
     );
@@ -144,26 +156,26 @@ function TagMenu({ label, icon, after, iconOnly = false, hint, className = '', d
   );
 }
 
-interface TagPickMenuProps extends TriggerProps {
+interface TagPickMenuProps extends ButtonProps {
   tags: Tag[];
   onPick(tagId: string): void;
   // With it, the menu can make a tag of the typed name.
   onNew?(name: string): void;
 }
 
-export function TagPickMenu({ tags, onPick, onNew, ...trigger }: TagPickMenuProps) {
+export function TagPickMenu({ tags, onPick, onNew, ...button }: TagPickMenuProps) {
   return (
     <TagMenu
-      {...trigger}
+      label={button.label}
+      trigger={<MenuButton {...button} disabled={tags.length === 0 && !onNew} />}
       tags={tags}
-      disabled={tags.length === 0 && !onNew}
       canMake={onNew !== undefined}
       onChoose={({ tag, name }) => (tag ? onPick(tag.id) : onNew?.(name))}
     />
   );
 }
 
-interface TagCheckMenuProps extends TriggerProps, Pick<TagMenuProps, 'open' | 'onOpenChange' | 'finalFocus'> {
+interface TagCheckMenuProps extends ButtonProps, Pick<TagMenuProps, 'open' | 'onOpenChange' | 'finalFocus'> {
   tags: Tag[];
   checked: ReadonlySet<string>;
   onToggle(tagId: string, on: boolean): void;
@@ -171,6 +183,49 @@ interface TagCheckMenuProps extends TriggerProps, Pick<TagMenuProps, 'open' | 'o
   onNew?(name: string): void;
 }
 
-export function TagCheckMenu({ checked, onToggle, onNew, ...menu }: TagCheckMenuProps) {
-  return <TagMenu {...menu} checked={checked} canMake={onNew !== undefined} onChoose={({ tag, name }) => (tag ? onToggle(tag.id, !checked.has(tag.id)) : onNew?.(name))} />;
+export function TagCheckMenu({ tags, checked, onToggle, onNew, open, onOpenChange, finalFocus, ...button }: TagCheckMenuProps) {
+  return (
+    <TagMenu
+      label={button.label}
+      trigger={<MenuButton {...button} />}
+      tags={tags}
+      checked={checked}
+      canMake={onNew !== undefined}
+      onChoose={({ tag, name }) => (tag ? onToggle(tag.id, !checked.has(tag.id)) : onNew?.(name))}
+      open={open}
+      onOpenChange={onOpenChange}
+      finalFocus={finalFocus}
+    />
+  );
+}
+
+interface TagFieldProps {
+  label: string;
+  tags: Tag[];
+  picked: Tag | undefined;
+  onPick(tagId: string): void;
+}
+
+// A field of a dialog that holds one tag.
+export function TagField({ label, tags, picked, onPick }: TagFieldProps) {
+  return (
+    <TagMenu
+      label={label}
+      trigger={
+        <div className="tagfield">
+          <Combobox.Label className="tagfield__label">{label}</Combobox.Label>
+          <Combobox.Trigger className="tagfield__button" disabled={tags.length === 0}>
+            {picked && <Ribbon tag={picked} />}
+            <span className="menu__name">{picked?.name ?? 'Choose a tag'}</span>
+            <ChevronDown />
+          </Combobox.Trigger>
+        </div>
+      }
+      layerClass="tagfield__layer"
+      tags={tags}
+      picked={picked}
+      canMake={false}
+      onChoose={({ tag }) => tag && onPick(tag.id)}
+    />
+  );
 }

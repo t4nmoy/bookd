@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { expect, it, vi } from 'vitest';
-import { TagCheckMenu, TagPickMenu } from './TagMenu';
+import { TagCheckMenu, TagField, TagPickMenu } from './TagMenu';
 
 const TAGS = [
   { id: 't1', name: 'Bread' },
@@ -96,4 +96,17 @@ it('says how to make the first tag', async () => {
   await userEvent.keyboard('Rice');
   await userEvent.click(screen.getByRole('option', { name: 'Create "Rice"' }));
   expect(onNew.mock.calls).toEqual([['Rice']]);
+});
+
+it('shows the picked tag in a field, with a check mark in its menu', async () => {
+  const onPick = vi.fn();
+  render(<TagField label="Merge into" tags={TAGS} picked={TAGS[1]} onPick={onPick} />);
+  const field = screen.getByRole('combobox', { name: 'Merge into' });
+  expect(field.textContent).toBe('Pasta');
+  await userEvent.click(field);
+  await screen.findAllByRole('option');
+  expect(screen.getAllByRole('option', { selected: true }).map((item) => item.textContent)).toEqual(['Pasta']);
+  await userEvent.keyboard('br{Enter}');
+  expect(onPick.mock.calls).toEqual([['t1']]);
+  await vi.waitFor(() => expect(items()).toEqual([]));
 });

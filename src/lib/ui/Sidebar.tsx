@@ -22,15 +22,27 @@ interface ManageMenuProps {
 }
 
 function ManageMenu({ tag, canMerge, trigger, onRename, onAsk }: ManageMenuProps) {
-  // The name field comes when the menu is gone: the menu would take the focus from it.
-  const renames = useRef(false);
+  // The name field or the dialog comes when the menu is gone: the menu would take the focus from it.
+  const next = useRef<'rename' | DialogAsk | null>(null);
+  const line = (name: string, asks: 'rename' | DialogAsk) => (
+    <Menu.Item
+      className="menu__item"
+      onClick={() => {
+        next.current = asks;
+      }}
+    >
+      {name}
+    </Menu.Item>
+  );
   return (
     <Menu.Root
       onOpenChange={(open) => {
-        if (open) renames.current = false;
+        if (open) next.current = null;
       }}
       onOpenChangeComplete={(open) => {
-        if (!open && renames.current) onRename();
+        if (open || next.current === null) return;
+        if (next.current === 'rename') onRename();
+        else onAsk(next.current);
       }}
     >
       <Tip text="Manage the tag">
@@ -40,29 +52,12 @@ function ManageMenu({ tag, canMerge, trigger, onRename, onAsk }: ManageMenuProps
       </Tip>
       <Menu.Portal>
         <Menu.Positioner className="menu__place" align="start" sideOffset={4}>
-          <Menu.Popup className="menu" finalFocus={() => !renames.current}>
-            <Menu.Item
-              className="menu__item"
-              onClick={() => {
-                renames.current = true;
-              }}
-            >
-              Rename
-            </Menu.Item>
-            {canMerge && (
-              <Menu.Item className="menu__item" onClick={() => onAsk({ kind: 'merge', tag })}>
-                Merge into another tag
-              </Menu.Item>
-            )}
+          <Menu.Popup className="menu" finalFocus={() => next.current !== 'rename'}>
+            {line('Rename', 'rename')}
+            {canMerge && line('Merge into another tag', { kind: 'merge', tag })}
             {/* A name of one word has nothing to split. */}
-            {tag.name.trim().split(/\s+/).length > 1 && (
-              <Menu.Item className="menu__item" onClick={() => onAsk({ kind: 'split', tag })}>
-                Split into short tags
-              </Menu.Item>
-            )}
-            <Menu.Item className="menu__item" onClick={() => onAsk({ kind: 'delete-tag', tag })}>
-              Delete
-            </Menu.Item>
+            {tag.name.trim().split(/\s+/).length > 1 && line('Split into short tags', { kind: 'split', tag })}
+            {line('Delete', { kind: 'delete-tag', tag })}
           </Menu.Popup>
         </Menu.Positioner>
       </Menu.Portal>

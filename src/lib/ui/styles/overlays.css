@@ -193,35 +193,52 @@
   margin-bottom: 6px;
 }
 
-.dialog__field {
+.tagfield {
   display: flex;
   flex-direction: column;
   gap: 6px;
   margin: 4px 0 12px;
 }
 
-.dialog__field span {
+.tagfield__label {
   color: var(--muted);
   font-size: var(--small);
   font-weight: 600;
 }
 
-.dialog__field select {
+.tagfield__button {
+  gap: 8px;
   height: 38px;
-  padding: 0 10px;
-  border: 1px solid var(--field-line);
+  border-color: var(--field-line);
   border-radius: var(--radius-large);
   background: var(--field);
-  color: inherit;
-  font: inherit;
   font-size: var(--body);
-  cursor: pointer;
 }
 
-.dialog__field select:focus {
+.tagfield__button[data-placeholder] {
+  color: var(--muted);
+}
+
+.tagfield__button .lucide {
+  margin-left: auto;
+  color: var(--muted);
+}
+
+.tagfield__button:focus-visible {
   border-color: var(--accent);
   outline: none;
   box-shadow: var(--focus-ring);
+}
+
+/* Above the dialog, together with the unseen layer that takes a click beside the menu. */
+.tagfield__layer {
+  position: relative;
+  z-index: 42;
+}
+
+.tagfield__layer .tagmenu {
+  width: var(--anchor-width);
+  max-width: none;
 }
 
 /* A checkbox, its name and what it comes to, with a line of explanation under the name. */

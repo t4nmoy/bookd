@@ -13,10 +13,12 @@
 ## Menus, names and hints
 
 - **Menus and dialogs come from `@base-ui/react`,** pinned at one version. Its documentation is in the package: `node_modules/@base-ui/react/docs/react/components/`. Read the page of a part before you use it, and use no part that the page marks "Preview". A dialog is on the page only while it is open.
-- **What takes a click has the pointing hand:** a line of a menu, a checkbox with its name and a select too. One that is off has the arrow.
+- **What takes a click has the pointing hand:** a line of a menu, a checkbox with its name and the field of a tag too. One that is off has the arrow.
 - **The hint of a button** is a `Tip` (`Tip.tsx`), not a `title`: Chrome's own hint comes late, and a page cannot change that. One tooltip serves all of them: `Tips` is around `App` in the entrypoint. The borders (`Divider.tsx`) keep their `title`: a hint in the middle of a border would be far from the mouse.
 - **A name is written in its place** (`NameField.tsx`): the line above the tags for a new one, a tag in the sidebar, and a suggested tag on its card and its page (`SuggestedName.tsx`). `useInPlace` changes the button and the field, and gives the focus back after a key. A field that a press ends saves at the end of the press and leaves the page after its click. A page that moves between the press and the release loses that click.
 - **A tag menu** (`TagMenu.tsx`) is a `Combobox` with its field inside the popup: the filter parts of `Menu` and `Select` are "Preview". `tagChoices` (`tag-choices.ts`) gives its lines and says where "Create" is, because Enter takes the first one. Above its button the menu keeps its full height, so that the field does not move while the list gets shorter. A menu that closes keeps the focus in its field for some milliseconds: a key pressed then is a key of the page (`takesText` in `use-shortcuts.ts`), and does not open the menu again.
+- **A dialog that asks for a tag has a `TagField`** (`TagMenu.tsx`), not a `<select>`: it is a tag menu with the width of its field. The whole layer of the menu lies above the dialog (`.tagfield__layer`). Without that, a click beside the open menu closes the dialog too.
+- **What the menu of a tag asks for comes when the menu is gone** (`ManageMenu` in `Sidebar.tsx`), the name field and the dialogs. A line can be pressed while the menu still opens: the menu then closes after the dialog is there, and takes the focus from it.
 
 ## The list, its rows and the actions on them
 

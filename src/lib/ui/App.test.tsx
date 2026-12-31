@@ -19,7 +19,7 @@ import { carry } from './drag';
 import type { IndexClient } from './index-client';
 import { SAVE_PROBLEM } from './organize-text';
 import { type SearchIn, searchInItem, sidebarItem, widthsItem } from './settings';
-import { fakeTransfer, giveTheListRoom } from './testing';
+import { fakeTransfer, giveTheListRoom, pickMergeTag } from './testing';
 
 beforeEach(() => fakeBrowser.reset());
 
@@ -278,6 +278,7 @@ it('follows the open tag into the tag that takes it', async () => {
   await vi.waitFor(() => expect(rowsShown(view)).toBe(1));
   await userEvent.click(screen.getByRole('button', { name: 'Manage the tag Bread' }));
   await userEvent.click(await screen.findByRole('menuitem', { name: 'Merge into another tag' }));
+  await pickMergeTag('Pasta');
   await userEvent.click(await screen.findByRole('button', { name: 'Merge' }));
   await vi.waitFor(() => expect(title()).toBe('Pasta'));
   await vi.waitFor(() => expect(rowsShown(view)).toBe(2));
