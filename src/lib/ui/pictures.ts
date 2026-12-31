@@ -1,6 +1,5 @@
-import { filesAtSize } from '@/lib/images/pictures-of';
+import { filesAtSize, isXMediaAddress } from '@/lib/images/pictures-of';
 import type { Bookmark, Media } from '@/lib/model';
-import { isXMediaAddress } from './format';
 
 // The addresses to try for a small picture, the best first.
 export const pictureFilesFor = (url: string | undefined): string[] => (isXMediaAddress(url) ? filesAtSize(url, '360x360') : []);

@@ -29,11 +29,6 @@ export function hostOf(url: string): string | null {
   return new URL(url).hostname.replace(/^www\./, '');
 }
 
-// The dashboard loads pictures and videos from these two hosts of X and from no other host.
-export function isXMediaAddress(url: string | undefined): url is string {
-  return typeof url === 'string' && /^https:\/\/(?:pbs|video)\.twimg\.com\//.test(url);
-}
-
 export interface PictureFile {
   src: string;
   width: number;
@@ -65,4 +60,9 @@ export function pictureFiles({ url, width, height }: Media): PictureFile[] {
 // One line that says what a bookmark is about: its text, or what it has in place of a text.
 export function sampleText(bookmark: Bookmark): string {
   return bookmark.text || bookmark.article?.title || bookmark.quoted?.text || bookmark.links.find((link) => link.cardTitle !== '')?.cardTitle || '';
+}
+
+// "1 file" or "2,001 files".
+export function counted(count: number, one: string, several: string): string {
+  return `${count.toLocaleString('en')} ${count === 1 ? one : several}`;
 }

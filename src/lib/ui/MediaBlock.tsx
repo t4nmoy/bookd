@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
+import { isXMediaAddress } from '@/lib/images/pictures-of';
 import { mediaOfPost } from '@/lib/media/media-of';
 import type { Media, QuotedPost } from '@/lib/model';
-import { isXMediaAddress } from './format';
 import { Gallery } from './Gallery';
 import { MediaTools } from './MediaTools';
 import { MEDIA_NAMES } from './pictures';

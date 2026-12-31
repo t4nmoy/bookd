@@ -205,12 +205,16 @@ export interface Job {
   attempts: number;
   lastError: string | null;
   order: string;
-  // An older model read this text before: its bookmark is not new. Gone when the job is done.
+  // The bookmark is not new: an older model read this text before, or an import brought the bookmark. Gone when the job is done.
   again?: true;
 }
 
 export interface SyncRow {
   id: 'state';
+  // The newest bookmarks when the last finished sync began. The library has every bookmark below them.
+  head: string[];
+  // The same for the running full sync. It becomes the head when that sync finishes.
+  fullHead: string[];
   fullCursor: string | null;
   fullStartedAt: number | null;
   fullSeen: number;

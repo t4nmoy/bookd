@@ -27,7 +27,7 @@ export interface DrainDeps {
   // The vectors of the chunks of one text, one after the other. Throws when the text cannot be embedded.
   embedPassage(text: string): Promise<Float32Array>;
   // After each batch: the texts that got vectors, and those that lost them (data null). The reader waits for it.
-  // again: an older model read this text before.
+  // again: the bookmark is not new.
   onSaved(saved: { bookmarkId: string; data: Float32Array | null; again: boolean }[]): void | Promise<void>;
   shouldStop(): boolean;
   now(): number;

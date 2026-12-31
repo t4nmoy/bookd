@@ -1,10 +1,9 @@
 import type { Locator, Page } from '@playwright/test';
 import { expect, test } from './fixtures';
-import { makeOldLibrary, newTag, panel, rowsInPlace, syncEverything, synced } from './helpers';
+import { makeOldLibrary, newTag, panel, rowOf, rowsInPlace, syncEverything, synced, tag } from './helpers';
 
 const nav = (page: Page) => page.getByRole('navigation');
 const rows = (page: Page) => page.locator('.row');
-const rowOf = (page: Page, n: number) => rows(page).filter({ hasText: `Made-up post ${n} about` });
 const title = (page: Page) => page.getByRole('heading', { level: 1 });
 const box = (page: Page) => page.getByRole('searchbox', { name: 'Search your bookmarks' });
 
@@ -14,13 +13,6 @@ const line = (page: Page, name: string) =>
     .locator('.sidebar__item')
     .filter({ has: page.locator('.sidebar__label').getByText(name, { exact: true }) });
 const countOf = (page: Page, name: string) => line(page, name).locator('.sidebar__count');
-
-async function tag(page: Page, n: number, name: string) {
-  await rowOf(page, n).getByRole('button', { name: 'Tag this bookmark' }).click();
-  await page.getByRole('option', { name, exact: true }).click();
-  await page.keyboard.press('Escape');
-  await expect(rowOf(page, n).locator('.tag').getByText(name, { exact: true })).toBeVisible();
-}
 
 async function manage(page: Page, name: string, item: string) {
   await page.getByRole('button', { name: `Manage the tag ${name}`, exact: true }).click();

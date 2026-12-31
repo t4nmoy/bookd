@@ -1,5 +1,6 @@
 import { Check, Circle, Clock, LoaderCircle, RefreshCw, Square, TriangleAlert } from 'lucide-react';
 import { toBackground } from '@/lib/sync/to-background';
+import type { DialogAsk } from './actions';
 import { SideMenu } from './SideMenu';
 import type { SyncLine as Line } from './sync-text';
 import { Tip } from './Tip';
@@ -11,10 +12,12 @@ interface SyncLineProps {
   meaning?: string | null;
   // The sidebar is a strip of icons: the button then shows the state.
   strip?: boolean;
+  // Not given before there is a library.
+  onAsk?(dialog: DialogAsk): void;
   onShortcuts(): void;
 }
 
-export function SyncLine({ line, meaning = null, strip = false, onShortcuts }: SyncLineProps) {
+export function SyncLine({ line, meaning = null, strip = false, onAsk, onShortcuts }: SyncLineProps) {
   const Icon = ICONS[line.kind];
   const showsState = strip && line.kind !== 'done' && line.kind !== 'never';
   return (
@@ -43,7 +46,7 @@ export function SyncLine({ line, meaning = null, strip = false, onShortcuts }: S
           </button>
         </Tip>
       )}
-      <SideMenu busy={line.busy} onShortcuts={onShortcuts} />
+      <SideMenu busy={line.busy} onAsk={onAsk} onShortcuts={onShortcuts} />
     </footer>
   );
 }

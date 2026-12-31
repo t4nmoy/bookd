@@ -13,6 +13,7 @@ import { type TabDeps, findXTab, openXTab } from './tabs';
 
 export const ENDPOINT_WAIT_MS = 30_000;
 export const KEEP_ALIVE_MS = 20_000;
+export const FULL_EVERY_MS = 7 * 24 * 3_600_000;
 // After a full sync that failed, the dashboard does not start the next one by itself before this time has passed.
 export const FULL_RETRY_AFTER_MS = 6 * 3_600_000;
 const ENDPOINT_CHECK_MS = 500;
@@ -44,10 +45,9 @@ async function usableEndpoint(): Promise<Endpoint | null> {
 
 async function modeFor(kind: SyncRequest, db: LibraryDb, now: number): Promise<SyncMode> {
   if (kind === 'quick' || kind === 'full') return kind;
-  const { lastFullAt, lastFullFailAt, fullCursor } = await loadSyncRow(db);
-  const today = new Date(now);
-  today.setHours(0, 0, 0, 0);
-  const fullIsDue = lastFullAt === null || lastFullAt < today.getTime() || fullCursor !== null;
+  const { head, lastFullAt, lastFullFailAt, fullCursor } = await loadSyncRow(db);
+  // With no head, a quick sync cannot tell where the library is complete.
+  const fullIsDue = lastFullAt === null || now - lastFullAt >= FULL_EVERY_MS || fullCursor !== null || head.length === 0;
   // The Sync button always continues. The dashboard that opens does not repeat a full sync that just failed.
   const mayTryNow = kind === 'resume' || lastFullFailAt === null || now - lastFullFailAt >= FULL_RETRY_AFTER_MS;
   return fullIsDue && mayTryNow ? 'full' : 'quick';

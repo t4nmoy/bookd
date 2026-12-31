@@ -1,16 +1,13 @@
-import { render, screen } from '@testing-library/react';
+import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { expect, it, vi } from 'vitest';
 import { type LibraryDb, openLibrary } from '@/lib/db/library';
-import { countLists } from '@/lib/db/list';
 import type { SplitAnswer } from '@/lib/indexer/messages';
 import { proposalsPage, saveProposals } from '@/lib/db/proposals';
 import { addTag, ensureTag, listTags } from '@/lib/db/tags';
 import { makeBookmark } from '@/lib/testing/make-post';
 import { tagIdsOf } from '@/lib/testing/tag-ids';
-import type { DialogAsk } from './actions';
-import { LibraryDialogs } from './LibraryDialogs';
-import { pickMergeTag } from './testing';
+import { pickMergeTag, showLibraryDialog as show } from './testing';
 import { SAVE_PROBLEM } from './organize-text';
 
 // Bookmarks 1 and 2 are on X, bookmark 3 is not. Bread is on 1 and 2, Pasta on 3.
@@ -24,19 +21,12 @@ async function library(userId: string) {
   return { db, bread, pasta };
 }
 
-async function show(db: LibraryDb, ask: DialogAsk, split: SplitAnswer | null = null) {
-  const handlers = { onClose: vi.fn(), onProblem: vi.fn(), onRemoved: vi.fn(), onMerged: vi.fn(), preview: vi.fn(async () => split), onDownload: vi.fn() };
-  render(<LibraryDialogs db={db} ask={ask} tags={await listTags(db)} counts={await countLists(db)} {...handlers} />);
-  return handlers;
-}
 const names = async (db: LibraryDb) => (await listTags(db)).map((tag) => tag.name);
 
 it('shows nothing when nothing is asked', async () => {
   const { db } = await library('310');
-  const view = render(
-    <LibraryDialogs db={db} ask={null} tags={[]} counts={await countLists(db)} onClose={() => {}} onProblem={() => {}} onRemoved={() => {}} onMerged={() => {}} preview={async () => null} onDownload={() => {}} />,
-  );
-  expect(view.baseElement.textContent).toBe('');
+  await show(db, null);
+  expect(document.body.textContent).toBe('');
 });
 
 it('merges a tag into the picked one', async () => {

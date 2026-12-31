@@ -133,6 +133,26 @@ test('a bookmark from a phone reaches the open dashboard when the user comes bac
   expect(context.pages()).toEqual([page]);
 });
 
+test('a quick sync after a stopped one finds the bookmarks that it missed', async ({ fakeX, openDashboard, context }) => {
+  fakeX.setPosts(25);
+  const page = await openDashboard();
+  await synced(page, 25);
+  for (let i = 0; i < 65; i++) fakeX.addPost();
+  const before = fakeX.ownBookmarks().length;
+  // A stopped sync shows a second "Sync" button above the list.
+  const sync = page.locator('.syncline').getByRole('button', { name: 'Sync', exact: true });
+  await sync.click();
+  await expect.poll(() => savedBookmarks(context), { intervals: [50], timeout: 15_000 }).toBeGreaterThan(25);
+  await page.getByRole('button', { name: 'Stop the sync' }).click();
+  await expect(line(page)).toHaveText('Sync stopped');
+  expect(await savedBookmarks(context)).toBeLessThan(90);
+
+  await sync.click();
+  await synced(page, 90);
+  // Four pages have the new posts and the newest old ones. The fifth page is not read.
+  expect(fakeX.ownBookmarks().length - before).toBeLessThanOrEqual(3 + 4);
+});
+
 test('"Sync everything" marks a bookmark that is gone from X', async ({ fakeX, openDashboard }) => {
   fakeX.setPosts(5);
   const page = await openDashboard();

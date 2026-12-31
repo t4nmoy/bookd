@@ -288,7 +288,7 @@ export function createIndexer(deps: IndexerDeps): Indexer {
           if (data === null) texts.delete(bookmarkId, 'main');
           else {
             texts.set(bookmarkId, 'main', data);
-            // A text that an older model read before is not new.
+            // Only a new bookmark gets tags by itself.
             if (!again) fresh.push(bookmarkId);
           }
         }

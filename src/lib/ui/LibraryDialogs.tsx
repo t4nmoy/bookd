@@ -6,17 +6,17 @@ import type { ListCounts } from '@/lib/db/list';
 import { acceptAllProposals } from '@/lib/db/proposals';
 import { deleteTag, mergeTags, splitTag } from '@/lib/db/tags';
 import type { SplitAnswer } from '@/lib/indexer/messages';
-import type { Tag } from '@/lib/model';
-import type { DialogAsk } from './actions';
+import type { StartDownload } from '@/lib/media/download';
+import type { Account, Tag } from '@/lib/model';
+import type { DialogAsk, Run } from './actions';
 import { ConfirmDialog } from './ConfirmDialog';
 import { DownloadDialog } from './DownloadDialog';
 import type { DownloadJob } from './DownloadLine';
+import { ExportDialog } from './ExportDialog';
+import { ImportDialog } from './ImportDialog';
 import { MergeDialog } from './MergeDialog';
 import { SplitDialog } from './SplitDialog';
 import { ACCEPT_ALL_LINES, SAVE_PROBLEM, acceptAllTitle, deleteTagLines, removeLines, removeTitle } from './organize-text';
-
-// Does the write of a dialog. The write closes the dialog itself; a write that fails closes it here.
-type Run = (write: () => Promise<void>) => void;
 
 interface RemoveProps {
   db: LibraryDb;
@@ -52,6 +52,7 @@ function Remove({ db, bookmarkIds, run, onClose, onRemoved }: RemoveProps) {
 
 interface LibraryDialogsProps {
   db: LibraryDb;
+  account: Account;
   ask: DialogAsk | null;
   tags: Tag[];
   counts: ListCounts;
@@ -64,15 +65,16 @@ interface LibraryDialogsProps {
   // Asks the offscreen document which short tags the bookmarks of a tag would get. null: no answer.
   preview(tagId: string): Promise<SplitAnswer | null>;
   onDownload(job: DownloadJob): void;
+  startDownload: StartDownload;
 }
 
-export function LibraryDialogs({ db, ask, tags, counts, onClose, onProblem, onRemoved, onMerged, preview, onDownload }: LibraryDialogsProps) {
+export function LibraryDialogs({ db, account, ask, tags, counts, onClose, onProblem, onRemoved, onMerged, preview, onDownload, startDownload }: LibraryDialogsProps) {
   if (ask === null) return null;
-  const run: Run = (write) => {
+  const run: Run = (write, problem = SAVE_PROBLEM) => {
     onProblem(null);
     write().catch((error) => {
       console.error('Bookd could not save a change.', error);
-      onProblem(SAVE_PROBLEM);
+      onProblem(problem);
       onClose();
     });
   };
@@ -142,6 +144,10 @@ export function LibraryDialogs({ db, ask, tags, counts, onClose, onProblem, onRe
           }}
         />
       );
+    case 'export':
+      return <ExportDialog db={db} account={account} counts={counts} tagCount={tags.length} startDownload={startDownload} run={run} onClose={onClose} />;
+    case 'import':
+      return <ImportDialog db={db} account={account} run={run} onClose={onClose} />;
     case 'accept-all':
       return (
         <ConfirmDialog

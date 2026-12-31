@@ -1,14 +1,21 @@
-import { screen } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { ReactNode } from 'react';
 import { vi } from 'vitest';
+import type { LibraryDb } from '@/lib/db/library';
+import { countLists } from '@/lib/db/list';
+import { listTags } from '@/lib/db/tags';
+import type { SplitAnswer } from '@/lib/indexer/messages';
 import type { PostMedia } from '@/lib/media/media-of';
-import type { Tag } from '@/lib/model';
+import type { Account, Tag } from '@/lib/model';
+import type { DialogAsk } from './actions';
+import { LibraryDialogs } from './LibraryDialogs';
 import { type Organize, OrganizeContext } from './organize';
 import { Tips } from './Tip';
 
 export const BREAD: Tag = { id: 't1', name: 'Bread' };
 export const PASTA: Tag = { id: 't2', name: 'Pasta' };
+export const SARA: Account = { userId: '42', handle: 'sara' };
 
 // What a row, the panel and the selection bar get from the app, with actions that only record their calls.
 export function fakeOrganize(over: Partial<Pick<Organize, 'tags' | 'openTagId'>> = {}) {
@@ -76,4 +83,19 @@ export function fakeTransfer(start: Record<string, string> = {}): DataTransfer {
 export async function pickMergeTag(name: string) {
   await userEvent.click(await screen.findByRole('combobox', { name: 'Merge into' }));
   await userEvent.click(await screen.findByRole('option', { name }));
+}
+
+// A dialog of the library, with handlers that only record their calls. split: the answer of the preview.
+export async function showLibraryDialog(db: LibraryDb, ask: DialogAsk | null, split: SplitAnswer | null = null) {
+  const handlers = {
+    onClose: vi.fn(),
+    onProblem: vi.fn(),
+    onRemoved: vi.fn(),
+    onMerged: vi.fn(),
+    preview: vi.fn(async () => split),
+    onDownload: vi.fn(),
+    startDownload: vi.fn(async () => {}),
+  };
+  render(<LibraryDialogs db={db} account={SARA} ask={ask} tags={await listTags(db)} counts={await countLists(db)} {...handlers} />);
+  return handlers;
 }

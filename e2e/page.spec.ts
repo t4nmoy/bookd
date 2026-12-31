@@ -1,9 +1,8 @@
 import type { Locator, Page } from '@playwright/test';
 import { LIBRARY_NAME, expect, test } from './fixtures';
-import { newTag, panel, rowsInPlace, suggest, syncEverything, synced } from './helpers';
+import { newTag, panel, rowOf, rowsInPlace, suggest, synced, syncEverything } from './helpers';
 
 const rows = (page: Page) => page.locator('.row');
-const rowOf = (page: Page, n: number) => rows(page).filter({ hasText: `Made-up post ${n} about` });
 const box = (page: Page) => page.getByRole('searchbox', { name: 'Search your bookmarks' });
 const side = (page: Page) => page.locator('.side');
 const tagLine = (page: Page, name: string) => page.locator('.sidebar__tag').filter({ hasText: name });

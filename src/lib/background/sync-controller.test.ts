@@ -10,7 +10,7 @@ import { makeParsedPage } from '@/lib/testing/make-post';
 import { BOOKMARKS_PAGE_URL } from '@/lib/x/names';
 import type { Endpoint } from '@/lib/x/request';
 import { endpointItem, lastEndpointItem } from './endpoint';
-import { type ControllerDeps, createSyncController, lastSyncAt, openedTabItem } from './sync-controller';
+import { type ControllerDeps, FULL_EVERY_MS, createSyncController, lastSyncAt, openedTabItem } from './sync-controller';
 import { tabDeps } from './testing';
 
 const ENDPOINT: Endpoint = { queryId: 'Q1', operation: 'Bookmarks', variables: '{"count":20}', features: '{}', fieldToggles: '', bearer: 'Bearer T' };
@@ -58,16 +58,33 @@ it('runs one sync at a time', async () => {
   expect(await t.controller.request('quick')).toMatchObject({ done: true });
 });
 
-it('takes "auto" as a full sync on the first run and at the first request of a day', async () => {
+it('takes "auto" as a full sync on the first run and a week after the last one', async () => {
   const modes: string[] = [];
   const run: typeof runSync = async (mode, deps) => { modes.push(mode); if (mode === 'full') { await startFullSync(deps.db, deps.now()); await savePage(deps.db, makeParsedPage([1]), { mode: 'full', cursorAfter: null, now: deps.now() }); await finishFullSync(deps.db, deps.now()); } return { done: true, added: 0, markedGone: 0 }; };
   const t = setup({ run, account: { userId: '4301', handle: 'owner' } });
   await t.ready();
   await t.controller.request('auto');
-  await t.controller.request('auto');
+  const { lastFullAt } = await loadSyncRow(openLibrary('4301'));
   t.setClock(new Date(2026, 11, 26, 0, 5, 0).getTime());
   await t.controller.request('auto');
-  expect(modes).toEqual(['full', 'quick', 'full']);
+  t.setClock(lastFullAt! + FULL_EVERY_MS - 1);
+  await t.controller.request('auto');
+  t.setClock(lastFullAt! + FULL_EVERY_MS);
+  await t.controller.request('auto');
+  expect(modes).toEqual(['full', 'quick', 'quick', 'full']);
+});
+
+it('takes "auto" as a full sync when the library does not know where the last one began', async () => {
+  const modes: string[] = [];
+  const t = setup({ account: { userId: '4311', handle: 'owner' }, run: async (mode) => { modes.push(mode); return { done: true, added: 0, markedGone: 0 }; } });
+  const db = openLibrary('4311');
+  await startFullSync(db, t.clock());
+  await finishFullSync(db, t.clock());
+  await t.ready();
+  await t.controller.request('auto');
+  await db.sync.update('state', { head: ['1'] });
+  await t.controller.request('auto');
+  expect(modes).toEqual(['full', 'quick']);
 });
 
 it('takes "auto" as a full sync when one did not finish', async () => {

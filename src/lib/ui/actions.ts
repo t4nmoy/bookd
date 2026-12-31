@@ -23,7 +23,12 @@ export type DialogAsk =
   // count: how many proposals are open.
   | { kind: 'accept-all'; count: number }
   // from: names the list that has them. shown: what the grid shows.
-  | { kind: 'download'; media: PostMedia[]; from: string; shown: MediaKind };
+  | { kind: 'download'; media: PostMedia[]; from: string; shown: MediaKind }
+  | { kind: 'export' }
+  | { kind: 'import' };
+
+// Does the write of a dialog, and says `problem` when it fails. The write closes the dialog itself; a write that fails closes it here.
+export type Run = (write: () => Promise<void>, problem?: string) => void;
 
 // The last change of tags or of a proposal, for the line with "Undo".
 export interface Undo {

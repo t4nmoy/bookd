@@ -6,14 +6,15 @@ import { pickFolder } from '@/lib/media/folder';
 import { type MediaFile, filesOf } from '@/lib/media/media-files';
 import { type PostMedia, withVideoFiles } from '@/lib/media/media-of';
 import type { DownloadJob } from './DownloadLine';
-import { FOLDER_PROBLEM, countFiles, sizeText } from './media-text';
+import { counted } from './format';
+import { FOLDER_PROBLEM, sizeText } from './media-text';
 import type { MediaKind } from './use-list-media';
 
 type FileKind = MediaFile['kind'];
 
 const KINDS: { kind: FileKind; name(count: number): string; hint: string }[] = [
-  { kind: 'image/', name: (count) => countFiles(count, 'picture', 'pictures'), hint: 'The original. If X no longer has it: the small copy.' },
-  { kind: 'video/', name: (count) => countFiles(count, 'video or GIF', 'videos and GIFs'), hint: 'The best quality that X has. This can take hours.' },
+  { kind: 'image/', name: (count) => counted(count, 'picture', 'pictures'), hint: 'The original. If X no longer has it: the small copy.' },
+  { kind: 'video/', name: (count) => counted(count, 'video or GIF', 'videos and GIFs'), hint: 'The best quality that X has. This can take hours.' },
 ];
 
 interface DownloadDialogProps {

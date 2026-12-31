@@ -24,6 +24,15 @@ export async function newTag(page: Page, name: string) {
   await expect(page.locator('.sidebar__label').getByText(name.slice(0, 40).trim(), { exact: true })).toBeVisible();
 }
 
+export const rowOf = (page: Page, n: number) => page.locator('.row').filter({ hasText: `Made-up post ${n} about` });
+
+export async function tag(page: Page, n: number, name: string) {
+  await rowOf(page, n).getByRole('button', { name: 'Tag this bookmark' }).click();
+  await page.getByRole('option', { name, exact: true }).click();
+  await page.keyboard.press('Escape');
+  await expect(rowOf(page, n).locator('.tag').getByText(name, { exact: true })).toBeVisible();
+}
+
 // Every picture of the library has its text and its small copy.
 export const picturesRead = (page: Page) =>
   expect

@@ -1,6 +1,6 @@
 # Privacy policy of Bookd
 
-Last changed: December 31, 2026
+Last changed: January 1, 2027
 
 Bookd is a Chrome extension that copies your X (Twitter) bookmarks into a library in your browser, so that you can search and organize them. The developer of Bookd receives no data from it: there is no Bookd server, no account and no analytics.
 
@@ -23,6 +23,8 @@ Bookd reads no other website and no browsing history.
 
 Your library is in Chrome's storage on your computer: the posts, small copies of their pictures, the text that Bookd reads in the pictures, the search data that it makes from them, your tags and notes, the ID and handle of your X account, and your settings. Searches are not stored. Chrome does not sync any of this to your other devices. Bookd does not encrypt it: a person who can use your computer account can read it.
 
+"Export library" saves a copy in your Downloads folder, only when you choose it: the posts, your tags and notes, the ID and handle of your X account, and the small pictures of posts that are no longer on X. This file is not encrypted either. Bookd sends it to nobody.
+
 All models run on your computer. This includes the model that is built into Chrome, which Bookd uses to name a suggested tag when Chrome already has it.
 
 ## Who receives data
@@ -39,7 +41,7 @@ All requests use HTTPS. Your posts, tags, notes and searches are in none of them
 ## How to delete your data
 
 - **One post:** choose "Remove from library". Your bookmark on X stays.
-- **Everything:** remove Bookd from Chrome. Chrome then deletes the library, the settings and the models. Files that you downloaded stay in their folder.
+- **Everything:** remove Bookd from Chrome. Chrome then deletes the library, the settings and the models. Files that you downloaded or exported stay in their folder.
 
 Bookd keeps your library until you do one of these.
 

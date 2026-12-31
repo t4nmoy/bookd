@@ -439,7 +439,7 @@ export function App({ connect }: AppProps = {}) {
           shape={!strip ? 'full' : over !== null ? 'over' : 'strip'}
           onToggle={toggleSidebar}
         >
-          <SyncLine line={line} meaning={cardTells || tellsMeaning ? null : meaningLine} strip={strip && over === null} onShortcuts={() => setHelp(true)} />
+          <SyncLine line={line} meaning={cardTells || tellsMeaning ? null : meaningLine} strip={strip && over === null} onAsk={setDialog} onShortcuts={() => setHelp(true)} />
         </Sidebar>
         {!strip && <Divider name="--sidebar" unit="px" label="Width of the sidebar" onSave={(sidebar) => void widthsItem.setValue({ ...widths, sidebar })} />}
         <main className="main" inert={viewed !== null}>
@@ -598,6 +598,7 @@ export function App({ connect }: AppProps = {}) {
         {help && <ShortcutsDialog onClose={() => setHelp(false)} />}
         <LibraryDialogs
           db={db}
+          account={library.account}
           ask={dialog}
           tags={organize.tags}
           counts={counts}
@@ -619,6 +620,7 @@ export function App({ connect }: AppProps = {}) {
             setJob(next);
             setDownloading(true);
           }}
+          startDownload={startDownload}
         />
       </div>
     </OrganizeContext.Provider>

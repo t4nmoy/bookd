@@ -1,5 +1,6 @@
 import Dexie from 'dexie';
 import type { LibraryDb } from '@/lib/db/library';
+import { nextTextsRev, saveTextsRev } from '@/lib/db/texts-rev';
 import { PICTURE_MODEL, TEXT_MODEL } from '@/lib/embed/model';
 import { pictureSource } from '@/lib/images/picture-text';
 import { MAX_PICTURES, picturesOf } from '@/lib/images/pictures-of';
@@ -60,7 +61,7 @@ export function finishImageJob(db: LibraryDb, job: ImageJob, pictures: ReadPictu
   return db.transaction('rw', [db.bookmarks, db.jobs, db.texts, db.vectors, db.pictures, db.meta], async () => {
     const bookmark = await db.bookmarks.get(bookmarkId);
     if (!bookmark || picturesOf(bookmark).join() !== job.urls.join()) return false;
-    const rev = ((await db.meta.get('textsRev'))?.value ?? 0) + 1;
+    const rev = await nextTextsRev(db);
     let changed = false;
     for (let n = 0; n < MAX_PICTURES; n += 1) {
       const source = pictureSource(n);
@@ -80,7 +81,7 @@ export function finishImageJob(db: LibraryDb, job: ImageJob, pictures: ReadPictu
       if (picture?.copy) await db.pictures.put({ bookmarkId, n, url: picture.url, ...picture.copy });
       else if (!picture) await db.pictures.delete([bookmarkId, n]);
     }
-    if (changed) await db.meta.put({ key: 'textsRev', value: rev });
+    if (changed) await saveTextsRev(db, rev);
     await db.jobs.update(id, { state: 'done', lastError: null });
     return true;
   });

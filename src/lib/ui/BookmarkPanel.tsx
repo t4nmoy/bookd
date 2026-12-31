@@ -1,8 +1,9 @@
 import { ArrowLeft, ExternalLink, FolderInput, Plus, Tag as TagIcon, Trash2, X } from 'lucide-react';
 import { useMemo } from 'react';
+import { isXMediaAddress } from '@/lib/images/pictures-of';
 import type { Article, Author, Bookmark, Link, QuotedPost } from '@/lib/model';
 import { Avatar } from './Avatar';
-import { hostOf, isWebAddress, isXMediaAddress, postAddress, postDate } from './format';
+import { hostOf, isWebAddress, postAddress, postDate } from './format';
 import { MediaBlock, type MediaContext } from './MediaBlock';
 import { Note } from './Note';
 import { tagToLeave, useOrganize } from './organize';

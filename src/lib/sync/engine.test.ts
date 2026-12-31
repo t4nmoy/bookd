@@ -37,12 +37,55 @@ function setup(script: FetchResult[], over: Partial<EngineDeps> = {}) {
   return { db, deps, waits, cursors, progress };
 }
 
-it('quick sync stops at the first page that holds only known bookmarks', async () => {
+it('quick sync before any finished one stops at a page of known bookmarks', async () => {
   const t = setup([ok(makeParsedPage([1, 2], 'c1')), ok(makeParsedPage([3, 4], 'c2')), ok(makeParsedPage([5, 6], 'c3'))]);
   await t.db.bookmarks.bulkPut([makeBookmark(3), makeBookmark(4)]);
   expect(await runSync('quick', t.deps)).toEqual({ done: true, added: 2, markedGone: 0 });
   expect(t.cursors).toEqual([null, 'c1']);
-  expect((await loadSyncRow(t.db)).lastQuickAt).not.toBeNull();
+  const row = await loadSyncRow(t.db);
+  expect(row.lastQuickAt).not.toBeNull();
+  expect(row.head).toEqual([]);
+});
+
+// A library whose last finished sync began at the bookmarks 10, 11 and 12.
+async function withHead(script: FetchResult[]) {
+  const t = setup([ok(makeParsedPage([10, 11, 12], 'old')), ok(makeParsedPage([])), ok(makeParsedPage([])), ...script]);
+  await runSync('full', t.deps);
+  t.cursors.length = 0;
+  return { ...t, head: async () => (await loadSyncRow(t.db)).head };
+}
+
+it('quick sync after a stopped one reads on to where the last finished sync began', async () => {
+  const top = ok(makeParsedPage([1, 2, 3], 'c1'));
+  const t = await withHead([top, http(403), top, ok(makeParsedPage([4, 5, 6], 'c2')), ok(makeParsedPage([7, 10, 11], 'c3')), top]);
+  expect(await runSync('quick', t.deps)).toMatchObject({ done: false, added: 3 });
+  expect(await t.head()).toEqual(['10', '11', '12']);
+  t.cursors.length = 0;
+  expect(await runSync('quick', t.deps)).toEqual({ done: true, added: 4, markedGone: 0 });
+  expect(t.cursors).toEqual([null, 'c1', 'c2']);
+  expect(await t.head()).toEqual(['1', '2', '3']);
+  t.cursors.length = 0;
+  await runSync('quick', t.deps);
+  expect(t.cursors).toEqual([null]);
+});
+
+it('quick sync does not stop at one old post that was bookmarked again', async () => {
+  const t = await withHead([ok(makeParsedPage([11, 1, 2], 'c1')), ok(makeParsedPage([3, 10, 12], 'c2'))]);
+  expect(await runSync('quick', t.deps)).toMatchObject({ done: true, added: 3 });
+  expect(t.cursors).toEqual([null, 'c1']);
+});
+
+it('quick sync reads to the end when the bookmarks of the last sync are gone from X', async () => {
+  const t = await withHead([ok(makeParsedPage([1, 20], 'c1')), ok(makeParsedPage([]))]);
+  expect(await runSync('quick', t.deps)).toMatchObject({ done: true, added: 2 });
+  expect(t.cursors).toEqual([null, 'c1', 'c1']);
+  expect(await t.head()).toEqual(['1', '20']);
+});
+
+it('quick sync that may have missed posts leaves the place of the last sync as it was', async () => {
+  const t = await withHead([ok({ ...makeParsedPage([1, 10, 11], 'c1'), uncertain: true })]);
+  expect(await runSync('quick', t.deps)).toMatchObject({ done: true, added: 1 });
+  expect(await t.head()).toEqual(['10', '11', '12']);
 });
 
 it('full sync reads to the end and marks what it did not see', async () => {
@@ -119,6 +162,7 @@ it('continues a stopped full sync from its saved cursor', async () => {
   const again = { ...t.deps, fetchPage: async (cursor: string | null) => { t.cursors.push(cursor); return cursor === 'c1' ? ok(makeParsedPage([2], 'c2')) : ok(makeParsedPage([])); } };
   expect(await runSync('full', again)).toMatchObject({ done: true, added: 1 });
   expect(t.cursors).toEqual(['c1', 'c2', 'c2']);
+  expect((await loadSyncRow(t.db)).head).toEqual(['1']);
 });
 
 it('starts again from the top when the saved cursor returns nothing', async () => {

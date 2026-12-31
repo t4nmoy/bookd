@@ -3,6 +3,7 @@ import { picturesOf } from '@/lib/images/pictures-of';
 import type { Bookmark, Job, ParsedPage, SyncRow, TextRow } from '@/lib/model';
 import type { LibraryDb } from './library';
 import { mainText } from './main-text';
+import { nextTextsRev, saveTextsRev } from './texts-rev';
 
 export interface SaveInfo {
   mode: 'quick' | 'full';
@@ -15,16 +16,21 @@ export interface SaveResult {
   known: number;
 }
 
+const NO_FULL_SYNC = { fullHead: [], fullCursor: null, fullStartedAt: null, fullSeen: 0, fullUncertain: false };
+
 const EMPTY_SYNC_ROW: SyncRow = {
   id: 'state',
-  fullCursor: null,
-  fullStartedAt: null,
-  fullSeen: 0,
-  fullUncertain: false,
+  head: [],
+  ...NO_FULL_SYNC,
   lastFullFailAt: null,
   lastQuickAt: null,
   lastFullAt: null,
 };
+
+// Makes the vectors of a bookmark.
+export function textJob(bookmarkId: string, order: string): Job {
+  return { id: `text:${bookmarkId}`, bookmarkId, type: 'text', state: 'pending', attempts: 0, lastError: null, order };
+}
 
 export async function loadSyncRow(db: LibraryDb): Promise<SyncRow> {
   return { ...EMPTY_SYNC_ROW, ...(await db.sync.get('state')) };
@@ -35,7 +41,7 @@ export function savePage(db: LibraryDb, page: ParsedPage, info: SaveInfo): Promi
     const ids = page.entries.map((entry) => entry.post.id);
     const known = await db.bookmarks.bulkGet(ids);
     const knownTexts = await db.texts.bulkGet(ids.map((id): [string, string] => [id, 'main']));
-    const rev = ((await db.meta.get('textsRev'))?.value ?? 0) + 1;
+    const rev = await nextTextsRev(db);
 
     const bookmarks: Bookmark[] = [];
     const texts: TextRow[] = [];
@@ -59,15 +65,7 @@ export function savePage(db: LibraryDb, page: ParsedPage, info: SaveInfo): Promi
       const text = mainText(post);
       if (knownTexts[i]?.text === text) return;
       texts.push({ bookmarkId: post.id, source: 'main', text, rev });
-      jobs.push({
-        id: `text:${post.id}`,
-        bookmarkId: post.id,
-        type: 'text',
-        state: 'pending',
-        attempts: 0,
-        lastError: null,
-        order: sortIndex,
-      });
+      jobs.push(textJob(post.id, sortIndex));
     });
 
     await db.bookmarks.bulkPut(bookmarks);
@@ -77,12 +75,13 @@ export function savePage(db: LibraryDb, page: ParsedPage, info: SaveInfo): Promi
     await db.jobs.bulkPut(jobs);
     if (texts.length > 0) {
       await db.texts.bulkPut(texts);
-      await db.meta.put({ key: 'textsRev', value: rev });
+      await saveTextsRev(db, rev);
     }
     if (info.mode === 'full') {
       const sync = await loadSyncRow(db);
       await db.sync.put({
         ...sync,
+        fullHead: sync.fullHead.length > 0 ? sync.fullHead : ids,
         fullCursor: info.cursorAfter,
         fullSeen: sync.fullSeen + page.entries.length,
         fullUncertain: sync.fullUncertain || page.uncertain,
@@ -96,20 +95,14 @@ export function startFullSync(db: LibraryDb, now: number): Promise<{ cursor: str
   return db.transaction('rw', db.sync, async () => {
     const sync = await loadSyncRow(db);
     if (sync.fullCursor !== null) return { cursor: sync.fullCursor, resumed: true };
-    await db.sync.put({ ...sync, fullStartedAt: now, fullSeen: 0, fullUncertain: false });
+    await db.sync.put({ ...sync, ...NO_FULL_SYNC, fullStartedAt: now });
     return { cursor: null, resumed: false };
   });
 }
 
 export function restartFullSync(db: LibraryDb, now: number): Promise<void> {
   return db.transaction('rw', db.sync, async () => {
-    await db.sync.put({
-      ...(await loadSyncRow(db)),
-      fullCursor: null,
-      fullStartedAt: now,
-      fullSeen: 0,
-      fullUncertain: false,
-    });
+    await db.sync.put({ ...(await loadSyncRow(db)), ...NO_FULL_SYNC, fullStartedAt: now });
   });
 }
 
@@ -125,15 +118,7 @@ export function finishFullSync(db: LibraryDb, now: number): Promise<{ markedGone
         .and((bookmark) => bookmark.onX === 1)
         .modify({ onX: 0 });
     }
-    await db.sync.put({
-      ...sync,
-      lastFullAt: now,
-      lastFullFailAt: null,
-      fullCursor: null,
-      fullStartedAt: null,
-      fullSeen: 0,
-      fullUncertain: false,
-    });
+    await db.sync.put({ ...sync, ...NO_FULL_SYNC, head: sync.fullHead, lastFullAt: now, lastFullFailAt: null });
     return { markedGone };
   });
 }
@@ -144,8 +129,10 @@ export function noteFullSyncFailed(db: LibraryDb, now: number): Promise<void> {
   });
 }
 
-export function finishQuickSync(db: LibraryDb, now: number): Promise<void> {
+// head: null when the sync cannot say that the library has every bookmark below its first page.
+export function finishQuickSync(db: LibraryDb, now: number, head: string[] | null): Promise<void> {
   return db.transaction('rw', db.sync, async () => {
-    await db.sync.put({ ...(await loadSyncRow(db)), lastQuickAt: now });
+    const sync = await loadSyncRow(db);
+    await db.sync.put({ ...sync, head: head ?? sync.head, lastQuickAt: now });
   });
 }

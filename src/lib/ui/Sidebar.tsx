@@ -11,6 +11,7 @@ import { NameField, useInPlace } from './NameField';
 import { NAME_TAKEN, TAG_EXISTS } from './organize-text';
 import { Ribbon } from './Ribbon';
 import { Tip } from './Tip';
+import { useAfterMenu } from './use-after-menu';
 
 interface ManageMenuProps {
   tag: Tag;
@@ -22,29 +23,14 @@ interface ManageMenuProps {
 }
 
 function ManageMenu({ tag, canMerge, trigger, onRename, onAsk }: ManageMenuProps) {
-  // The name field or the dialog comes when the menu is gone: the menu would take the focus from it.
-  const next = useRef<'rename' | DialogAsk | null>(null);
-  const line = (name: string, asks: 'rename' | DialogAsk) => (
-    <Menu.Item
-      className="menu__item"
-      onClick={() => {
-        next.current = asks;
-      }}
-    >
+  const after = useAfterMenu();
+  const line = (name: string, open: () => void) => (
+    <Menu.Item className="menu__item" onClick={() => after.then(open)}>
       {name}
     </Menu.Item>
   );
   return (
-    <Menu.Root
-      onOpenChange={(open) => {
-        if (open) next.current = null;
-      }}
-      onOpenChangeComplete={(open) => {
-        if (open || next.current === null) return;
-        if (next.current === 'rename') onRename();
-        else onAsk(next.current);
-      }}
-    >
+    <Menu.Root {...after.root}>
       <Tip text="Manage the tag">
         <Menu.Trigger className="sidebar__more" aria-label={`Manage the tag ${tag.name}`} ref={trigger}>
           <Ellipsis />
@@ -52,12 +38,12 @@ function ManageMenu({ tag, canMerge, trigger, onRename, onAsk }: ManageMenuProps
       </Tip>
       <Menu.Portal>
         <Menu.Positioner className="menu__place" align="start" sideOffset={4}>
-          <Menu.Popup className="menu" finalFocus={() => next.current === null}>
-            {line('Rename', 'rename')}
-            {canMerge && line('Merge into another tag', { kind: 'merge', tag })}
+          <Menu.Popup className="menu" {...after.popup}>
+            {line('Rename', onRename)}
+            {canMerge && line('Merge into another tag', () => onAsk({ kind: 'merge', tag }))}
             {/* A name of one word has nothing to split. */}
-            {tag.name.trim().split(/\s+/).length > 1 && line('Split into short tags', { kind: 'split', tag })}
-            {line('Delete', { kind: 'delete-tag', tag })}
+            {tag.name.trim().split(/\s+/).length > 1 && line('Split into short tags', () => onAsk({ kind: 'split', tag }))}
+            {line('Delete', () => onAsk({ kind: 'delete-tag', tag }))}
           </Menu.Popup>
         </Menu.Positioner>
       </Menu.Portal>

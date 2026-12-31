@@ -45,7 +45,24 @@ it('the menu sets the theme, closes, and opens the list of shortcuts', async () 
   await vi.waitFor(() => expect(screen.queryByRole('menu')).toBeNull());
   await userEvent.click(screen.getByRole('button', { name: 'More' }));
   await userEvent.click(await screen.findByRole('menuitem', { name: 'Keyboard shortcuts' }));
-  expect(onShortcuts).toHaveBeenCalledTimes(1);
+  await vi.waitFor(() => expect(onShortcuts).toHaveBeenCalledTimes(1));
+});
+
+it('the menu asks for the export and the import, but not before there is a library', async () => {
+  const onAsk = vi.fn();
+  const openMenu = () => userEvent.click(screen.getByRole('button', { name: 'More' }));
+  const view = render(<SyncLine line={lineOf({})} onAsk={onAsk} onShortcuts={() => {}} />);
+  await openMenu();
+  await userEvent.click(await screen.findByRole('menuitem', { name: 'Export library' }));
+  await vi.waitFor(() => expect(onAsk).toHaveBeenLastCalledWith({ kind: 'export' }));
+  await openMenu();
+  await userEvent.click(await screen.findByRole('menuitem', { name: 'Import library' }));
+  await vi.waitFor(() => expect(onAsk).toHaveBeenLastCalledWith({ kind: 'import' }));
+  view.unmount();
+  render(<SyncLine line={lineOf({})} onShortcuts={() => {}} />);
+  await openMenu();
+  await screen.findByRole('menuitem', { name: 'Sync everything' });
+  expect(screen.queryByRole('menuitem', { name: /library/ })).toBeNull();
 });
 
 it('a sync problem has its full text above the list, with a way on', async () => {

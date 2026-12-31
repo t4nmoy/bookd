@@ -59,6 +59,7 @@ SEE YOUR MEDIA
 
 KEEP WHAT YOU SAVED
 • A synced post stays in your library when it is gone from X.
+• Export the whole library to one file, and import it on another computer.
 • A post that you bookmark on X is in Bookd a few seconds later. One that you bookmark on your phone comes when you open Bookd.
 
 YOUR DATA
@@ -68,7 +69,7 @@ GOOD TO KNOW
 • You need to be logged in to X in the same Chrome.
 • The first start downloads a search model of 110 MB from Hugging Face, once. "What pictures show" needs another 154 MB, and only when you turn it on.
 • Search by meaning works best in English.
-• If you remove Bookd from Chrome, your library is deleted.
+• If you remove Bookd from Chrome, your library is deleted. Export it first to keep your tags and notes.
 
 Bookd is open source (MIT). It is an independent project and is not affiliated with X Corp.
 ```
@@ -110,7 +111,7 @@ The search models and the reader of text in pictures run in web workers in an of
 `downloads`
 
 ```text
-Saves pictures and videos of the user's bookmarks to the computer, only when the user clicks "Download" or "Download all".
+Saves pictures and videos of the user's bookmarks to the computer, only when the user clicks "Download" or "Download all", and a copy of the library, only when the user clicks "Save file" in "Export library".
 ```
 
 Host permissions

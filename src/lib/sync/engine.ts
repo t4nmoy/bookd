@@ -1,5 +1,5 @@
 import type { LibraryDb } from '@/lib/db/library';
-import { finishFullSync, finishQuickSync, restartFullSync, savePage, startFullSync } from '@/lib/db/save-page';
+import { finishFullSync, finishQuickSync, loadSyncRow, restartFullSync, savePage, startFullSync } from '@/lib/db/save-page';
 import type { ParsedPage } from '@/lib/model';
 import { UnknownShapeError, XAnswerError } from '@/lib/x/parse';
 import {
@@ -65,6 +65,9 @@ export interface EngineDeps {
   shouldStop(): boolean;
 }
 
+// Two in a row: a single one can be an old post that was bookmarked again, with unread ones below it.
+const reaches = (head: string[], ids: string[]) => ids.some((id, i) => i > 0 && head.includes(id) && head.includes(ids[i - 1]!));
+
 export async function runSync(mode: SyncMode, deps: EngineDeps): Promise<SyncOutcome> {
   const { db } = deps;
   let added = 0;
@@ -95,6 +98,12 @@ export async function runSync(mode: SyncMode, deps: EngineDeps): Promise<SyncOut
   let errorRetries = 0;
   let rateRetries = 0;
   let endSeenOnce = false;
+
+  const { head } = await loadSyncRow(db);
+  let newHead: string[] = [];
+  let uncertain = false;
+  // true when a quick sync knows that the library has everything below its last page.
+  let caughtUp = false;
 
   // X does not accept the saved cursor: the full sync starts again from the top, once. Otherwise the run stops.
   const refused = async (kind: StopKind, httpStatus: number | null = null): Promise<SyncOutcome | null> => {
@@ -161,8 +170,11 @@ export async function runSync(mode: SyncMode, deps: EngineDeps): Promise<SyncOut
         if (outcome) return outcome;
         continue;
       }
-      // A full sync marks what it did not see, so it asks once more before it takes this for the end of the list.
-      if (mode === 'quick' || endSeenOnce) break;
+      // Much depends on the end of the list, so the sync asks once more before it takes this for the end.
+      if (endSeenOnce) {
+        caughtUp = true;
+        break;
+      }
       endSeenOnce = true;
       await deps.sleep(pageWait(deps.random()));
       continue;
@@ -175,8 +187,15 @@ export async function runSync(mode: SyncMode, deps: EngineDeps): Promise<SyncOut
     pagesRead += 1;
     report('running');
 
+    const ids = page.entries.map((entry) => entry.post.id);
+    if (newHead.length === 0) newHead = ids;
+    uncertain ||= page.uncertain;
     const noNextPage = page.bottomCursor === null || page.bottomCursor === cursor;
-    if (mode === 'quick' && (saved.added === 0 || noNextPage)) break;
+    if (mode === 'quick') {
+      caughtUp = reaches(head, ids);
+      const nothingNew = head.length === 0 && saved.added === 0;
+      if (caughtUp || nothingNew || noNextPage) break;
+    }
     // Posts and no way to go on: the run cannot know that it saw every bookmark, so it must not mark any.
     if (noNextPage) return stop('unknown-shape');
     if (pagesRead >= MAX_PAGES_PER_RUN) return stop('too-many-pages');
@@ -197,6 +216,6 @@ export async function runSync(mode: SyncMode, deps: EngineDeps): Promise<SyncOut
     const { markedGone } = await finishFullSync(db, deps.now());
     return { done: true, added, markedGone };
   }
-  await finishQuickSync(db, deps.now());
+  await finishQuickSync(db, deps.now(), caughtUp && !uncertain ? newHead : null);
   return { done: true, added, markedGone: 0 };
 }

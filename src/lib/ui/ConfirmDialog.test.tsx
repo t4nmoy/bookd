@@ -42,6 +42,29 @@ it('gives the focus back to the button that opened it', async () => {
   await vi.waitFor(() => expect(document.activeElement).toBe(button));
 });
 
+it('takes no second press and does not close while it works', async () => {
+  const onConfirm = vi.fn();
+  const onClose = vi.fn();
+  const dialog = (busy: boolean) => <ConfirmDialog title="Import" lines={[]} action="Import" busy={busy} onConfirm={onConfirm} onClose={onClose} />;
+  const view = render(dialog(true));
+  await userEvent.click(await screen.findByRole('button', { name: 'Import' }));
+  await userEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+  await userEvent.keyboard('{Escape}');
+  expect(onConfirm).not.toHaveBeenCalled();
+  expect(onClose).not.toHaveBeenCalled();
+  view.rerender(dialog(false));
+  expect(document.activeElement?.textContent).toBe('Cancel');
+});
+
+it('has one button when there is nothing to do, and the focus is on it', async () => {
+  const dialog = (action?: string) => <ConfirmDialog title="Import" lines={[]} action={action} onConfirm={() => {}} onClose={() => {}} />;
+  const view = render(dialog('Import'));
+  (await screen.findByRole('button', { name: 'Import' })).focus();
+  view.rerender(dialog());
+  expect(screen.getAllByRole('button').map(({ textContent }) => textContent)).toEqual(['Close']);
+  expect(document.activeElement?.textContent).toBe('Close');
+});
+
 it('marks the button as dangerous only for a question about a removal', async () => {
   const view = render(<ConfirmDialog title="Remove?" lines={[]} action="Remove" onConfirm={() => {}} onClose={() => {}} />);
   expect((await screen.findByRole('button', { name: 'Remove' })).className).toBe('button--danger');

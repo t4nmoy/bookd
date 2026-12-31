@@ -105,6 +105,12 @@ export function deleteTag(db: LibraryDb, id: string): Promise<void> {
   return db.transaction('rw', [db.tags, db.bookmarkTags, db.tagRejections], () => drop(db, id));
 }
 
+// The row of a tag that a bookmark gets from two sides. Automatic only when neither of them was the user's.
+export function joinRows(row: BookmarkTag, other: BookmarkTag | undefined, tagId: string): BookmarkTag {
+  const { bookmarkId } = row;
+  return row.auto && (!other || other.auto) ? { bookmarkId, tagId, auto: true } : { bookmarkId, tagId };
+}
+
 async function mergeInto(db: LibraryDb, fromId: string, intoId: string): Promise<void> {
   if (fromId === intoId) return;
   const [from, into] = await db.tags.bulkGet([fromId, intoId]);
@@ -115,10 +121,7 @@ async function mergeInto(db: LibraryDb, fromId: string, intoId: string): Promise
   const refused = await db.tagRejections.bulkGet(keysOf(ids, intoId));
   // A tag that Bookd gave does not win over the user, who took the other tag off the bookmark.
   const moved = rows.flatMap((row, i) => (row.auto && refused[i] ? [] : [{ row, other: there[i] }]));
-  await db.bookmarkTags.bulkPut(
-    // Automatic only when no row of the two was the user's.
-    moved.map(({ row, other }): BookmarkTag => (row.auto && (!other || other.auto) ? { bookmarkId: row.bookmarkId, tagId: intoId, auto: true } : { bookmarkId: row.bookmarkId, tagId: intoId })),
-  );
+  await db.bookmarkTags.bulkPut(moved.map(({ row, other }) => joinRows(row, other, intoId)));
   await db.tagRejections.bulkDelete(
     keysOf(
       moved.map(({ row }) => row.bookmarkId),

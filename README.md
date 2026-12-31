@@ -40,6 +40,7 @@ Bookd is a Chrome extension that copies your X (Twitter) bookmarks into a librar
 - **Media.** See every picture and video of your bookmarks on one page, filter them by tag, and download one or all of them.
 - **Fast sync.** A post that you bookmark on X in the same Chrome is in Bookd a few seconds later. One that you bookmark on your phone comes when you open Bookd, or when you open X and the last sync is more than three hours old.
 - **A copy that lasts.** A synced post stays in your library when it is gone from X, with small copies of its pictures.
+- **Export and import.** Save the whole library in one file, and bring it back on another computer.
 - **Light and dark themes, and keyboard shortcuts** for the things you do most.
 
 | Suggested tags | Media |
@@ -72,7 +73,7 @@ Bookd is a Chrome extension that copies your X (Twitter) bookmarks into a librar
 4. Click **Bookd** in the extensions menu (the puzzle piece in the toolbar). The dashboard opens and says what Bookd does with your data. When you agree, the first sync starts.
 
 > [!WARNING]
-> Your library belongs to this installation. If you remove the extension or move its folder, you start with an empty library, without your tags and notes. Bookd has no export yet.
+> Your library belongs to this installation. If you remove the extension or move its folder, you start with an empty library, without your tags and notes. Save them first with [**Export library**](#export-and-import).
 
 ### The first run
 
@@ -102,6 +103,14 @@ One search box covers all of these. The button in the box, **Search in**, turns 
 | Text in pictures | Words inside a screenshot or a slide | On |
 | Similar meaning | Posts about the same thing in other words | On |
 | What pictures show | A photo of a red car, for "a red car" | Off: downloads 154 MB, once |
+
+### Export and import
+
+Both are in the menu **More** at the bottom of the sidebar.
+
+**Export library** saves one JSON file in your Downloads folder. It has your posts, tags and notes. For posts that are no longer on X, it also has their small pictures. The other pictures and all videos are not in it: Bookd loads them from X. The file is not encrypted.
+
+**Import library** reads such a file and shows what is new before anything changes. It only adds: nothing in your library is deleted, and importing the same file twice changes nothing. A tag that you took off a post stays off. When a post has two different notes, you keep both. On a new computer, open Bookd and let it find your X account first.
 
 ### Keyboard shortcuts
 
@@ -187,6 +196,7 @@ src/
   entrypoints/    The four parts of the extension: thin files that connect the code of lib/
   lib/
     background/   The service worker and the sync
+    backup/       Export and import of the library
     db/           The library: its stores and everything that changes them
     embed/        The models
     images/       The text in pictures
@@ -212,7 +222,8 @@ Unit tests are next to the code that they test.
 
 ## Roadmap
 
-- Export and import of the library
+- An automatic backup, and an export for spreadsheets and Markdown
+- A button that loads the whole thread of a bookmark
 - Search in the pages that a post links to, off until you turn it on
 - Related bookmarks and duplicates
 - A settings page

@@ -1,14 +1,22 @@
 import type { Ask } from '@/lib/images/fetch-picture';
 import { type CopyOf, type MediaFile, contentOf } from './media-files';
 
-// Chrome reads the picture from this page some time after the call.
+// Chrome reads the file from this page some time after the call.
 const KEEP_MS = 60_000;
+
+// Chrome's own downloads. The name can have a folder in it.
+export type StartDownload = (address: string, name: string) => Promise<unknown>;
+
+export async function saveBlob(content: Blob, name: string, start: StartDownload): Promise<void> {
+  const address = URL.createObjectURL(content);
+  setTimeout(() => URL.revokeObjectURL(address), KEEP_MS);
+  await start(address, name);
+}
 
 export interface DownloadDeps {
   ask: Ask;
   copyOf: CopyOf;
-  // Chrome's own downloads. The name can have a folder in it.
-  start(address: string, name: string): Promise<unknown>;
+  start: StartDownload;
 }
 
 // Saves files in the folder "Bookd" of the user's downloads, and gives the number of files that nobody has any more.
@@ -25,9 +33,7 @@ export async function downloadFiles(files: MediaFile[], { ask, copyOf, start }: 
       gone += 1;
       continue;
     }
-    const address = URL.createObjectURL(content.from === 'copy' ? content.copy : await content.answer.blob());
-    setTimeout(() => URL.revokeObjectURL(address), KEEP_MS);
-    await start(address, `Bookd/${content.name}`);
+    await saveBlob(content.from === 'copy' ? content.copy : await content.answer.blob(), `Bookd/${content.name}`, start);
   }
   return gone;
 }

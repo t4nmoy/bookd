@@ -3,6 +3,7 @@ import { sameName } from '@/lib/db/tags';
 import type { OrganizeAnswer, SplitAnswer } from '@/lib/indexer/messages';
 import type { Tag } from '@/lib/model';
 import { TAG_LIMITS } from '@/lib/tags/limits';
+import { counted } from './format';
 import type { SearchIn } from './settings';
 
 export const NAME_TAKEN = 'Another tag has this name. To join the two tags, use "Merge into another tag".';
@@ -13,7 +14,7 @@ const number = (count: number) => count.toLocaleString('en');
 
 export function countText(count: number, searching: boolean): string {
   const word = searching ? 'result' : 'bookmark';
-  return `${number(count)} ${count === 1 ? word : `${word}s`}`;
+  return counted(count, word, `${word}s`);
 }
 
 // A tag that is gone has no list of its own: the page shows all bookmarks then.
@@ -27,7 +28,7 @@ function listNames(view: ListView, tags: Tag[]): string[] {
 
 export const listTitle = (view: ListView, tags: Tag[]) => listNames(view, tags).join(', ');
 
-const inWords = new Intl.ListFormat('en');
+export const inWords = new Intl.ListFormat('en');
 
 // For a sentence: "Bread" and "Pasta".
 const quoted = (names: string[]) => inWords.format(names.map((name) => `"${name}"`));

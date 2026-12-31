@@ -27,6 +27,10 @@ it('takes the largest file of a video, and leaves out a video with no file', () 
   ]);
 });
 
+it('leaves out a video on a host that is not of X', () => {
+  expect(filesWith([{ ...makeMedia('video'), bestVideo: { url: 'https://example.com/best.mp4', bytes: 1 } }])).toEqual([]);
+});
+
 it('takes a file once when two bookmarks quote the same post', () => {
   const quoted = { ...makeBookmark(9), media: [makeMedia()] };
   const media = [1, 2].flatMap((n) => mediaOf(makeBookmark(n, { quoted })));

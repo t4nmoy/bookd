@@ -1,5 +1,5 @@
 import { type Ask, askForFile } from '@/lib/images/fetch-picture';
-import { filesAtSize, formatOf } from '@/lib/images/pictures-of';
+import { filesAtSize, formatOf, isXMediaAddress } from '@/lib/images/pictures-of';
 import type { PostMedia } from './media-of';
 
 export interface MediaFile {
@@ -26,7 +26,7 @@ export function fileOf({ bookmarkId, post, n, item }: PostMedia): MediaFile | nu
     const bytes = Math.round(item.width * item.height * BYTES_PER_PIXEL);
     return { name: `${name}.${formatOf(url)}`, kind: 'image/', addresses: filesAtSize(url, 'orig'), bytes, bookmarkId, url };
   }
-  return bestVideo ? { name: `${name}.mp4`, kind: 'video/', addresses: [bestVideo.url], bytes: bestVideo.bytes, bookmarkId, url } : null;
+  return bestVideo && isXMediaAddress(bestVideo.url) ? { name: `${name}.mp4`, kind: 'video/', addresses: [bestVideo.url], bytes: bestVideo.bytes, bookmarkId, url } : null;
 }
 
 // Two bookmarks can quote the same post.
