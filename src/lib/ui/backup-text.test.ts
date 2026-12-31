@@ -6,8 +6,14 @@ const NOTHING = { bookmarks: 0, tags: 0, notes: 0, retagged: 0 };
 const sara = { userId: '1', handle: 'sara' };
 
 it('says what goes into the file and when the last one was made', () => {
-  expect(exportLines({ bookmarks: 2001, tags: 12, notes: 1 }, null).slice(0, 2)).toEqual(['2,001 bookmarks, 12 tags, and 1 note.', 'Last export: never.']);
-  expect(exportLines({ bookmarks: 1, tags: 0, notes: 0 }, savedAt).slice(0, 2)).toEqual(['1 bookmark, 0 tags, and 0 notes.', 'Last export: December 31, 2026.']);
+  expect(exportLines({ bookmarks: 2001, tags: 12, notes: 1 }, null).slice(0, 2)).toEqual([
+    '2,001 bookmarks, 12 tags, and 1 note.',
+    'Last export: never.',
+  ]);
+  expect(exportLines({ bookmarks: 1, tags: 0, notes: 0 }, savedAt).slice(0, 2)).toEqual([
+    '1 bookmark, 0 tags, and 0 notes.',
+    'Last export: December 31, 2026.',
+  ]);
 });
 
 it('names what is new, and leaves out what is not', () => {
@@ -18,8 +24,13 @@ it('names what is new, and leaves out what is not', () => {
     'Nothing in your library is deleted.',
   ]);
   expect(importLines({ account: sara, savedAt }, { ...NOTHING, notes: 1 }, sara)[1]).toBe('New here: 1 note.');
-  expect(importLines({ account: sara, savedAt }, { ...NOTHING, retagged: 1 }, sara)[1]).toBe('1 of your bookmarks gets tags from the file.');
-  expect(importLines({ account: sara, savedAt }, NOTHING, sara)).toEqual(['From @sara, December 31, 2026.', 'Your library has everything that is in this file.']);
+  expect(importLines({ account: sara, savedAt }, { ...NOTHING, retagged: 1 }, sara)[1]).toBe(
+    '1 of your bookmarks gets tags from the file.',
+  );
+  expect(importLines({ account: sara, savedAt }, NOTHING, sara)).toEqual([
+    'From @sara, December 31, 2026.',
+    'Your library has everything that is in this file.',
+  ]);
 });
 
 it('names both accounts when the file is from another one', () => {

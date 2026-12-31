@@ -12,7 +12,15 @@ async function library(userId: string) {
   const numbers = Array.from({ length: 14 }, (_, i) => i + 1);
   await db.bookmarks.bulkPut(numbers.map((n) => makeBookmark(n, { text: n === 3 ? '' : `Words of bookmark ${n}` })));
   const ids = (from: number, to: number) => numbers.filter((n) => n >= from && n <= to).map(String);
-  await saveProposals(db, [{ name: 'rice', bookmarkIds: ids(1, 12) }, { name: 'soup', bookmarkIds: ids(13, 14) }], 15, 1);
+  await saveProposals(
+    db,
+    [
+      { name: 'rice', bookmarkIds: ids(1, 12) },
+      { name: 'soup', bookmarkIds: ids(13, 14) },
+    ],
+    15,
+    1,
+  );
   return db;
 }
 const open = async (db: LibraryDb) => (await proposalsPage(db)).proposals;

@@ -92,7 +92,12 @@ export function planImport(db: LibraryDb, file: LibraryFile): Promise<ImportPlan
 
     const retagged = new Set([...tagRows.values(), ...refusals].map(({ bookmarkId }) => bookmarkId).filter((id) => known.has(id)));
     return {
-      counts: { bookmarks: fresh.length, tags: tags.length, notes: notes.length + fresh.filter(({ note }) => note !== '').length, retagged: retagged.size },
+      counts: {
+        bookmarks: fresh.length,
+        tags: tags.length,
+        notes: notes.length + fresh.filter(({ note }) => note !== '').length,
+        retagged: retagged.size,
+      },
       fresh,
       knownIds: [...known.keys()],
       notes,
@@ -126,7 +131,9 @@ export function importLibrary(db: LibraryDb, file: LibraryFile): Promise<ImportC
     }
 
     // The user had these bookmarks before, and left some without a tag. `again` keeps Bookd from tagging those by itself.
-    const waiting = (await db.jobs.bulkGet(plan.knownIds.map((id) => textJob(id, '').id))).flatMap((job) => (job?.state === 'pending' ? [job] : []));
+    const waiting = (await db.jobs.bulkGet(plan.knownIds.map((id) => textJob(id, '').id))).flatMap((job) =>
+      job?.state === 'pending' ? [job] : [],
+    );
     await db.jobs.bulkPut([
       ...[...waiting, ...fresh.map(({ id, sortIndex }) => textJob(id, sortIndex))].map((job) => ({ ...job, again: true as const })),
       ...fresh.flatMap((bookmark) => (picturesOf(bookmark).length > 0 ? [imageJob(bookmark.id, bookmark.sortIndex)] : [])),

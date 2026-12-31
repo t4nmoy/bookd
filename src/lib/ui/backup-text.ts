@@ -43,7 +43,9 @@ export function importLines({ account, savedAt }: Pick<LibraryFile, 'account' | 
   const fresh = newInWords(counts);
   const lines = [`From @${account.handle}, ${longDate(savedAt)}.`];
   if (account.userId !== own.userId) {
-    lines.push(`This library is for @${own.handle}. X does not list the bookmarks of @${account.handle} there, so the next "Sync everything" moves them to "No longer on X".`);
+    lines.push(
+      `This library is for @${own.handle}. X does not list the bookmarks of @${account.handle} there, so the next "Sync everything" moves them to "No longer on X".`,
+    );
   }
   if (fresh === null && counts.retagged === 0) return [...lines, 'Your library has everything that is in this file.'];
   if (fresh !== null) lines.push(`New here: ${fresh}.`);
@@ -56,6 +58,8 @@ export function doneLines(counts: ImportCounts): string[] {
   return [
     ...(fresh === null ? [] : [`Added ${fresh}.`]),
     ...(counts.retagged > 0 ? [`${counted(counts.retagged, 'of your bookmarks', 'of your bookmarks')} got tags from the file.`] : []),
-    ...(counts.bookmarks > 0 ? ['You can search the new bookmarks by their words now. Search by meaning finds them after Bookd has read them.'] : []),
+    ...(counts.bookmarks > 0
+      ? ['You can search the new bookmarks by their words now. Search by meaning finds them after Bookd has read them.']
+      : []),
   ];
 }

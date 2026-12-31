@@ -8,7 +8,18 @@ import { useKeywordSearch } from './use-keyword-search';
 
 function Probe({ db, query }: { db: LibraryDb; query: string }) {
   const { hits, ready } = useKeywordSearch(db, query);
-  return <p>{ready ? (hits === null ? 'no search' : hits.map((h) => h.bookmarkId).sort().join(',')) : 'loading'}</p>;
+  return (
+    <p>
+      {ready
+        ? hits === null
+          ? 'no search'
+          : hits
+              .map((h) => h.bookmarkId)
+              .sort()
+              .join(',')
+        : 'loading'}
+    </p>
+  );
 }
 
 it('searches the texts of the library and follows new ones', async () => {

@@ -4,7 +4,11 @@ import { TAB_ANSWER_MS, findXTab, openXTab } from './tabs';
 import { tabDeps } from './testing';
 
 it('uses the preferred tab, then the active tab, when the sync script answers', async () => {
-  const open = [{ id: 1, active: false }, { id: 2, active: true }, { id: 3, active: false }];
+  const open = [
+    { id: 1, active: false },
+    { id: 2, active: true },
+    { id: 3, active: false },
+  ];
   expect(await findXTab(tabDeps([1, 2, 3], open).deps, 3)).toBe(3);
   expect(await findXTab(tabDeps([1, 2], open).deps)).toBe(2);
   expect(await findXTab(tabDeps([1], open).deps)).toBe(1);

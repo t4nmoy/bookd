@@ -16,9 +16,10 @@ export function matchPlace(bookmark: Bookmark, terms: string[]): MatchPlace | nu
   const parts: MatchPlace[] = [
     ...links.flatMap((link) => [link.cardTitle, link.cardDescription]).map((part) => ({ place: 'link' as const, text: part })),
     { place: 'article', text: article?.previewText ?? '' },
-    ...(quoted ? [quoted.text, quoted.article?.title ?? '', quoted.article?.previewText ?? '', `${quoted.author.name} @${quoted.author.handle}`] : []).map(
-      (part) => ({ place: 'quote' as const, text: part }),
-    ),
+    ...(quoted
+      ? [quoted.text, quoted.article?.title ?? '', quoted.article?.previewText ?? '', `${quoted.author.name} @${quoted.author.handle}`]
+      : []
+    ).map((part) => ({ place: 'quote' as const, text: part })),
     ...[...media, ...(quoted?.media ?? [])].map((item) => ({ place: 'picture' as const, text: item.alt })),
   ];
   return parts.find((part) => matches(part.text, terms)) ?? null;

@@ -5,7 +5,11 @@ import type { SplitAnswer } from '@/lib/indexer/messages';
 import { SplitDialog } from './SplitDialog';
 
 const LONG = { id: 't9', name: 'cybersecurity linux infosec' };
-const ANSWER: SplitAnswer = { main: { name: 'infosec' }, count: 20, extras: [{ name: 'linux', word: 'linux', bookmarkIds: ['1', '2', '3', '4'] }] };
+const ANSWER: SplitAnswer = {
+  main: { name: 'infosec' },
+  count: 20,
+  extras: [{ name: 'linux', word: 'linux', bookmarkIds: ['1', '2', '3', '4'] }],
+};
 
 // The dialog with an answer that the test gives when it wants.
 function show(existing: string[] = []) {
@@ -64,7 +68,9 @@ it('says when the bookmarks of the tag share no word', async () => {
 it('an answer that comes late for another tag is not shown', async () => {
   const gives: ((answer: SplitAnswer | null) => void)[] = [];
   const preview = vi.fn(() => new Promise<SplitAnswer | null>((resolve) => gives.push(resolve)));
-  const dialog = (tag: { id: string; name: string }) => <SplitDialog tag={tag} existing={[]} preview={preview} onSplit={() => {}} onClose={() => {}} />;
+  const dialog = (tag: { id: string; name: string }) => (
+    <SplitDialog tag={tag} existing={[]} preview={preview} onSplit={() => {}} onClose={() => {}} />
+  );
   const view = render(dialog(LONG));
   await screen.findByRole('alertdialog');
   view.rerender(dialog({ id: 't10', name: 'index postgres query' }));
@@ -74,5 +80,7 @@ it('an answer that comes late for another tag is not shown', async () => {
   await new Promise((resolve) => setTimeout(resolve, 20));
   expect(lines()).toEqual(['Bookd looks at the bookmarks of this tag…']);
   gives[1]!({ main: { name: 'postgres' }, count: 8, extras: [] });
-  await vi.waitFor(() => expect(lines()).toEqual(['"postgres" goes on all 8 bookmarks of this tag.', 'Then Bookd deletes "index postgres query".']));
+  await vi.waitFor(() =>
+    expect(lines()).toEqual(['"postgres" goes on all 8 bookmarks of this tag.', 'Then Bookd deletes "index postgres query".']),
+  );
 });

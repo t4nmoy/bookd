@@ -14,7 +14,9 @@ async function choose(page: Page, name: 'Export library' | 'Import library') {
 
 async function chooseFile(page: Page, content: string) {
   const window = page.waitForEvent('filechooser');
-  await dialog(page).getByRole('button', { name: /^Choose/ }).click();
+  await dialog(page)
+    .getByRole('button', { name: /^Choose/ })
+    .click();
   await (await window).setFiles({ name: 'bookd.json', mimeType: 'application/json', buffer: Buffer.from(content) });
 }
 

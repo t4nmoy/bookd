@@ -31,7 +31,9 @@ export function ConfirmDialog({ title, lines, action, danger = true, busy = fals
             ))}
           </AlertDialog.Description>
           <div className="dialog__actions">
-            <AlertDialog.Close ref={cancel} disabled={busy}>{action === undefined ? 'Close' : 'Cancel'}</AlertDialog.Close>
+            <AlertDialog.Close ref={cancel} disabled={busy}>
+              {action === undefined ? 'Close' : 'Cancel'}
+            </AlertDialog.Close>
             {action !== undefined && (
               <button type="button" className={danger ? 'button--danger' : 'button--main'} disabled={busy} onClick={onConfirm}>
                 {action}

@@ -7,7 +7,15 @@ import { ConfirmDialog } from './ConfirmDialog';
 it('asks with its lines and acts on the button alone', async () => {
   const onConfirm = vi.fn();
   const onClose = vi.fn();
-  render(<ConfirmDialog title="Delete the tag?" lines={['2 bookmarks have this tag.', 'They stay.']} action="Delete tag" onConfirm={onConfirm} onClose={onClose} />);
+  render(
+    <ConfirmDialog
+      title="Delete the tag?"
+      lines={['2 bookmarks have this tag.', 'They stay.']}
+      action="Delete tag"
+      onConfirm={onConfirm}
+      onClose={onClose}
+    />,
+  );
   const dialog = await screen.findByRole('alertdialog');
   expect(dialog.textContent).toContain('Delete the tag?');
   expect([...dialog.querySelectorAll('p')].map((line) => line.textContent)).toEqual(['2 bookmarks have this tag.', 'They stay.']);
@@ -45,7 +53,9 @@ it('gives the focus back to the button that opened it', async () => {
 it('takes no second press and does not close while it works', async () => {
   const onConfirm = vi.fn();
   const onClose = vi.fn();
-  const dialog = (busy: boolean) => <ConfirmDialog title="Import" lines={[]} action="Import" busy={busy} onConfirm={onConfirm} onClose={onClose} />;
+  const dialog = (busy: boolean) => (
+    <ConfirmDialog title="Import" lines={[]} action="Import" busy={busy} onConfirm={onConfirm} onClose={onClose} />
+  );
   const view = render(dialog(true));
   await userEvent.click(await screen.findByRole('button', { name: 'Import' }));
   await userEvent.click(screen.getByRole('button', { name: 'Cancel' }));

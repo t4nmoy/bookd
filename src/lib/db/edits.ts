@@ -14,7 +14,11 @@ async function deleteRowsOf<Row, Key extends [string, ...unknown[]]>(table: Tabl
 // A proposal with no bookmark left goes away, and so does a further tag of a proposal.
 async function leaveProposals(db: LibraryDb, gone: ReadonlySet<string>): Promise<void> {
   const left = (ids: string[]) => ids.filter((id) => !gone.has(id));
-  const names = (row: Proposal) => [...row.bookmarkIds, ...(row.out ?? []), ...(row.extras ?? []).flatMap((extra) => [...extra.bookmarkIds, ...(extra.off ?? [])])];
+  const names = (row: Proposal) => [
+    ...row.bookmarkIds,
+    ...(row.out ?? []),
+    ...(row.extras ?? []).flatMap((extra) => [...extra.bookmarkIds, ...(extra.off ?? [])]),
+  ];
   const rows = (await db.proposals.toArray()).filter((row) => names(row).some((id) => gone.has(id)));
   const smaller = rows.map((row): Proposal => {
     const next: Proposal = { ...row, bookmarkIds: left(row.bookmarkIds) };
@@ -33,18 +37,22 @@ async function leaveProposals(db: LibraryDb, gone: ReadonlySet<string>): Promise
 // X is not touched. A sync that finds a removed bookmark on X adds it again, as a new bookmark.
 export function removeBookmarks(db: LibraryDb, bookmarkIds: string[]): Promise<void> {
   const gone = new Set(bookmarkIds);
-  return db.transaction('rw', [db.bookmarks, db.raw, db.texts, db.jobs, db.vectors, db.bookmarkTags, db.tagRejections, db.proposals, db.pictures], async () => {
-    await db.bookmarks.bulkDelete(bookmarkIds);
-    await db.raw.bulkDelete(bookmarkIds);
-    await deleteRowsOf(db.texts, gone);
-    await deleteRowsOf(db.vectors, gone);
-    await deleteRowsOf(db.pictures, gone);
-    await deleteRowsOf(db.bookmarkTags, gone);
-    await deleteRowsOf(db.tagRejections, gone);
-    await leaveProposals(db, gone);
-    const jobs = await db.jobs.toArray();
-    await db.jobs.bulkDelete(jobs.flatMap((job) => (gone.has(job.bookmarkId) ? [job.id] : [])));
-  });
+  return db.transaction(
+    'rw',
+    [db.bookmarks, db.raw, db.texts, db.jobs, db.vectors, db.bookmarkTags, db.tagRejections, db.proposals, db.pictures],
+    async () => {
+      await db.bookmarks.bulkDelete(bookmarkIds);
+      await db.raw.bulkDelete(bookmarkIds);
+      await deleteRowsOf(db.texts, gone);
+      await deleteRowsOf(db.vectors, gone);
+      await deleteRowsOf(db.pictures, gone);
+      await deleteRowsOf(db.bookmarkTags, gone);
+      await deleteRowsOf(db.tagRejections, gone);
+      await leaveProposals(db, gone);
+      const jobs = await db.jobs.toArray();
+      await db.jobs.bulkDelete(jobs.flatMap((job) => (gone.has(job.bookmarkId) ? [job.id] : [])));
+    },
+  );
 }
 
 // total: how many of the IDs are bookmarks of the library. gone: how many of those are no longer on X.

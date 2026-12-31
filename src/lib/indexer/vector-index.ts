@@ -70,7 +70,8 @@ export class VectorIndex {
       const picture = pictureOf(source);
       const kind = picture === undefined ? posts : pictures;
       const known = kind.get(bookmarkId);
-      if (known === undefined || top > known.score) kind.set(bookmarkId, picture === undefined ? { bookmarkId, score: top } : { bookmarkId, score: top, picture });
+      if (known === undefined || top > known.score)
+        kind.set(bookmarkId, picture === undefined ? { bookmarkId, score: top } : { bookmarkId, score: top, picture });
     }
     const hits: MeaningHit[] = [];
     for (const kind of [posts, pictures]) {

@@ -23,7 +23,12 @@ it('saves the vectors and marks the jobs done', async () => {
   const db = openLibrary('911');
   await savePage(db, makeParsedPage([1, 2]), quick);
   const [first, second] = await nextTextJobs(db, 2);
-  expect(await finishTextJobs(db, [{ job: first!, data: vector(2) }, { job: second!, data: null }])).toEqual(['1', '2']);
+  expect(
+    await finishTextJobs(db, [
+      { job: first!, data: vector(2) },
+      { job: second!, data: null },
+    ]),
+  ).toEqual(['1', '2']);
   expect(await countTextJobs(db)).toEqual({ pending: 0, failed: 0 });
   const rows = await db.vectors.toArray();
   expect(rows).toHaveLength(1);
@@ -54,10 +59,16 @@ it('gives up on a job after four failed tries', async () => {
 it('makes the vectors of an older text model again', async () => {
   const db = openLibrary('914');
   await savePage(db, makeParsedPage([1, 2]), quick);
-  await finishTextJobs(db, (await nextTextJobs(db, 2)).map((job) => ({ job, data: vector() })));
+  await finishTextJobs(
+    db,
+    (await nextTextJobs(db, 2)).map((job) => ({ job, data: vector() })),
+  );
   const row = (await db.vectors.get(['1', 'main', TEXT_MODEL.id]))!;
   await db.vectors.delete(['1', 'main', TEXT_MODEL.id]);
-  await db.vectors.bulkPut([{ ...row, model: 'text:older' }, { ...row, source: 'image:0', model: 'image:clip', index: 'image' }]);
+  await db.vectors.bulkPut([
+    { ...row, model: 'text:older' },
+    { ...row, source: 'image:0', model: 'image:clip', index: 'image' },
+  ]);
   expect(await requeueOtherModels(db)).toBe(1);
   expect((await db.vectors.toCollection().primaryKeys()).map((key) => key[2]).sort()).toEqual(['image:clip', TEXT_MODEL.id]);
   expect((await nextTextJobs(db, 5)).map((job) => job.id)).toEqual(['text:1']);

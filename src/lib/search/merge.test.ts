@@ -30,7 +30,10 @@ it('lists the bookmarks that are only close in meaning', () => {
 
 it('keeps the picture of a hit, and names the words when both ways find the bookmark', () => {
   const words = [{ bookmarkId: '1', score: 2, reason: 'text in the image' as const, terms: ['prices'], picture: 0 }];
-  const meaning = [{ bookmarkId: '2', score: 0.8, picture: 1 }, { bookmarkId: '1', score: 0.7, picture: 3 }];
+  const meaning = [
+    { bookmarkId: '2', score: 0.8, picture: 1 },
+    { bookmarkId: '1', score: 0.7, picture: 3 },
+  ];
   expect(mergeHits(words, meaning, null)).toEqual([
     { bookmarkId: '1', reason: 'text in the image', terms: ['prices'], picture: 0 },
     { bookmarkId: '2', reason: 'similar meaning', terms: [], picture: 1 },
@@ -38,7 +41,11 @@ it('keeps the picture of a hit, and names the words when both ways find the book
 });
 
 it('puts a bookmark that only its picture finds after all others, best first', () => {
-  const pictures = [{ bookmarkId: '4', score: 0.31, picture: 2 }, { bookmarkId: '1', score: 0.3, picture: 0 }, { bookmarkId: '3', score: 0.28, picture: 0 }];
+  const pictures = [
+    { bookmarkId: '4', score: 0.31, picture: 2 },
+    { bookmarkId: '1', score: 0.3, picture: 0 },
+    { bookmarkId: '3', score: 0.28, picture: 0 },
+  ];
   expect(mergeHits([word('1')], [near('2')], pictures)).toEqual([
     { bookmarkId: '1', reason: 'words match', terms: ['bread'] },
     { bookmarkId: '2', reason: 'similar meaning', terms: [] },

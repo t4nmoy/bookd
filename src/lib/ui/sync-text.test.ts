@@ -8,19 +8,36 @@ const NOW = new Date(2026, 11, 25, 14, 0, 0).getTime();
 
 it('says what an idle library holds', () => {
   expect(syncText(status({}), 0, NOW).text).toBe('Bookd has not loaded your bookmarks yet.');
-  expect(syncText(status({ finishedAt: NOW - 120_000 }), 5012, NOW)).toMatchObject({ text: '5,012 bookmarks. Last sync 2 minutes ago.', busy: false, action: null });
+  expect(syncText(status({ finishedAt: NOW - 120_000 }), 5012, NOW)).toMatchObject({
+    text: '5,012 bookmarks. Last sync 2 minutes ago.',
+    busy: false,
+    action: null,
+  });
 });
 
 it('shows progress while a sync runs', () => {
-  expect(syncText(status({ status: 'running', mode: 'full', added: 40, pagesRead: 2 }), 40, NOW)).toMatchObject({ text: 'Loading all bookmarks from X… 40 new, 2 pages read.', busy: true, action: null });
+  expect(syncText(status({ status: 'running', mode: 'full', added: 40, pagesRead: 2 }), 40, NOW)).toMatchObject({
+    text: 'Loading all bookmarks from X… 40 new, 2 pages read.',
+    busy: true,
+    action: null,
+  });
   expect(syncText(status({ status: 'running', mode: 'quick' }), 40, NOW).text).toBe('Checking X for new bookmarks…');
-  expect(syncText(status({ status: 'waiting', mode: 'full', retryAt: new Date(2026, 11, 25, 14, 32).getTime() }), 40, NOW).text).toBe('X limits how fast Bookd can load. Bookd continues at 14:32.');
+  expect(syncText(status({ status: 'waiting', mode: 'full', retryAt: new Date(2026, 11, 25, 14, 32).getTime() }), 40, NOW).text).toBe(
+    'X limits how fast Bookd can load. Bookd continues at 14:32.',
+  );
 });
 
 it('has a text for every way a sync stops', () => {
-  const text = (kind: StopKind, httpStatus: number | null = null) => syncText(status({ status: 'error', error: { kind, httpStatus } }), 1240, NOW).text;
-  expect(syncText(status({ status: 'error', error: { kind: 'logged-out', httpStatus: null } }), 0, NOW)).toMatchObject({ text: 'You are not logged in to X.', busy: false, action: 'open-x' });
-  expect(text('no-endpoint')).toBe("Bookd could not read X's bookmarks page. Press Sync to try again. If it fails again, Bookd may need an update. Your library is safe.");
+  const text = (kind: StopKind, httpStatus: number | null = null) =>
+    syncText(status({ status: 'error', error: { kind, httpStatus } }), 1240, NOW).text;
+  expect(syncText(status({ status: 'error', error: { kind: 'logged-out', httpStatus: null } }), 0, NOW)).toMatchObject({
+    text: 'You are not logged in to X.',
+    busy: false,
+    action: 'open-x',
+  });
+  expect(text('no-endpoint')).toBe(
+    "Bookd could not read X's bookmarks page. Press Sync to try again. If it fails again, Bookd may need an update. Your library is safe.",
+  );
   expect(text('no-tab')).toBe('Bookd could not open X. Open x.com in a tab, then press Sync.');
   expect(text('rate-limited')).toBe('X limits how fast Bookd can load. What was loaded is kept. Press Sync later to continue.');
   expect(text('unknown-shape')).toBe('X changed something, and Bookd needs an update. Your library is safe.');
@@ -42,8 +59,12 @@ it('tells how long ago', () => {
 
 it('uses the singular for one bookmark and one page', () => {
   expect(syncText(status({ finishedAt: NOW }), 1, NOW).text).toBe('1 bookmark. Last sync just now.');
-  expect(syncText(status({ status: 'running', mode: 'full', added: 20, pagesRead: 1 }), 20, NOW).text).toBe('Loading all bookmarks from X… 20 new, 1 page read.');
-  expect(syncText(status({ status: 'error', error: { kind: 'stopped', httpStatus: null } }), 1, NOW).text).toBe('Sync stopped. 1 bookmark is loaded.');
+  expect(syncText(status({ status: 'running', mode: 'full', added: 20, pagesRead: 1 }), 20, NOW).text).toBe(
+    'Loading all bookmarks from X… 20 new, 1 page read.',
+  );
+  expect(syncText(status({ status: 'error', error: { kind: 'stopped', httpStatus: null } }), 1, NOW).text).toBe(
+    'Sync stopped. 1 bookmark is loaded.',
+  );
 });
 
 it('shows the count alone when no sync has finished', () => {

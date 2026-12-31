@@ -46,6 +46,7 @@ export function Divider({ name, unit, label, onSave }: DividerProps) {
     onSave(null);
     tell();
   };
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- once, for the first width.
   useLayoutEffect(tell, []);
 
   const onPointerDown = (event: PointerEvent) => {
@@ -65,7 +66,12 @@ export function Divider({ name, unit, label, onSave }: DividerProps) {
   };
   const onKeyDown = (event: KeyboardEvent) => {
     const { left, right } = measure();
-    const places: Record<string, number> = { ArrowLeft: right - KEY_STEP, ArrowRight: right + KEY_STEP, Home: left, End: app().getBoundingClientRect().right };
+    const places: Record<string, number> = {
+      ArrowLeft: right - KEY_STEP,
+      ArrowRight: right + KEY_STEP,
+      Home: left,
+      End: app().getBoundingClientRect().right,
+    };
     const place = places[event.key];
     if (place === undefined && event.key !== 'Enter') return;
     event.preventDefault();

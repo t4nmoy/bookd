@@ -33,7 +33,11 @@ it('has no hits by meaning when search by meaning took no part', () => {
 });
 
 it('takes the better one of the two hits of a bookmark, and no picture when their text is off', () => {
-  const hits = [{ bookmarkId: '1', score: 0.9, picture: 0 }, { bookmarkId: '2', score: 0.88 }, { bookmarkId: '1', score: 0.85 }];
+  const hits = [
+    { bookmarkId: '1', score: 0.9, picture: 0 },
+    { bookmarkId: '2', score: 0.88 },
+    { bookmarkId: '1', score: 0.85 },
+  ];
   expect(meaningInList(['1', '2'], hits, ALL)).toEqual([hits[0], hits[1]]);
   expect(meaningInList(['1', '2'], hits, { pictureText: false })).toEqual([hits[1], hits[2]]);
 });

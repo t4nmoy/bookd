@@ -91,7 +91,10 @@ it('names the list of a tag', () => {
 });
 
 it('names the list of several tags, which is the list of no single one', () => {
-  const tags = [{ id: 'x', name: 'Bread' }, { id: 'y', name: 'Pasta' }];
+  const tags = [
+    { id: 'x', name: 'Bread' },
+    { id: 'y', name: 'Pasta' },
+  ];
   expect(tagsOfView(tagView('y', 'gone', 'x'), tags).map(({ name }) => name)).toEqual(['Pasta', 'Bread']);
   expect(tagOfView(tagView('y', 'x'))).toBeNull();
   expect(tagView()).toBe('all');

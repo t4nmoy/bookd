@@ -2,7 +2,8 @@ import MiniSearch from 'minisearch';
 import { pictureOf } from '@/lib/images/picture-text';
 import { indexTermsOf, wordsOf } from './words';
 
-export type MatchReason = 'words match' | 'in your note' | 'text in the image' | 'in the linked page' | 'similar meaning' | 'similar picture';
+export type MatchReason =
+  'words match' | 'in your note' | 'text in the image' | 'in the linked page' | 'similar meaning' | 'similar picture';
 
 export const NOTE_SOURCE = 'note';
 
@@ -62,15 +63,16 @@ export class KeywordIndex {
     const hits = new Map<string, KeywordHit>();
     // The results come best first. A bookmark keeps the place of its best row, and names its post when that has the words too.
     for (const result of this.index.search(words.join(' '))) {
-      const bookmarkId: string = result.bookmarkId;
-      const picture = pictureOf(result.source);
+      const bookmarkId = result.bookmarkId as string;
+      const source = result.source as string;
+      const picture = pictureOf(source);
       if (!(picture === undefined ? postWords : pictureText)) continue;
       const known = hits.get(bookmarkId);
-      if (known && result.source !== 'main') continue;
+      if (known && source !== 'main') continue;
       hits.set(bookmarkId, {
         bookmarkId,
         score: known?.score ?? result.score,
-        reason: reasonOf(result.source),
+        reason: reasonOf(source),
         terms: result.terms,
         ...(picture !== undefined && { picture }),
       });

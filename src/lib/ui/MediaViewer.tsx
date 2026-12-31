@@ -11,7 +11,13 @@ import { isPicture, mediaKey } from './use-list-media';
 function Step({ to, name, icon, onClick }: { to: 'previous' | 'next'; name: string; icon: ReactNode; onClick?(): void }) {
   return (
     <Tip text={name}>
-      <button type="button" className={`viewer__step viewer__step--${to}`} aria-label={name} disabled={onClick === undefined} onClick={onClick}>
+      <button
+        type="button"
+        className={`viewer__step viewer__step--${to}`}
+        aria-label={name}
+        disabled={onClick === undefined}
+        onClick={onClick}
+      >
         {icon}
       </button>
     </Tip>

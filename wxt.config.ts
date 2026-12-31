@@ -50,7 +50,11 @@ export default defineConfig({
       for (const [name, from] of Object.entries(OCR_FILES)) {
         const absoluteSrc = resolve('node_modules', from);
         const relativeDest = `ocr/${name}`;
-        files.push(name === 'worker.min.js' ? { contents: withoutCdn(readFileSync(absoluteSrc, 'utf8')), relativeDest } : { absoluteSrc, relativeDest });
+        files.push(
+          name === 'worker.min.js'
+            ? { contents: withoutCdn(readFileSync(absoluteSrc, 'utf8')), relativeDest }
+            : { absoluteSrc, relativeDest },
+        );
       }
     },
   },

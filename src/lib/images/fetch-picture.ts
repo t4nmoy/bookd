@@ -18,7 +18,12 @@ export type Ask = (url: string, init: RequestInit) => Promise<Response>;
 export const askX: Ask = (address, init) => fetch(address, init);
 
 // The answer for the first of these files that X has. null: X has none of them.
-export async function askForFile(files: string[], kind: 'image/' | 'video/', ask: Ask, signal: () => AbortSignal): Promise<Response | null> {
+export async function askForFile(
+  files: string[],
+  kind: 'image/' | 'video/',
+  ask: Ask,
+  signal: () => AbortSignal,
+): Promise<Response | null> {
   for (const address of files) {
     try {
       const answer = await ask(address, { credentials: 'omit', referrerPolicy: 'no-referrer', redirect: 'error', signal: signal() });

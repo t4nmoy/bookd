@@ -44,7 +44,8 @@ export const TAG_TOPICS: TagTopic[] = [
       'The Postgres query plan changed after the upgrade, and a missing index made the report time out. #performance #sql',
     ],
     later: 'A composite index in the right column order made the slow Postgres query fast again.',
-    laterWithWord: 'One more index on the orders table took the slowest Postgres query from nine seconds to forty milliseconds. #performance',
+    laterWithWord:
+      'One more index on the orders table took the slowest Postgres query from nine seconds to forty milliseconds. #performance',
   },
   {
     main: 'marathon',

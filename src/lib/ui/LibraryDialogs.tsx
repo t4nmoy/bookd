@@ -68,7 +68,20 @@ interface LibraryDialogsProps {
   startDownload: StartDownload;
 }
 
-export function LibraryDialogs({ db, account, ask, tags, counts, onClose, onProblem, onRemoved, onMerged, preview, onDownload, startDownload }: LibraryDialogsProps) {
+export function LibraryDialogs({
+  db,
+  account,
+  ask,
+  tags,
+  counts,
+  onClose,
+  onProblem,
+  onRemoved,
+  onMerged,
+  preview,
+  onDownload,
+  startDownload,
+}: LibraryDialogsProps) {
   if (ask === null) return null;
   const run: Run = (write, problem = SAVE_PROBLEM) => {
     onProblem(null);
@@ -145,7 +158,17 @@ export function LibraryDialogs({ db, account, ask, tags, counts, onClose, onProb
         />
       );
     case 'export':
-      return <ExportDialog db={db} account={account} counts={counts} tagCount={tags.length} startDownload={startDownload} run={run} onClose={onClose} />;
+      return (
+        <ExportDialog
+          db={db}
+          account={account}
+          counts={counts}
+          tagCount={tags.length}
+          startDownload={startDownload}
+          run={run}
+          onClose={onClose}
+        />
+      );
     case 'import':
       return <ImportDialog db={db} account={account} run={run} onClose={onClose} />;
     case 'accept-all':

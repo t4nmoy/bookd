@@ -6,7 +6,11 @@ export function Avatar({ author, className = '' }: { author: Author; className?:
   const { src, onError } = usePicture(avatarFiles(author.avatarUrl));
   return (
     <span className={`avatar ${className}`} aria-hidden="true">
-      {src === undefined ? initialsOf(author.name, author.handle) : <img src={src} alt="" decoding="async" draggable={false} onError={onError} />}
+      {src === undefined ? (
+        initialsOf(author.name, author.handle)
+      ) : (
+        <img src={src} alt="" decoding="async" draggable={false} onError={onError} />
+      )}
     </span>
   );
 }

@@ -18,9 +18,11 @@ const openByKey = async () => {
   await userEvent.keyboard('{Enter}');
 };
 // The library keeps the pictures beside the shown one in the page, where the user cannot reach them.
-const shown = (scope: HTMLElement) => [...scope.querySelectorAll('[role="group"]')].find((slide) => !slide.hasAttribute('inert'))!.querySelector('img')!;
+const shown = (scope: HTMLElement) =>
+  [...scope.querySelectorAll('[role="group"]')].find((slide) => !slide.hasAttribute('inert'))!.querySelector('img')!;
 // The strip also has empty places, which the styles of the library hide.
-const strip = (scope: HTMLElement) => [...within(scope).getByRole('navigation').querySelectorAll('button')].filter((thumb) => thumb.querySelector('img'));
+const strip = (scope: HTMLElement) =>
+  [...within(scope).getByRole('navigation').querySelectorAll('button')].filter((thumb) => thumb.querySelector('img'));
 
 it('shows one picture without the controls for several', () => {
   const view = render(<Gallery pictures={[picture(1)]} />).container;
@@ -73,7 +75,10 @@ it('shows the description of the picture that is shown, under the gallery', asyn
 });
 
 it('keeps one shape for all the pictures, between the widest and the tallest, so that the panel does not jump', () => {
-  const shape = (pictures: Media[]) => render(<Gallery pictures={pictures} />).container.querySelector<HTMLElement>('.gallery')!.style.getPropertyValue('--ratio');
+  const shape = (pictures: Media[]) =>
+    render(<Gallery pictures={pictures} />)
+      .container.querySelector<HTMLElement>('.gallery')!
+      .style.getPropertyValue('--ratio');
   expect(shape([picture(1, { width: 1600, height: 400 }), picture(2, { width: 900, height: 900 })])).toBe('2');
   expect(shape([picture(1), picture(2)])).toBe('1.5');
 });
@@ -184,7 +189,15 @@ it('has no button for the description when no picture has one', async () => {
 
 it('shows the small copy of a picture that X no longer has, also in the large view', async () => {
   const db = openLibrary('9901');
-  await db.pictures.put({ bookmarkId: '1', n: 0, url: address(1), type: 'image/webp', data: new Uint8Array([1]).buffer, width: 4, height: 3 });
+  await db.pictures.put({
+    bookmarkId: '1',
+    n: 0,
+    url: address(1),
+    type: 'image/webp',
+    data: new Uint8Array([1]).buffer,
+    width: 4,
+    height: 3,
+  });
   const view = render(
     <SavedPictures db={db} bookmarkId="1">
       <Gallery pictures={three} />
@@ -200,7 +213,17 @@ it('shows the small copy of a picture that X no longer has, also in the large vi
 
 it('keeps the small copy of one picture when a second one is gone too', async () => {
   const db = openLibrary('9902');
-  await db.pictures.bulkPut([1, 2].map((n) => ({ bookmarkId: '1', n: n - 1, url: address(n), type: 'image/webp', data: new Uint8Array([n]).buffer, width: 4, height: 3 })));
+  await db.pictures.bulkPut(
+    [1, 2].map((n) => ({
+      bookmarkId: '1',
+      n: n - 1,
+      url: address(n),
+      type: 'image/webp',
+      data: new Uint8Array([n]).buffer,
+      width: 4,
+      height: 3,
+    })),
+  );
   const view = render(
     <SavedPictures db={db} bookmarkId="1">
       <Gallery pictures={three} />
@@ -233,7 +256,15 @@ it('as a stage it offers the larger files at once, and leaves the description to
 
 it('as a stage it shows the small copy when X has neither a larger file nor the saved one', async () => {
   const db = openLibrary('9903');
-  await db.pictures.put({ bookmarkId: '1', n: 0, url: address(1), type: 'image/webp', data: new Uint8Array([1]).buffer, width: 4, height: 3 });
+  await db.pictures.put({
+    bookmarkId: '1',
+    n: 0,
+    url: address(1),
+    type: 'image/webp',
+    data: new Uint8Array([1]).buffer,
+    width: 4,
+    height: 3,
+  });
   const view = render(
     <SavedPictures db={db} bookmarkId="1">
       <Gallery pictures={[picture(1, { width: 3000, height: 2000 })]} stage />

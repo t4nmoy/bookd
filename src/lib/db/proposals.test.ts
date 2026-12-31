@@ -100,7 +100,12 @@ it("accept into a tag of that name keeps the user's rows and what the user took 
   // A bookmark that got another tag by hand meanwhile still gets the tag of the proposal.
   const third = await tagsOf(db, '3');
   expect(third).toHaveLength(2);
-  expect(third).toEqual(expect.arrayContaining([{ bookmarkId: '3', tagId: bread, auto: true }, { bookmarkId: '3', tagId: pasta }]));
+  expect(third).toEqual(
+    expect.arrayContaining([
+      { bookmarkId: '3', tagId: bread, auto: true },
+      { bookmarkId: '3', tagId: pasta },
+    ]),
+  );
 });
 
 it('accept of a proposal that is gone does nothing', async () => {
@@ -197,7 +202,12 @@ it('a group with no name does not go into the tag of an older group with no name
 });
 
 // A group of bookmarks 1 to 6 with the main tag "linux" and the further tag "infosec" on 1, 2 and 3.
-const LINUX = { name: 'linux', word: 'linux', bookmarkIds: ids(1, 2, 3, 4, 5, 6), extras: [{ word: 'infosec', bookmarkIds: ids(1, 2, 3) }] };
+const LINUX = {
+  name: 'linux',
+  word: 'linux',
+  bookmarkIds: ids(1, 2, 3, 4, 5, 6),
+  extras: [{ word: 'infosec', bookmarkIds: ids(1, 2, 3) }],
+};
 const extrasOf = (row: Proposal) => (row.extras ?? []).map((extra) => `${extra.word}=${extra.name}: ${extra.bookmarkIds.join(',')}`);
 const auto = async (db: LibraryDb) =>
   (await db.bookmarkTags.toArray()).map((row) => `${row.bookmarkId}:${row.tagId}:${row.auto === true ? 'auto' : 'user'}`).sort();
@@ -211,7 +221,14 @@ it('says which groups a save would keep', async () => {
   // The first was dropped before, the third is too small without the bookmark that is gone, and the run keeps three at most.
   expect(await groupsToSave(db, groups, 3, 2)).toEqual([1, 3, 4]);
   expect(await groupsToSave(db, groups, 2, 2)).toEqual([1, 3]);
-  expect(await saveProposals(db, groups.map((one, at) => ({ ...one, name: `G${at}` })), 3, 2)).toBe(3);
+  expect(
+    await saveProposals(
+      db,
+      groups.map((one, at) => ({ ...one, name: `G${at}` })),
+      3,
+      2,
+    ),
+  ).toBe(3);
   expect(shape(await open(db))).toEqual(['G1: 6,7', 'G3: 9,10', 'G4: 11,12']);
 });
 
@@ -242,7 +259,9 @@ it('accept makes every tag of the proposal, a further tag only on its bookmarks'
   ]);
   const infosec = tags[0]!.id;
   // The IDs of the tags are random, so the order of two rows of one bookmark is too.
-  expect(await auto(db)).toEqual([...ids(1, 2, 3, 4, 5, 6).map((n) => `${n}:${linux}:auto`), ...ids(1, 2, 3).map((n) => `${n}:${infosec}:auto`)].sort());
+  expect(await auto(db)).toEqual(
+    [...ids(1, 2, 3, 4, 5, 6).map((n) => `${n}:${linux}:auto`), ...ids(1, 2, 3).map((n) => `${n}:${infosec}:auto`)].sort(),
+  );
   expect(await db.proposals.count()).toBe(0);
 });
 

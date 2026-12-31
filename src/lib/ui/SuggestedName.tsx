@@ -16,7 +16,14 @@ export function SuggestedName({ proposalId, name, word, className }: SuggestedNa
   const { actions } = useOrganize();
   const { turn, opener, start, stop } = useInPlace();
   if (turn > 0) {
-    return <NameField label={`New name of the suggested tag ${name}`} initial={name} onSave={(next) => actions.renameProposal(proposalId, next, word)} onClose={stop} />;
+    return (
+      <NameField
+        label={`New name of the suggested tag ${name}`}
+        initial={name}
+        onSave={(next) => actions.renameProposal(proposalId, next, word)}
+        onClose={stop}
+      />
+    );
   }
   return (
     <button type="button" className={className} aria-label={`Rename the suggested tag ${name}`} ref={opener} onClick={start}>

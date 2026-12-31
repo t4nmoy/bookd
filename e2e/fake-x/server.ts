@@ -76,7 +76,9 @@ const MEDIA_HOSTS = ['pbs.twimg.com', 'video.twimg.com'];
 const MODEL_HOST = 'huggingface.co';
 // The copy that `npm run e2e:model` makes.
 const MODEL_DIR = path.resolve(import.meta.dirname, '../../.cache/models');
-const MODEL_PATHS = new Map(MODELS.flatMap((model) => model.files.map((file) => [`/${modelPath(model, file)}`, path.join(MODEL_DIR, model.repo, file)])));
+const MODEL_PATHS = new Map(
+  MODELS.flatMap((model) => model.files.map((file) => [`/${modelPath(model, file)}`, path.join(MODEL_DIR, model.repo, file)])),
+);
 const told = (req: IncomingMessage) => ['cookie', 'referer', 'origin'].filter((name) => name in req.headers);
 const ONE_PIXEL = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64');
 
@@ -156,7 +158,10 @@ export async function startFakeX(certDir: string): Promise<RunningFakeX> {
     const pageIndex = typeof cursor === 'string' ? Number(cursor.replace('page-', '')) : 0;
     const slice = posts.slice(pageIndex * PAGE_SIZE, (pageIndex + 1) * PAGE_SIZE);
     // Every page has a bottom cursor. The page after the last post holds only the cursors.
-    const page = makeXPage(slice.map(({ n, kind, text }) => ({ n, kind, text })), `page-${pageIndex + 1}`) as {
+    const page = makeXPage(
+      slice.map(({ n, kind, text }) => ({ n, kind, text })),
+      `page-${pageIndex + 1}`,
+    ) as {
       data: { bookmark_timeline_v2: { timeline: { instructions: { entries: { sortIndex: string }[] }[] } } };
     };
     const { entries } = page.data.bookmark_timeline_v2.timeline.instructions[0]!;
@@ -194,10 +199,18 @@ export async function startFakeX(certDir: string): Promise<RunningFakeX> {
           return res.end(modelHostDown ? 'down' : 'not found');
         }
         const size = fs.statSync(file).size;
-        const headers = { 'content-type': file.endsWith('.json') ? 'application/json' : 'application/octet-stream', 'access-control-allow-origin': '*' };
+        const headers = {
+          'content-type': file.endsWith('.json') ? 'application/json' : 'application/octet-stream',
+          'access-control-allow-origin': '*',
+        };
         // Transformers.js asks for the first byte of a file to learn its size, as the real host allows.
         if (req.headers.range === 'bytes=0-0') {
-          res.writeHead(206, { ...headers, 'content-length': 1, 'content-range': `bytes 0-0/${size}`, 'access-control-expose-headers': 'content-range' });
+          res.writeHead(206, {
+            ...headers,
+            'content-length': 1,
+            'content-range': `bytes 0-0/${size}`,
+            'access-control-expose-headers': 'content-range',
+          });
           return fs.createReadStream(file, { start: 0, end: 0 }).pipe(res);
         }
         res.writeHead(200, { ...headers, 'content-length': size });
@@ -282,6 +295,13 @@ export async function startFakeX(certDir: string): Promise<RunningFakeX> {
   );
   await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
 
+  const add = (text?: string) => {
+    const n = Math.max(-1, ...posts.map((post) => post.n)) + 1;
+    const rank = Math.max(0, ...posts.map((post) => post.rank)) + 1;
+    posts.unshift({ n, rank, text });
+    return n;
+  };
+
   return {
     port: (server.address() as AddressInfo).port,
     secrets,
@@ -314,15 +334,8 @@ export async function startFakeX(certDir: string): Promise<RunningFakeX> {
     setTexts(texts) {
       posts = texts.map((text, n) => ({ n, rank: texts.length - n, text }));
     },
-    addPost() {
-      return this.addText(undefined);
-    },
-    addText(text: string | undefined) {
-      const n = Math.max(-1, ...posts.map((post) => post.n)) + 1;
-      const rank = Math.max(0, ...posts.map((post) => post.rank)) + 1;
-      posts.unshift({ n, rank, text });
-      return n;
-    },
+    addPost: () => add(),
+    addText: add,
     removePost(n) {
       posts = posts.filter((post) => post.n !== n);
     },

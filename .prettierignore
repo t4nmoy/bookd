@@ -1,0 +1,5 @@
+# Folders of tools and builds
+.*/
+
+# Prettier would pad every table with spaces.
+*.md

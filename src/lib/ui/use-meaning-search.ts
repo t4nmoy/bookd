@@ -102,5 +102,14 @@ export function useMeaningSearch(
 
   const answered = askable && answer !== null && answer.query === asked;
   const found = answered ? answer.found : null;
-  return { hits: found?.hits ?? null, pictureHits: found?.pictures ?? null, pending: askable && !answered, state, forget, propose, tagUntagged, split };
+  return {
+    hits: found?.hits ?? null,
+    pictureHits: found?.pictures ?? null,
+    pending: askable && !answered,
+    state,
+    forget,
+    propose,
+    tagUntagged,
+    split,
+  };
 }

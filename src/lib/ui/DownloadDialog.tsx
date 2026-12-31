@@ -14,7 +14,11 @@ type FileKind = MediaFile['kind'];
 
 const KINDS: { kind: FileKind; name(count: number): string; hint: string }[] = [
   { kind: 'image/', name: (count) => counted(count, 'picture', 'pictures'), hint: 'The original. If X no longer has it: the small copy.' },
-  { kind: 'video/', name: (count) => counted(count, 'video or GIF', 'videos and GIFs'), hint: 'The best quality that X has. This can take hours.' },
+  {
+    kind: 'video/',
+    name: (count) => counted(count, 'video or GIF', 'videos and GIFs'),
+    hint: 'The best quality that X has. This can take hours.',
+  },
 ];
 
 interface DownloadDialogProps {

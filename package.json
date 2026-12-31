@@ -9,6 +9,9 @@
     "build": "wxt build",
     "zip": "wxt zip",
     "compile": "tsc --noEmit",
+    "lint": "eslint --max-warnings 0 .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
     "test": "vitest run",
     "e2e:browser": "PLAYWRIGHT_BROWSERS_PATH=.cache/ms-playwright playwright install chromium",
     "e2e:model": "node e2e/get-model.ts",
@@ -32,15 +35,20 @@
     "yet-another-react-lightbox": "3.33.2"
   },
   "devDependencies": {
+    "@eslint/js": "10.0.1",
     "@playwright/test": "1.66.1",
     "@testing-library/react": "16.3.3",
     "@testing-library/user-event": "14.6.15",
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
     "@wxt-dev/module-react": "1.2.2",
+    "eslint": "10.17.0",
+    "eslint-plugin-react-hooks": "7.1.1",
     "fake-indexeddb": "6.2.9",
     "happy-dom": "21.0.4",
+    "prettier": "3.10.3",
     "typescript": "~5.9.3",
+    "typescript-eslint": "8.79.0",
     "vitest": "5.1.2",
     "wxt": "0.21.5"
   }

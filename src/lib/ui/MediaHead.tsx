@@ -72,7 +72,13 @@ export function MediaHead({ media, kind, onKind, tags, chosen, onTags, onDownloa
       }
     >
       <Tip text="Download all into a folder">
-        <button type="button" className="button--quiet" aria-label="Download all" disabled={!all || onDownload === undefined} onClick={onDownload}>
+        <button
+          type="button"
+          className="button--quiet"
+          aria-label="Download all"
+          disabled={!all || onDownload === undefined}
+          onClick={onDownload}
+        >
           <Download />
           <span>Download all</span>
         </button>

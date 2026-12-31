@@ -21,7 +21,11 @@ const all = async () => ({ tags: await db.bookmarkTags.toArray(), refused: await
 it('puts back what an add, a removal and a move changed', async () => {
   await addTag(db, ['1'], bread);
   const start = await all();
-  for (const change of [() => addTag(db, ['1', '2'], pasta), () => removeTag(db, ['1', '2'], bread), () => moveToTag(db, ['1'], bread, pasta)]) {
+  for (const change of [
+    () => addTag(db, ['1', '2'], pasta),
+    () => removeTag(db, ['1', '2'], bread),
+    () => moveToTag(db, ['1'], bread, pasta),
+  ]) {
     const before = await tagsBefore(db, ['1', '2'], [bread, pasta]);
     await change();
     expect(await all()).not.toEqual(start);

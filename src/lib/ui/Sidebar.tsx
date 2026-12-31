@@ -1,5 +1,16 @@
 import { Menu } from '@base-ui/react/menu';
-import { TextAlignStart, Bookmark, CircleSlash, Ellipsis, Images, PanelLeft, Plus, Sparkles, StickyNote, Tag as TagIcon } from 'lucide-react';
+import {
+  TextAlignStart,
+  Bookmark,
+  CircleSlash,
+  Ellipsis,
+  Images,
+  PanelLeft,
+  Plus,
+  Sparkles,
+  StickyNote,
+  Tag as TagIcon,
+} from 'lucide-react';
 import { type ReactNode, type Ref, useEffect, useRef, useState } from 'react';
 import logo from '@/assets/logo.svg';
 import { type ListCounts, type ListView, tagOfView, tagView } from '@/lib/db/list';
@@ -99,7 +110,13 @@ function TagLine({ tag, children, canMerge, effect, problemOf, onRename, onAsk, 
       {naming.turn > 0 ? (
         <div className="sidebar__naming">
           <Ribbon tag={tag} />
-          <NameField label={`New name of the tag ${tag.name}`} initial={tag.name} problemOf={problemOf} onSave={onRename} onClose={naming.stop} />
+          <NameField
+            label={`New name of the tag ${tag.name}`}
+            initial={tag.name}
+            problemOf={problemOf}
+            onSave={onRename}
+            onClose={naming.stop}
+          />
         </div>
       ) : (
         <>
@@ -208,7 +225,10 @@ export function Sidebar({
         {item('untagged', <TextAlignStart />, 'Untagged', counts.untagged)}
         {item('notes', <StickyNote />, 'With notes', counts.notes)}
         {line(<Images />, 'Media', media !== undefined && number(media), showing === 'media', () => onShow('media'))}
-        {proposals > 0 && line(<Sparkles />, 'Suggested tags', number(proposals, ' sidebar__count--new'), showing === 'proposals', () => onShow('proposals'))}
+        {proposals > 0 &&
+          line(<Sparkles />, 'Suggested tags', number(proposals, ' sidebar__count--new'), showing === 'proposals', () =>
+            onShow('proposals'),
+          )}
         {counts.gone > 0 && item('gone', <CircleSlash />, 'No longer on X', counts.gone)}
         {strip ? (
           line(<TagIcon />, 'Tags', null, tagOfView(view) !== null && showing === 'list', () => onToggle?.())

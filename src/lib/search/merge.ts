@@ -45,5 +45,8 @@ export function mergeHits(keyword: KeywordHit[], meaning: MeaningHit[] | null, p
     .sort((a, b) => b.sum - a.sum || place(a.byWords, b.byWords) || place(a.byMeaning, b.byMeaning))
     .map((entry) => entry.hit);
   const further = (pictures ?? []).filter(({ bookmarkId }) => !merged.has(bookmarkId));
-  return [...found, ...further.map(({ bookmarkId, picture }): SearchHit => ({ bookmarkId, reason: 'similar picture', terms: [], picture }))];
+  return [
+    ...found,
+    ...further.map(({ bookmarkId, picture }): SearchHit => ({ bookmarkId, reason: 'similar picture', terms: [], picture })),
+  ];
 }

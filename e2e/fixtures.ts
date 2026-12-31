@@ -9,7 +9,8 @@ declare const chrome: any;
 export const EXTENSION_DIR = path.resolve(import.meta.dirname, '../.cache/e2e-build/chrome-mv3');
 export const LIBRARY_NAME = 'bookd-4242424242';
 // BOOKD_REAL_MODEL_HOST=1 lets the browser load the model from the real Hugging Face: a check by hand, not for a normal run.
-const REAL_MODEL_HOST = process.env.BOOKD_REAL_MODEL_HOST === '1' ? ', EXCLUDE huggingface.co, EXCLUDE *.huggingface.co, EXCLUDE *.hf.co' : '';
+const REAL_MODEL_HOST =
+  process.env.BOOKD_REAL_MODEL_HOST === '1' ? ', EXCLUDE huggingface.co, EXCLUDE *.huggingface.co, EXCLUDE *.hf.co' : '';
 
 interface Fixtures {
   // false: Bookd starts with its welcome page, as for a new user.

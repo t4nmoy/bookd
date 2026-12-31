@@ -28,14 +28,24 @@ function setup(extra?: React.ReactNode) {
     );
   }
   render(<Page />);
-  const calls = () => Object.fromEntries(Object.entries(on).flatMap(([name, spy]) => (spy.mock.calls.length > 0 ? [[name, spy.mock.calls]] : [])));
+  const calls = () =>
+    Object.fromEntries(Object.entries(on).flatMap(([name, spy]) => (spy.mock.calls.length > 0 ? [[name, spy.mock.calls]] : [])));
   return { on, calls };
 }
 
 it('each key does its job', async () => {
   const t = setup();
   await userEvent.keyboard('/jk{ArrowDown}{ArrowUp}txo[[?{Escape}');
-  expect(t.calls()).toEqual({ search: [[]], move: [[1], [-1], [1], [-1]], tags: [[]], select: [[]], openOnX: [[]], sidebar: [[]], help: [[]], escape: [[]] });
+  expect(t.calls()).toEqual({
+    search: [[]],
+    move: [[1], [-1], [1], [-1]],
+    tags: [[]],
+    select: [[]],
+    openOnX: [[]],
+    sidebar: [[]],
+    help: [[]],
+    escape: [[]],
+  });
 });
 
 it('a key that the user types in a field is a letter and nothing else', async () => {
@@ -75,7 +85,11 @@ it('works while a menu that the user closed goes away', async () => {
 });
 
 it('works while the field of a menu that goes away still has the focus', async () => {
-  const t = setup(<div role="dialog" data-closed=""><input aria-label="Find a tag" /></div>);
+  const t = setup(
+    <div role="dialog" data-closed="">
+      <input aria-label="Find a tag" />
+    </div>,
+  );
   screen.getByRole('textbox', { name: 'Find a tag' }).focus();
   await userEvent.keyboard('/');
   expect(t.on.search).toHaveBeenCalledOnce();

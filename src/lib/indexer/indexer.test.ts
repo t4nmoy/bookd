@@ -67,14 +67,30 @@ function setup(vectors: Record<string, Float32Array> = {}, pause: () => Promise<
   const picturesOf = (id: number) => sent.flatMap((message) => (message.type === 'hits' && message.id === id ? [message.pictures] : []))[0];
   const hitsOf = (id: number) => sent.flatMap((message) => (message.type === 'hits' && message.id === id ? [message.hits] : []))[0];
   // undefined until the answer to request `id` is here.
-  const organized = (id: number) => sent.flatMap((message) => (message.type === 'organized' && message.id === id ? [message.answer] : []))[0];
+  const organized = (id: number) =>
+    sent.flatMap((message) => (message.type === 'organized' && message.id === id ? [message.answer] : []))[0];
   const splitOf = (id: number) => sent.flatMap((message) => (message.type === 'split' && message.id === id ? [message.answer] : []))[0];
   const dashboard = (userId: string) => {
     const link = indexer.connect((message) => sent.push(message));
     link.receive({ type: 'hello', userId });
     return link;
   };
-  return { indexer, fake, seeing: seeing.state, pictures, timers, started, closed: () => closed, sent, states, hitsOf, picturesOf, organized, splitOf, dashboard };
+  return {
+    indexer,
+    fake,
+    seeing: seeing.state,
+    pictures,
+    timers,
+    started,
+    closed: () => closed,
+    sent,
+    states,
+    hitsOf,
+    picturesOf,
+    organized,
+    splitOf,
+    dashboard,
+  };
 }
 const read = (db: LibraryDb, count: number) => vi.waitFor(async () => expect(await db.vectors.count()).toBe(count));
 
@@ -234,7 +250,12 @@ it('shows the download of the model', async () => {
   t.fake.state.progress = [0.25, 0.5];
   t.dashboard('951');
   await vi.waitFor(() => expect(t.states().at(-1)!.model).toBe('ready'));
-  expect(t.states().filter((state) => state.model === 'loading').map((state) => state.download)).toEqual([null, 0.25, 0.5]);
+  expect(
+    t
+      .states()
+      .filter((state) => state.model === 'loading')
+      .map((state) => state.download),
+  ).toEqual([null, 0.25, 0.5]);
   expect(t.timers.filter((timer) => timer.ms === LOAD_SILENCE_MS)).toEqual([]);
 });
 
@@ -264,7 +285,15 @@ it('gives up a load of the model that stands still, and loads again at the next 
 it('reads the texts that a sync saves later, and makes the vectors of an older model again', async () => {
   const db = openLibrary('952');
   await savePage(db, makeParsedPage([2]), quick);
-  await db.vectors.put({ bookmarkId: '2', source: 'main', model: 'text:older', index: 'text', textRev: 1, dims: TEXT_MODEL.dims, data: axis(3) });
+  await db.vectors.put({
+    bookmarkId: '2',
+    source: 'main',
+    model: 'text:older',
+    index: 'text',
+    textRev: 1,
+    dims: TEXT_MODEL.dims,
+    data: axis(3),
+  });
   await db.jobs.update('text:2', { state: 'done' });
   const t = setup();
   t.dashboard('952');
@@ -482,7 +511,7 @@ it('does not close while it groups', async () => {
   // The grouping stands at its first pause. No dashboard is connected and nothing waits to be read.
   await vi.waitFor(() => expect(waiting).not.toBeNull());
   expect(t.timers).toHaveLength(0);
-  while (await db.proposals.count() === 0) {
+  while ((await db.proposals.count()) === 0) {
     waiting!();
     await new Promise((resolve) => setTimeout(resolve, 0));
   }
@@ -534,7 +563,15 @@ it('a text that is read again for a new model gets no tag by itself', async () =
   const db = await afterAFullSync('983', range(1, 60));
   // An older model read every text, and the user made a tag of three bookmarks.
   await db.vectors.bulkPut(
-    range(1, 60).map((n): VectorRow => ({ bookmarkId: String(n), source: 'main', model: 'text:older', index: 'text', textRev: 1, dims: TEXT_MODEL.dims, data: axis(n) })),
+    range(1, 60).map((n): VectorRow => ({
+      bookmarkId: String(n),
+      source: 'main',
+      model: 'text:older',
+      index: 'text',
+      textRev: 1,
+      dims: TEXT_MODEL.dims,
+      data: axis(n),
+    })),
   );
   await db.jobs.toCollection().modify({ state: 'done' });
   await db.meta.put({ key: PROPOSED_KEY, value: 1 });
@@ -543,7 +580,9 @@ it('a text that is read again for a new model gets no tag by itself', async () =
   vi.mocked(tagNew).mockClear();
   const t = setup(vectorsFor(60, range(1, 8), [1, 2, 3]));
   await t.indexer.useLibrary('983');
-  await vi.waitFor(async () => expect((await db.vectors.toCollection().primaryKeys()).filter((key) => key[2] === TEXT_MODEL.id)).toHaveLength(60));
+  await vi.waitFor(async () =>
+    expect((await db.vectors.toCollection().primaryKeys()).filter((key) => key[2] === TEXT_MODEL.id)).toHaveLength(60),
+  );
   await vi.waitFor(() => expect(t.timers).toHaveLength(1));
   expect(tagNewCalls().flat()).toEqual([]);
   expect(await tagsOf(db, '4')).toEqual([]);
@@ -563,7 +602,15 @@ it('does not carry the new bookmarks of one account over to another', async () =
   // Account 985 has the same posts. They were read long ago, and the user made a tag of three of them.
   const second = await afterAFullSync('985', range(1, 60));
   await second.vectors.bulkPut(
-    range(1, 60).map((n): VectorRow => ({ bookmarkId: String(n), source: 'main', model: TEXT_MODEL.id, index: 'text', textRev: 1, dims: TEXT_MODEL.dims, data: vectors[`Post ${n} about`]! })),
+    range(1, 60).map((n): VectorRow => ({
+      bookmarkId: String(n),
+      source: 'main',
+      model: TEXT_MODEL.id,
+      index: 'text',
+      textRev: 1,
+      dims: TEXT_MODEL.dims,
+      data: vectors[`Post ${n} about`]!,
+    })),
   );
   await second.jobs.toCollection().modify({ state: 'done' });
   await second.meta.put({ key: PROPOSED_KEY, value: 1 });
@@ -631,7 +678,15 @@ async function whileTheModelLoads(userId: string) {
   await savePage(db, makeParsedPage(range(1, 60)), quick);
   const vectors = vectorsFor(60, range(1, 6));
   await db.vectors.bulkPut(
-    range(1, 60).map((n): VectorRow => ({ bookmarkId: String(n), source: 'main', model: TEXT_MODEL.id, index: 'text', textRev: 1, dims: TEXT_MODEL.dims, data: vectors[`Post ${n} about`]! })),
+    range(1, 60).map((n): VectorRow => ({
+      bookmarkId: String(n),
+      source: 'main',
+      model: TEXT_MODEL.id,
+      index: 'text',
+      textRev: 1,
+      dims: TEXT_MODEL.dims,
+      data: vectors[`Post ${n} about`]!,
+    })),
   );
   await db.jobs.toCollection().modify({ state: 'done' });
   const t = setup(vectors);
@@ -767,7 +822,10 @@ it('looks at the saved pictures only after the user asks for it, and answers a s
   expect(t.states().map((state) => state.sight!.left)).toContain(2);
   link.receive({ type: 'search', id: 2, query: 'a map' });
   await vi.waitFor(() => expect(t.picturesOf(2)).toHaveLength(2));
-  expect(t.picturesOf(2)!.map(({ bookmarkId, picture }) => [bookmarkId, picture])).toEqual([['1', 0], ['3', 0]]);
+  expect(t.picturesOf(2)!.map(({ bookmarkId, picture }) => [bookmarkId, picture])).toEqual([
+    ['1', 0],
+    ['3', 0],
+  ]);
 
   link.receive({ type: 'forget', userId: '9950', bookmarkIds: ['1'] });
   link.receive({ type: 'search', id: 3, query: 'a map' });

@@ -87,11 +87,14 @@ for (const [button, where] of [
 
 // As if the last sync ended so many minutes ago.
 const syncedBefore = (context: BrowserContext, minutes: number) =>
-  context.serviceWorkers()[0]!.evaluate(async (finishedAt) => {
-    const { syncStatus } = await chrome.storage.local.get('syncStatus');
-    await chrome.storage.local.set({ syncStatus: { ...syncStatus, finishedAt } });
-    await chrome.storage.session.remove('lastSyncEnd');
-  }, Date.now() - minutes * 60_000);
+  context.serviceWorkers()[0]!.evaluate(
+    async (finishedAt) => {
+      const { syncStatus } = await chrome.storage.local.get('syncStatus');
+      await chrome.storage.local.set({ syncStatus: { ...syncStatus, finishedAt } });
+      await chrome.storage.session.remove('lastSyncEnd');
+    },
+    Date.now() - minutes * 60_000,
+  );
 
 // Playwright shows every page as visible, so a change of the tab gives no event.
 const comeBack = (page: Page) => page.evaluate(() => void document.dispatchEvent(new Event('visibilitychange')));
@@ -108,7 +111,12 @@ test('a bookmark from a phone reaches the library when the user opens X', async 
   expect(context.pages()).toHaveLength(1);
 });
 
-test('a bookmark from a phone reaches the open dashboard when the user comes back to it', async ({ fakeX, openDashboard, openFakeX, context }) => {
+test('a bookmark from a phone reaches the open dashboard when the user comes back to it', async ({
+  fakeX,
+  openDashboard,
+  openFakeX,
+  context,
+}) => {
   fakeX.setPosts(5);
   const page = await openDashboard();
   await synced(page, 5);
@@ -203,7 +211,10 @@ test("the pattern of the listener lets only X's Bookmarks request through", asyn
     const seen: Record<string, string[]> = { byPattern: [], all: [] };
     Object.assign(globalThis, { seen });
     const listen = (name: string, address: string) =>
-      chrome.webRequest.onSendHeaders.addListener(({ url }: { url: string }) => void seen[name]!.push(new URL(url).pathname.split('/').at(-1)!), { urls: [address] });
+      chrome.webRequest.onSendHeaders.addListener(
+        ({ url }: { url: string }) => void seen[name]!.push(new URL(url).pathname.split('/').at(-1)!),
+        { urls: [address] },
+      );
     listen('byPattern', pattern);
     listen('all', 'https://x.com/i/api/graphql/*');
   }, BOOKMARKS_PATTERN);
@@ -264,7 +275,8 @@ test('the panel shows the pictures, the video, the GIF and the link cards of a p
   const page = await openDashboard();
   await synced(page, 6);
   const post = panel(page);
-  const loaded = (selector: string) => post.locator(selector).evaluateAll((images) => images.filter((image) => (image as HTMLImageElement).naturalWidth > 0).length);
+  const loaded = (selector: string) =>
+    post.locator(selector).evaluateAll((images) => images.filter((image) => (image as HTMLImageElement).naturalWidth > 0).length);
   const videoRequests = () => fakeX.mediaRequests.filter((request) => request.address.startsWith('video.twimg.com/')).length;
 
   await page.getByText('Made-up post 0 about sourdough bread').click();
@@ -307,7 +319,8 @@ test('the pictures of a post open in a large view with a zoom, and the keys work
   const picture = large.getByRole('group', { name: 'Picture 2 of 2' }).locator('img:visible');
   const width = async () => (await picture.boundingBox())!.width;
   // The reader of the text in pictures asks for the size "medium" of the same picture.
-  const askedLarge = () => fakeX.mediaRequests.some((request) => request.address === 'pbs.twimg.com/media/MadeUp0x1' && request.size === 'large');
+  const askedLarge = () =>
+    fakeX.mediaRequests.some((request) => request.address === 'pbs.twimg.com/media/MadeUp0x1' && request.size === 'large');
 
   await page.getByText('Made-up post 0 about sourdough bread').click();
   await post.getByRole('button', { name: 'Next picture' }).click();
@@ -321,7 +334,7 @@ test('the pictures of a post open in a large view with a zoom, and the keys work
   await expect(large).toBeVisible();
   await expect(large.getByText('2 of 2')).toBeVisible();
   // The page behind the large view is out of reach of the mouse and of the keys.
-  expect(await page.locator('#root').evaluate((root) => root.inert)).toBe(true);
+  expect(await page.locator('#root').evaluate((root: HTMLElement) => root.inert)).toBe(true);
 
   // X's larger file of a picture comes when the zoom needs it, not before.
   const fitted = await width();
@@ -365,7 +378,13 @@ test('the pages of the browser talk to X and to the extension only', async ({ fa
   const elsewhere: string[] = [];
   context.on('request', (request) => {
     const url = request.url();
-    const known = [`chrome-extension://${extensionId}/`, 'https://x.com/', 'https://pbs.twimg.com/', 'https://video.twimg.com/', 'https://huggingface.co/'];
+    const known = [
+      `chrome-extension://${extensionId}/`,
+      'https://x.com/',
+      'https://pbs.twimg.com/',
+      'https://video.twimg.com/',
+      'https://huggingface.co/',
+    ];
     if (!known.some((start) => url.startsWith(start))) elsewhere.push(url);
   });
   fakeX.setPosts(25, ['article', 'link', 'two-photos', 'video']);

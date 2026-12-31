@@ -61,7 +61,15 @@ function xMedia(n: number, type: 'photo' | 'video' | 'animated_gif', position: n
             ...(type === 'video' ? { duration_millis: 12_000 } : {}),
             variants: [
               { bitrate: 832_000, content_type: 'video/mp4', url: `https://video.twimg.com/amplify_video/${mediaId}/vid/MadeUp.mp4?tag=1` },
-              ...(type === 'video' ? [{ bitrate: 10_368_000, content_type: 'video/mp4', url: `https://video.twimg.com/amplify_video/${mediaId}/vid/MadeUpLarge.mp4?tag=1` }] : []),
+              ...(type === 'video'
+                ? [
+                    {
+                      bitrate: 10_368_000,
+                      content_type: 'video/mp4',
+                      url: `https://video.twimg.com/amplify_video/${mediaId}/vid/MadeUpLarge.mp4?tag=1`,
+                    },
+                  ]
+                : []),
             ],
           },
         };
@@ -87,7 +95,10 @@ function xCard(n: number, url: string, name: 'summary' | 'summary_large_image') 
   const text = (key: string, value: string) => ({ key, value: { string_value: value, type: 'STRING' } });
   const image = (key: string, size: string, width: number, height: number) => ({
     key,
-    value: { image_value: { height, url: `https://pbs.twimg.com/card_img/${idOf(800_000 + n)}/MadeUp?format=jpg&name=${size}`, width }, type: 'IMAGE' },
+    value: {
+      image_value: { height, url: `https://pbs.twimg.com/card_img/${idOf(800_000 + n)}/MadeUp?format=jpg&name=${size}`, width },
+      type: 'IMAGE',
+    },
   });
   const wide =
     name === 'summary'
@@ -128,7 +139,12 @@ function xArticle(n: number) {
         title: `Made-up article ${n}`,
         preview_text: `The first lines of made-up article ${n} about ${TOPICS[n % 4]}.`,
         cover_media: {
-          media_info: { __typename: 'ApiImage', original_img_height: 900, original_img_url: `https://pbs.twimg.com/media/MadeUpCover${n}.jpg`, original_img_width: 1600 },
+          media_info: {
+            __typename: 'ApiImage',
+            original_img_height: 900,
+            original_img_url: `https://pbs.twimg.com/media/MadeUpCover${n}.jpg`,
+            original_img_width: 1600,
+          },
         },
         lifecycle_state: { modified_at_secs: 1_790_000_000 },
         metadata: { first_published_at_secs: 1_790_000_000 },
@@ -187,7 +203,14 @@ function xTweet(n: number, kind: XPostKind, given?: string): Record<string, unkn
 
   if (kind === 'link' || kind === 'link-small') {
     const url = `https://t.co/madeuplink${n}`;
-    entities.urls = [{ display_url: `example.com/made-up-${n}`, expanded_url: `https://example.com/made-up-${n}`, indices: [text.length + 1, text.length + 24], url }];
+    entities.urls = [
+      {
+        display_url: `example.com/made-up-${n}`,
+        expanded_url: `https://example.com/made-up-${n}`,
+        indices: [text.length + 1, text.length + 24],
+        url,
+      },
+    ];
     legacy.full_text = `${text} ${url}`;
     tweet.card = xCard(n, url, kind === 'link' ? 'summary_large_image' : 'summary');
   }
@@ -195,7 +218,12 @@ function xTweet(n: number, kind: XPostKind, given?: string): Record<string, unkn
   if (kind === 'long' || kind === 'long-link') {
     const url = `https://t.co/madeuplong${n}`;
     const long = `${text}. ${LONG_SENTENCE.repeat(5)}`.trim();
-    const link = { display_url: `example.com/long-read-${n}`, expanded_url: `https://example.com/long-read-${n}`, indices: [long.length + 1, long.length + 24], url };
+    const link = {
+      display_url: `example.com/long-read-${n}`,
+      expanded_url: `https://example.com/long-read-${n}`,
+      indices: [long.length + 1, long.length + 24],
+      url,
+    };
     legacy.full_text = `${long.slice(0, 279)}…`;
     tweet.note_tweet = {
       is_expandable: true,
@@ -221,7 +249,11 @@ function xTweet(n: number, kind: XPostKind, given?: string): Record<string, unkn
     const quoted = xTweet(n + 1000, kind === 'quote' ? 'plain' : 'article');
     legacy.is_quote_status = true;
     legacy.quoted_status_id_str = quoted.rest_id;
-    legacy.quoted_status_permalink = { display: 'x.com/madeup/status/…', expanded: `https://x.com/madeup/status/${String(quoted.rest_id)}`, url: `https://t.co/madeupquote${n}` };
+    legacy.quoted_status_permalink = {
+      display: 'x.com/madeup/status/…',
+      expanded: `https://x.com/madeup/status/${String(quoted.rest_id)}`,
+      url: `https://t.co/madeupquote${n}`,
+    };
     tweet.quoted_status_result = { result: quoted };
   }
   return tweet;
@@ -306,7 +338,12 @@ function toNewTweet(old: Json): Json {
       ? {
           article: {
             article_results: {
-              result: { rest_id: cover.rest_id, title: cover.title, preview_text: cover.preview_text, cover_media_results: { result: cover.cover_media } },
+              result: {
+                rest_id: cover.rest_id,
+                title: cover.title,
+                preview_text: cover.preview_text,
+                cover_media_results: { result: cover.cover_media },
+              },
             },
           },
         }
@@ -321,10 +358,22 @@ export function toNewLayout(page: unknown): unknown {
   const entries = timeline.instructions[0].entries.map(({ entryId, sortIndex, content }: Json) => {
     const result = content.itemContent?.tweet_results.result;
     if (!content.itemContent) {
-      return { entry_id: entryId, sort_index: sortIndex, content: { __typename: content.__typename, cursor_type: content.cursorType, value: content.value } };
+      return {
+        entry_id: entryId,
+        sort_index: sortIndex,
+        content: { __typename: content.__typename, cursor_type: content.cursorType, value: content.value },
+      };
     }
-    const converted = result?.tweet ? { __typename: result.__typename, tweet: toNewTweet(result.tweet) } : result?.legacy ? toNewTweet(result) : result;
-    return { entry_id: entryId, sort_index: sortIndex, content: { __typename: content.__typename, itemContent: { tweet_results: converted ? { result: converted } : {} } } };
+    const converted = result?.tweet
+      ? { __typename: result.__typename, tweet: toNewTweet(result.tweet) }
+      : result?.legacy
+        ? toNewTweet(result)
+        : result;
+    return {
+      entry_id: entryId,
+      sort_index: sortIndex,
+      content: { __typename: content.__typename, itemContent: { tweet_results: converted ? { result: converted } : {} } },
+    };
   });
   return { data: { bookmark_timeline_v2: { timeline: { instructions: [{ __typename: 'TimelineAddEntries', entries }] } } } };
 }

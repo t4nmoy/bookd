@@ -13,7 +13,10 @@ const vector = () => new Float32Array(TEXT_MODEL.dims).fill(0.05);
 
 async function readByTheModel(db: LibraryDb): Promise<void> {
   const jobs = await nextTextJobs(db, 10);
-  await finishTextJobs(db, jobs.map((job) => ({ job, data: vector() })));
+  await finishTextJobs(
+    db,
+    jobs.map((job) => ({ job, data: vector() })),
+  );
 }
 
 // Bookmarks 1 and 2. Each has its vector, a tag, a tag that the user took off, a note, and a small copy of a picture.
@@ -90,7 +93,12 @@ it('the reader saves no vector for a bookmark that was removed meanwhile', async
   await savePage(db, makeParsedPage([1, 2]), quick(1000));
   const jobs = await nextTextJobs(db, 10);
   await removeBookmarks(db, ['1']);
-  expect(await finishTextJobs(db, jobs.map((job) => ({ job, data: vector() })))).toEqual(['2']);
+  expect(
+    await finishTextJobs(
+      db,
+      jobs.map((job) => ({ job, data: vector() })),
+    ),
+  ).toEqual(['2']);
   expect(await rowsOf(db, '1')).toEqual(NONE);
   expect(await rowsOf(db, '2')).toMatchObject({ vectors: 1 });
 });
@@ -130,7 +138,15 @@ it('removes 5,000 bookmarks in one call', async () => {
   await savePage(db, makeParsedPage(numbers), quick(1000));
   // Small vectors, written here: the reader takes 16 texts at a time.
   await db.vectors.bulkPut(
-    ids.map((bookmarkId) => ({ bookmarkId, source: 'main', model: TEXT_MODEL.id, index: 'text' as const, textRev: 1, dims: 1, data: new Float32Array(1) })),
+    ids.map((bookmarkId) => ({
+      bookmarkId,
+      source: 'main',
+      model: TEXT_MODEL.id,
+      index: 'text' as const,
+      textRev: 1,
+      dims: 1,
+      data: new Float32Array(1),
+    })),
   );
   const bread = (await ensureTag(db, 'Bread'))!.id;
   await addTag(db, ids, bread);

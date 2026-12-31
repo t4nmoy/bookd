@@ -60,7 +60,9 @@ export async function builtInNamer(scope: { LanguageModel?: unknown } = globalTh
       try {
         session = await model.create({ ...LANGUAGES, initialPrompts: [{ role: 'system', content: SYSTEM }] });
         const posts = texts.slice(0, NAME_SAMPLES).map((text) => `- ${text.replace(/\s+/g, ' ').slice(0, TEXT_CHARS)}`);
-        return cleanModelName(await session.prompt(`Posts:\n${posts.join('\n')}\n\nGive the name of this group.`, { responseConstraint: ANSWER }));
+        return cleanModelName(
+          await session.prompt(`Posts:\n${posts.join('\n')}\n\nGive the name of this group.`, { responseConstraint: ANSWER }),
+        );
       } catch (error) {
         console.warn("Bookd got no name from Chrome's built-in model.", error);
         return null;

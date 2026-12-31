@@ -10,7 +10,9 @@ const seen = (value: number) => new Float32Array(PICTURE_MODEL.dims).fill(value)
 // Bookmark n has one picture, whose only byte is n.
 async function libraryOf(userId: string, ns: number[]): Promise<LibraryDb> {
   const db = openLibrary(userId);
-  await db.pictures.bulkPut(ns.map((n) => ({ bookmarkId: String(n), n: 0, url: `u${n}`, type: 'image/webp', data: byte(n), width: 1, height: 1 })));
+  await db.pictures.bulkPut(
+    ns.map((n) => ({ bookmarkId: String(n), n: 0, url: `u${n}`, type: 'image/webp', data: byte(n), width: 1, height: 1 })),
+  );
   return db;
 }
 
@@ -31,7 +33,15 @@ it('gives each saved picture one vector, and looks at none a second time', async
   const t = tools();
   expect(await lookAtPictures(db, t)).toBe('done');
   expect(await rowsOf(db)).toEqual(
-    [1, 2].map((n) => ({ bookmarkId: String(n), source: 'ocr:0', model: PICTURE_MODEL.id, index: 'image', textRev: 0, dims: PICTURE_MODEL.dims, data: seen(n) })),
+    [1, 2].map((n) => ({
+      bookmarkId: String(n),
+      source: 'ocr:0',
+      model: PICTURE_MODEL.id,
+      index: 'image',
+      textRev: 0,
+      dims: PICTURE_MODEL.dims,
+      data: seen(n),
+    })),
   );
   expect(t.onSaved).toHaveBeenCalledExactlyOnceWith([1, 2].map((n) => ({ bookmarkId: String(n), n: 0, data: seen(n) })));
   expect(t.onLeft.mock.calls).toEqual([[2], [0]]);

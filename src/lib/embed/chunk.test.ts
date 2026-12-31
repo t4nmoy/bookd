@@ -30,7 +30,11 @@ it('keeps a short paragraph together with the next one', () => {
 });
 
 it('gives a word that is too large a chunk of its own', () => {
-  const count = (piece: string) => piece.split(/\s+/).filter(Boolean).reduce((sum, word) => sum + (word === 'GIANT' ? 2000 : 1), 0);
+  const count = (piece: string) =>
+    piece
+      .split(/\s+/)
+      .filter(Boolean)
+      .reduce((sum, word) => sum + (word === 'GIANT' ? 2000 : 1), 0);
   const chunks = chunkText(`${words(60, 'a')} GIANT ${words(60, 'b')}`, count);
   expect(chunks).toEqual([words(60, 'a'), 'GIANT', words(60, 'b')]);
 });

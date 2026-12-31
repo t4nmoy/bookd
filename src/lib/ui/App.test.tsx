@@ -128,7 +128,10 @@ it('hides the results of a way of search that the user turns off, and brings the
   await savePage(db, makeParsedPage([1, 2, 3]), { mode: 'quick', cursorAfter: null, now: 1 });
   await db.texts.put({ bookmarkId: '1', source: 'ocr:0', text: 'Raise your prices', rev: 1 });
   // By words: the picture of bookmark 1. By meaning: bookmark 2, and the text in a picture of bookmark 3.
-  const hits = [{ bookmarkId: '2', score: 0.7 }, { bookmarkId: '3', score: 0.69, picture: 0 }];
+  const hits = [
+    { bookmarkId: '2', score: 0.7 },
+    { bookmarkId: '3', score: 0.69, picture: 0 },
+  ];
   const view = render(<App connect={index(hits)} />);
   await userEvent.type(await screen.findByRole('searchbox'), 'prices');
   await vi.waitFor(() => expect(rowsShown(view)).toBe(3));
@@ -684,7 +687,15 @@ async function withProposals(userId: string) {
   await accountItem.setValue({ userId, handle: 'owner' });
   const db = openLibrary(userId);
   await savePage(db, makeParsedPage([1, 2, 3, 4, 5, 6]), quick);
-  await saveProposals(db, [{ name: 'Rice', bookmarkIds: ['1', '2', '3'] }, { name: 'Soup', bookmarkIds: ['4', '5'] }], 15, 1);
+  await saveProposals(
+    db,
+    [
+      { name: 'Rice', bookmarkIds: ['1', '2', '3'] },
+      { name: 'Soup', bookmarkIds: ['4', '5'] },
+    ],
+    15,
+    1,
+  );
   const view = render(<App />);
   await userEvent.click(await inNav('Suggested tags'));
   await vi.waitFor(() => expect(title()).toBe('Suggested tags'));
@@ -804,7 +815,9 @@ it('"Undo" puts a bookmark back into the proposal, also the last one', async () 
   const takeOut = async (left: number) => {
     await vi.waitFor(() => expect(document.querySelectorAll('.row')).toHaveLength(left + 1));
     await userEvent.click(screen.getAllByRole('button', { name: 'Take out of the group' })[0]!);
-    await vi.waitFor(async () => expect((await proposalsPage(t.db)).proposals.find((row) => row.name === 'Soup')?.bookmarkIds.length ?? 0).toBe(left));
+    await vi.waitFor(async () =>
+      expect((await proposalsPage(t.db)).proposals.find((row) => row.name === 'Soup')?.bookmarkIds.length ?? 0).toBe(left),
+    );
   };
   await takeOut(1);
   await userEvent.click(await screen.findByRole('button', { name: 'Undo' }));
@@ -1044,7 +1057,11 @@ it('a drag of a bookmark opens a collapsed sidebar, and its end closes it', asyn
 });
 
 it('in a small window the sidebar is a strip that opens over the list', async () => {
-  vi.spyOn(window, 'matchMedia').mockReturnValue({ matches: false, addEventListener: () => {}, removeEventListener: () => {} } as unknown as MediaQueryList);
+  vi.spyOn(window, 'matchMedia').mockReturnValue({
+    matches: false,
+    addEventListener: () => {},
+    removeEventListener: () => {},
+  } as unknown as MediaQueryList);
   const t = await withRows('803', 2);
   expect(t.shape()).toBe('strip');
   await userEvent.click(screen.getByRole('button', { name: 'Open the sidebar' }));
@@ -1061,7 +1078,9 @@ it('in a small window the sidebar is a strip that opens over the list', async ()
 it('a sync problem shows its full text, also with a collapsed sidebar', async () => {
   await sidebarItem.setValue('strip');
   await withRows('804', 1);
-  await act(() => syncStatusItem.setValue({ ...IDLE_STATUS, finishedAt: 1, status: 'error', error: { kind: 'network', httpStatus: null } }));
+  await act(() =>
+    syncStatusItem.setValue({ ...IDLE_STATUS, finishedAt: 1, status: 'error', error: { kind: 'network', httpStatus: null } }),
+  );
   expect(await screen.findByText('No connection to X. Search still works. Press Sync to try again.')).toBeTruthy();
 });
 
@@ -1178,7 +1197,14 @@ async function mediaLibrary(userId: string) {
   await accountItem.setValue({ userId, handle: 'owner' });
   const db = openLibrary(userId);
   const picture = (name: string) => ({ ...makeMedia(), url: `https://pbs.twimg.com/media/${name}.jpg` });
-  await savePage(db, { ...makeParsedPage([]), entries: [makeEntry(1, { media: [picture('A'), picture('B')] }), makeEntry(2), makeEntry(3, { media: [makeMedia('video')] })] }, { mode: 'quick', cursorAfter: null, now: 1 });
+  await savePage(
+    db,
+    {
+      ...makeParsedPage([]),
+      entries: [makeEntry(1, { media: [picture('A'), picture('B')] }), makeEntry(2), makeEntry(3, { media: [makeMedia('video')] })],
+    },
+    { mode: 'quick', cursorAfter: null, now: 1 },
+  );
   await addTag(db, ['3'], (await ensureTag(db, 'Bread'))!.id);
   const view = render(<App connect={index(null)} />);
   const tiles = () => [...view.container.querySelectorAll<HTMLElement>('.tile')];
@@ -1215,7 +1241,11 @@ it('"Media" plays the best file of a video, also of one that an older version sa
   const raw = makeXPost(4, 'video');
   const post = readSavedPost(raw)!;
   const { bestVideo, ...older } = post.media[0]!;
-  await savePage(db, { ...makeParsedPage([]), entries: [{ ...makeEntry(0), post: { ...post, media: [older] }, raw }] }, { mode: 'quick', cursorAfter: null, now: 2 });
+  await savePage(
+    db,
+    { ...makeParsedPage([]), entries: [{ ...makeEntry(0), post: { ...post, media: [older] }, raw }] },
+    { mode: 'quick', cursorAfter: null, now: 2 },
+  );
   const player = () => view.container.querySelector('video')?.getAttribute('src');
   await userEvent.click(await inNav('Media'));
   await vi.waitFor(() => expect(tiles()).toHaveLength(4));
@@ -1354,7 +1384,11 @@ it('a post removed on "Media" does not open again when a sync brings it back', a
   await userEvent.click(await screen.findByRole('button', { name: 'Remove from library' }));
   await userEvent.click(await screen.findByRole('button', { name: 'Remove' }));
   await vi.waitFor(() => expect(tiles()).toHaveLength(2));
-  await savePage(db, { ...makeParsedPage([]), entries: [makeEntry(3, { media: [makeMedia('video')] })] }, { mode: 'quick', cursorAfter: null, now: 2 });
+  await savePage(
+    db,
+    { ...makeParsedPage([]), entries: [makeEntry(3, { media: [makeMedia('video')] })] },
+    { mode: 'quick', cursorAfter: null, now: 2 },
+  );
   await vi.waitFor(() => expect(tiles()).toHaveLength(3));
   expect(view.container.querySelector('.panel')).toBeNull();
 });
@@ -1373,7 +1407,13 @@ it('"Media" says when a search finds nothing', async () => {
 it('the arrow keys go through the pictures one by one, and Escape closes the post', async () => {
   const { view, tiles, marked } = await mediaLibrary('9861');
   await openMediaPage(tiles);
-  for (const [key, place] of [['ArrowRight', 0], ['ArrowRight', 1], ['ArrowDown', 2], ['ArrowRight', 2], ['ArrowLeft', 1]] as const) {
+  for (const [key, place] of [
+    ['ArrowRight', 0],
+    ['ArrowRight', 1],
+    ['ArrowDown', 2],
+    ['ArrowRight', 2],
+    ['ArrowLeft', 1],
+  ] as const) {
     await userEvent.keyboard(`{${key}}`);
     await vi.waitFor(() => expect(marked()).toBe(place));
   }

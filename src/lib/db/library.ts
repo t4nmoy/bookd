@@ -1,7 +1,20 @@
 import Dexie, { type EntityTable, type Table } from 'dexie';
 import { imageJob } from '@/lib/images/image-job';
 import { picturesOf } from '@/lib/images/pictures-of';
-import type { Bookmark, BookmarkTag, Job, MetaRow, PictureRow, Proposal, RawRow, SyncRow, Tag, TagRejection, TextRow, VectorRow } from '@/lib/model';
+import type {
+  Bookmark,
+  BookmarkTag,
+  Job,
+  MetaRow,
+  PictureRow,
+  Proposal,
+  RawRow,
+  SyncRow,
+  Tag,
+  TagRejection,
+  TextRow,
+  VectorRow,
+} from '@/lib/model';
 
 export class LibraryDb extends Dexie {
   bookmarks!: EntityTable<Bookmark, 'id'>;
@@ -41,8 +54,10 @@ export class LibraryDb extends Dexie {
     this.version(5)
       .stores({ pictures: '[bookmarkId+n]' })
       .upgrade(async (change) => {
-        const bookmarks: Bookmark[] = await change.table('bookmarks').toArray();
-        await change.table('jobs').bulkPut(bookmarks.flatMap((bookmark) => (picturesOf(bookmark).length > 0 ? [imageJob(bookmark.id, bookmark.sortIndex)] : [])));
+        const bookmarks = await change.table<Bookmark>('bookmarks').toArray();
+        await change
+          .table('jobs')
+          .bulkPut(bookmarks.flatMap((bookmark) => (picturesOf(bookmark).length > 0 ? [imageJob(bookmark.id, bookmark.sortIndex)] : [])));
       });
     this.version(6).stores({ bookmarks: 'id, sortIndex, lastSeenAt, [onX+sortIndex], note' });
   }

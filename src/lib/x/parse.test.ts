@@ -10,7 +10,14 @@ it('reads a plain post', () => {
   expect(page.bottomCursor).toBe('next');
   expect(page.unavailable).toBe(0);
   expect(page.entries[0]!.sortIndex).toMatch(/^\d{20}$/);
-  expect(page.entries[0]!.post).toMatchObject({ id: expect.stringMatching(/^\d+$/), lang: 'en', quoted: null, links: [], media: [], article: null });
+  expect(page.entries[0]!.post).toMatchObject({
+    id: expect.stringMatching(/^\d+$/),
+    lang: 'en',
+    quoted: null,
+    links: [],
+    media: [],
+    article: null,
+  });
   expect(page.entries[0]!.post.text).toBe('Made-up post 1 about postgres indexes');
   expect(page.entries[0]!.post.author.handle).not.toBe('');
   expect(Number.isFinite(page.entries[0]!.post.createdAt)).toBe(true);
@@ -44,12 +51,22 @@ it('reads an X Article, also in a quoted post, and drops the short link that is 
 
 it('decodes the three escaped characters', () => {
   const page = makeXPage([{ n: 1 }], null) as any;
-  page.data.bookmark_timeline_v2.timeline.instructions[0].entries[0].content.itemContent.tweet_results.result.legacy.full_text = 'a &amp; b &lt;c&gt;';
+  page.data.bookmark_timeline_v2.timeline.instructions[0].entries[0].content.itemContent.tweet_results.result.legacy.full_text =
+    'a &amp; b &lt;c&gt;';
   expect(parseBookmarksPage(page).entries[0]!.post.text).toBe('a & b <c>');
 });
 
 it('reads photos with their alt text, and the thumbnail of a video or GIF', () => {
-  expect(first('photo').media).toEqual([{ type: 'photo', url: expect.stringContaining('https://pbs.twimg.com/media/'), videoUrl: '', alt: expect.any(String), width: 1200, height: 800 }]);
+  expect(first('photo').media).toEqual([
+    {
+      type: 'photo',
+      url: expect.stringContaining('https://pbs.twimg.com/media/'),
+      videoUrl: '',
+      alt: expect.any(String),
+      width: 1200,
+      height: 800,
+    },
+  ]);
   expect(first('photo').media[0]!.alt).not.toBe('');
   expect(first('two-photos').media).toHaveLength(2);
   expect(first('video').media[0]).toMatchObject({ type: 'video', url: expect.stringContaining('https://pbs.twimg.com/') });
@@ -57,12 +74,22 @@ it('reads photos with their alt text, and the thumbnail of a video or GIF', () =
 });
 
 it('reads the title and description of a link card', () => {
-  expect(first('link').links[0]).toMatchObject({ expandedUrl: expect.stringContaining('https://example.com/'), cardTitle: expect.stringMatching(/.+/), cardDescription: expect.stringMatching(/.+/) });
+  expect(first('link').links[0]).toMatchObject({
+    expandedUrl: expect.stringContaining('https://example.com/'),
+    cardTitle: expect.stringMatching(/.+/),
+    cardDescription: expect.stringMatching(/.+/),
+  });
 });
 
 it('reads the quoted post', () => {
   const quote = first('quote');
-  expect(quote.quoted).toMatchObject({ id: expect.stringMatching(/^\d+$/), text: expect.stringMatching(/.+/), media: [], links: [], article: null });
+  expect(quote.quoted).toMatchObject({
+    id: expect.stringMatching(/^\d+$/),
+    text: expect.stringMatching(/.+/),
+    media: [],
+    links: [],
+    article: null,
+  });
   expect(quote.quoted!.author.handle).not.toBe('');
 });
 
@@ -97,7 +124,8 @@ it('refuses an answer with an unknown shape', () => {
   expect(() => parseBookmarksPage(page)).toThrow(UnknownShapeError);
 });
 
-const resultOf = (page: any, i = 0) => page.data.bookmark_timeline_v2.timeline.instructions[0].entries[i].content.itemContent.tweet_results.result;
+const resultOf = (page: any, i = 0) =>
+  page.data.bookmark_timeline_v2.timeline.instructions[0].entries[i].content.itemContent.tweet_results.result;
 
 it('removes a short link that it cannot expand, with the space before it', () => {
   const page = makeXPage([{ n: 1 }], 'next');
@@ -140,7 +168,10 @@ it('skips one post that it cannot read, and names it so that its saved copy stay
   const id = resultOf(page, 1).rest_id;
   delete resultOf(page, 1).core;
   const parsed = parseBookmarksPage(page);
-  expect(parsed.entries.map((entry) => entry.post.text)).toEqual(['Made-up post 1 about postgres indexes', 'Made-up post 3 about rate limits']);
+  expect(parsed.entries.map((entry) => entry.post.text)).toEqual([
+    'Made-up post 1 about postgres indexes',
+    'Made-up post 3 about rate limits',
+  ]);
   expect(parsed).toMatchObject({ unavailable: 1, unread: [id] });
 });
 
@@ -183,8 +214,13 @@ it('reads the file of a video and of a GIF', () => {
   expect(first('photo').media[0]!.videoUrl).toBe('');
 });
 
-const rawPost = (json: unknown) => (json as any).data.bookmark_timeline_v2.timeline.instructions[0].entries[0].content.itemContent.tweet_results.result;
-const mp4 = (name: string, bitrate: number) => ({ bitrate, content_type: 'video/mp4', url: `https://video.twimg.com/amplify_video/1/vid/${name}.mp4` });
+const rawPost = (json: unknown) =>
+  (json as any).data.bookmark_timeline_v2.timeline.instructions[0].entries[0].content.itemContent.tweet_results.result;
+const mp4 = (name: string, bitrate: number) => ({
+  bitrate,
+  content_type: 'video/mp4',
+  url: `https://video.twimg.com/amplify_video/1/vid/${name}.mp4`,
+});
 
 function videoOf(variants: unknown[]) {
   const json = makeXPage([{ n: 1, kind: 'video' }], null);
@@ -196,7 +232,9 @@ const videoFileOf = (variants: unknown[]) => videoOf(variants).videoUrl;
 
 it('takes the best mp4 file that is not larger than 720p', () => {
   const playlist = { content_type: 'application/x-mpegURL', url: 'https://video.twimg.com/amplify_video/1/pl/list.m3u8' };
-  expect(videoFileOf([playlist, mp4('small', 288_000), mp4('full-hd', 10_368_000), mp4('hd', 2_176_000), mp4('medium', 832_000)])).toMatch(/\/hd\.mp4$/);
+  expect(videoFileOf([playlist, mp4('small', 288_000), mp4('full-hd', 10_368_000), mp4('hd', 2_176_000), mp4('medium', 832_000)])).toMatch(
+    /\/hd\.mp4$/,
+  );
 });
 
 it('takes the smallest mp4 file when every file is larger than 720p', () => {
@@ -218,7 +256,10 @@ it('keeps the largest mp4 file for a download, with its size', () => {
 });
 
 it('reads the wide picture of a large link card, and the square picture of a small one', () => {
-  expect(first('link').links[0]).toMatchObject({ cardImageUrl: expect.stringMatching(/^https:\/\/pbs\.twimg\.com\/card_img\/.+name=800x419$/), cardImageSquare: false });
+  expect(first('link').links[0]).toMatchObject({
+    cardImageUrl: expect.stringMatching(/^https:\/\/pbs\.twimg\.com\/card_img\/.+name=800x419$/),
+    cardImageSquare: false,
+  });
   expect(first('link-small').links[0]).toMatchObject({ cardImageUrl: expect.stringMatching(/name=420x420$/), cardImageSquare: true });
 });
 
@@ -241,7 +282,21 @@ it('reads a saved post again, and gives null for one it cannot read', () => {
   expect(readSavedPost(undefined)).toBeNull();
 });
 
-const KINDS: XPostKind[] = ['plain', 'photo', 'two-photos', 'video', 'gif', 'link', 'link-small', 'long', 'long-link', 'article', 'quote', 'quote-article', 'visibility'];
+const KINDS: XPostKind[] = [
+  'plain',
+  'photo',
+  'two-photos',
+  'video',
+  'gif',
+  'link',
+  'link-small',
+  'long',
+  'long-link',
+  'article',
+  'quote',
+  'quote-article',
+  'visibility',
+];
 
 it.each(KINDS)('reads the same from the new layout: %s', (kind) => {
   const page = makeXPage([{ n: 1, kind }], 'next');

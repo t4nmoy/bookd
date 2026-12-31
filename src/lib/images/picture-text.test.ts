@@ -4,7 +4,9 @@ import { countWords, pictureOf, pictureSource, sureText } from './picture-text';
 const word = (text: string, confidence = 95) => ({ text, confidence });
 
 it('keeps the lines, and only the words that the reader is sure of', () => {
-  expect(sureText([[word('Raise'), word('your'), word('pr1c~s', 40)], [word('||', 90), word('~', 99)], [word('Today', 60)]])).toBe('Raise your\nToday');
+  expect(sureText([[word('Raise'), word('your'), word('pr1c~s', 40)], [word('||', 90), word('~', 99)], [word('Today', 60)]])).toBe(
+    'Raise your\nToday',
+  );
 });
 
 it('keeps nothing of a picture with no words', () => {

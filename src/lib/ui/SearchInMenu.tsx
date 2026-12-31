@@ -12,7 +12,7 @@ function useDownloadAhead(menuOpen: boolean, wanted: boolean): boolean {
   const [answer, setAnswer] = useState<{ wanted: boolean; ahead: boolean } | null>(null);
   useEffect(() => {
     let current = true;
-    isDownloaded(PICTURE_MODEL)
+    void isDownloaded(PICTURE_MODEL)
       .catch((error) => {
         console.error('Bookd could not look for the files of the model that sees pictures.', error);
         return false;

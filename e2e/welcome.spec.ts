@@ -8,7 +8,10 @@ test.use({ agreed: false });
 test('the whole welcome page can be reached in a low window', async ({ openDashboard }) => {
   const page = await openDashboard();
   await page.setViewportSize({ width: 1280, height: 420 });
-  for (const part of [page.getByRole('button', { name: 'Agree and load my bookmarks' }), page.getByRole('heading', { name: 'Welcome to Bookd' })]) {
+  for (const part of [
+    page.getByRole('button', { name: 'Agree and load my bookmarks' }),
+    page.getByRole('heading', { name: 'Welcome to Bookd' }),
+  ]) {
     await part.scrollIntoViewIfNeeded();
     await expect(part).toBeInViewport({ ratio: 0.9 });
   }
@@ -26,7 +29,14 @@ test('Bookd asks for nothing and keeps nothing before the user agrees', async ({
   await page.waitForTimeout(7_000);
   expect(fakeX.ownBookmarks()).toEqual([]);
   expect(fakeX.modelRequests).toEqual([]);
-  const kept = () => context.serviceWorkers()[0]!.evaluate(async () => [await chrome.storage.local.get(null), await chrome.storage.session.get(null), (await indexedDB.databases()).length]);
+  const kept = () =>
+    context
+      .serviceWorkers()[0]!
+      .evaluate(async () => [
+        await chrome.storage.local.get(null),
+        await chrome.storage.session.get(null),
+        (await indexedDB.databases()).length,
+      ]);
   expect(await kept()).toEqual([{}, {}, 0]);
   await x.close();
   await agree.click();

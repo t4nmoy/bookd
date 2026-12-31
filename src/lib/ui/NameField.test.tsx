@@ -94,9 +94,20 @@ it('stays open when the user goes to another window, and while an input method w
 it('gives the focus back to the name after a key alone', async () => {
   function Probe() {
     const { turn, opener, start, stop } = useInPlace();
-    return turn > 0 ? <NameField label="Name" initial="Bread" onSave={() => {}} onClose={stop} /> : <button type="button" ref={opener} onClick={start}>Bread</button>;
+    return turn > 0 ? (
+      <NameField label="Name" initial="Bread" onSave={() => {}} onClose={stop} />
+    ) : (
+      <button type="button" ref={opener} onClick={start}>
+        Bread
+      </button>
+    );
   }
-  render(<><Probe /><button type="button">elsewhere</button></>);
+  render(
+    <>
+      <Probe />
+      <button type="button">elsewhere</button>
+    </>,
+  );
   await userEvent.click(screen.getByRole('button', { name: 'Bread' }));
   await userEvent.keyboard('{Escape}');
   expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Bread' }));
@@ -112,7 +123,9 @@ it('a second press on the button gives a new field', async () => {
     const { turn, opener, start, stop } = useInPlace();
     return (
       <>
-        <button type="button" ref={opener} onClick={start}>+</button>
+        <button type="button" ref={opener} onClick={start}>
+          +
+        </button>
         {turn > 0 && <NameField key={turn} label="Name" onSave={onSave} onClose={stop} />}
       </>
     );

@@ -34,7 +34,12 @@ async function tooFew(db: LibraryDb, limits: TagLimits): Promise<OrganizeAnswer>
 }
 
 // Gives each of these bookmarks that is in the library to `use`.
-async function eachBookmark(db: LibraryDb, ids: string[], pause: () => Promise<void>, use: (id: string, row: Bookmark) => void): Promise<void> {
+async function eachBookmark(
+  db: LibraryDb,
+  ids: string[],
+  pause: () => Promise<void>,
+  use: (id: string, row: Bookmark) => void,
+): Promise<void> {
   for (let from = 0; from < ids.length; from += ROWS_AT_A_TIME) {
     const piece = ids.slice(from, from + ROWS_AT_A_TIME);
     const rows = await db.bookmarks.bulkGet(piece);
@@ -87,14 +92,12 @@ export async function proposeTags(db: LibraryDb, index: VectorIndex, deps: Namin
     deps.words,
     limits,
   );
-  const named = kept.map(
-    (at, i): NamedGroup => ({
-      name: tags[i]!.main,
-      bookmarkIds: bookmarkIds[at]!,
-      ...(tags[i]!.mainSaid ? { word: tags[i]!.main } : {}),
-      extras: tags[i]!.extras.map((extra) => ({ word: extra.word, bookmarkIds: extra.members.map((member) => ids[member]!) })),
-    }),
-  );
+  const named = kept.map((at, i): NamedGroup => ({
+    name: tags[i]!.main,
+    bookmarkIds: bookmarkIds[at]!,
+    ...(tags[i]!.mainSaid ? { word: tags[i]!.main } : {}),
+    extras: tags[i]!.extras.map((extra) => ({ word: extra.word, bookmarkIds: extra.members.map((member) => ids[member]!) })),
+  }));
   return { count: await saveProposals(db, named, limits.mostProposals, limits.minGroup), few: false };
 }
 
@@ -137,7 +140,9 @@ async function autoTag(db: LibraryDb, index: VectorIndex, deps: TaggingDeps, onl
     if ((i + 1) % ROWS_AT_A_TIME === 0) await deps.pause();
   }
   // A tag that Bookd made from a word goes only to a bookmark that says the word.
-  const wordOf = new Map((await db.tags.toArray()).flatMap((tag) => (tag.word === undefined ? [] : [[tag.id, wordKey(tag.word)] as const])));
+  const wordOf = new Map(
+    (await db.tags.toArray()).flatMap((tag) => (tag.word === undefined ? [] : [[tag.id, wordKey(tag.word)] as const])),
+  );
   const wanted: { bookmarkId: string; tagId: string }[] = [];
   await eachBookmark(db, [...close.keys()], deps.pause, (bookmarkId, row) => {
     const text = contentText(row);

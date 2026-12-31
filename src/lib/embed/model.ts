@@ -24,7 +24,14 @@ export const TEXT_MODEL = {
 export const PICTURE_MODEL = {
   repo: 'Xenova/clip-vit-base-patch32',
   revision: '6b7c523703ae26e39be4b03774966f8571c7f523',
-  files: ['config.json', 'tokenizer.json', 'tokenizer_config.json', 'preprocessor_config.json', 'onnx/text_model_quantized.onnx', 'onnx/vision_model_quantized.onnx'],
+  files: [
+    'config.json',
+    'tokenizer.json',
+    'tokenizer_config.json',
+    'preprocessor_config.json',
+    'onnx/text_model_quantized.onnx',
+    'onnx/vision_model_quantized.onnx',
+  ],
   dtype: 'q8',
   dims: 512,
   // Stored with each vector. A change of the model, of its revision or of the scaling of a picture needs a new id.

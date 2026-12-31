@@ -28,7 +28,8 @@ async function show(userId: string, openId: string | null = null) {
   const t = fakeOrganize();
   const onOpen = vi.fn();
   const onBack = vi.fn();
-  const page = (proposal: Proposal) => t.wrap(<ProposalPage db={db} proposal={proposal} openId={openId} onOpen={onOpen} onBack={onBack} reveal={null} />);
+  const page = (proposal: Proposal) =>
+    t.wrap(<ProposalPage db={db} proposal={proposal} openId={openId} onOpen={onOpen} onBack={onBack} reveal={null} />);
   const view = render(page(LINUX));
   await screen.findByText('Words of bookmark 5');
   const row = (n: number) => screen.getByText(`Words of bookmark ${n}`).closest<HTMLElement>('.row')!;
@@ -42,7 +43,9 @@ it('has the name, the size and the further tags of the proposal, and each bookma
   expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('linux');
   expect(screen.getByText('5 bookmarks')).toBeTruthy();
   expect(within(screen.getByRole('list', { name: 'Further tags' })).getAllByRole('listitem')).toHaveLength(2);
-  expect([...document.querySelectorAll('.row__text')].map((text) => text.textContent)).toEqual([1, 2, 3, 4, 5].map((n) => `Words of bookmark ${n}`));
+  expect([...document.querySelectorAll('.row__text')].map((text) => text.textContent)).toEqual(
+    [1, 2, 3, 4, 5].map((n) => `Words of bookmark ${n}`),
+  );
   expect([1, 2, 3, 4, 5].map((n) => [...t.row(n).querySelectorAll('.tag')].map((tag) => tag.textContent))).toEqual([
     ['infosec'],
     ['Cron jobs'],

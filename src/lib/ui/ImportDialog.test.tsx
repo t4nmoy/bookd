@@ -26,7 +26,10 @@ const open = (db: LibraryDb) => showLibraryDialog(db, { kind: 'import' });
 const dialog = () => screen.findByRole('alertdialog', { name: 'Import library' });
 const choose = async (content: string) => {
   await dialog();
-  await userEvent.upload(document.querySelector<HTMLInputElement>('input[type=file]')!, new File([content], 'bookd.json', { type: 'application/json' }));
+  await userEvent.upload(
+    document.querySelector<HTMLInputElement>('input[type=file]')!,
+    new File([content], 'bookd.json', { type: 'application/json' }),
+  );
 };
 
 it('shows what is new before it changes anything, and then says what it added', async () => {

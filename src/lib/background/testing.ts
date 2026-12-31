@@ -9,8 +9,12 @@ export function tabDeps(answering: number[], open: { id: number; active: boolean
     query: async () => open,
     ping: async (id) => answering.includes(id),
     create: vi.fn(async () => 99),
-    remove: async (id) => { removed.push(id); },
-    sleep: async (ms) => { slept += ms; },
+    remove: async (id) => {
+      removed.push(id);
+    },
+    sleep: async (ms) => {
+      slept += ms;
+    },
   };
   return { deps, removed, slept: () => slept };
 }

@@ -76,7 +76,10 @@ it('checks the tags of the bookmark, stays open, and is ready for the next word'
   expect(field.value).toBe('');
   expect(items()).toEqual(['Bread', 'Pasta']);
   await userEvent.click(screen.getByRole('option', { name: 'Bread' }));
-  expect(onToggle.mock.calls).toEqual([['t2', true], ['t1', false]]);
+  expect(onToggle.mock.calls).toEqual([
+    ['t2', true],
+    ['t1', false],
+  ]);
   expect(items()).toEqual(['Bread', 'Pasta']);
 });
 

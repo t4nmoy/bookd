@@ -16,15 +16,16 @@ async function chooseTheme(page: Page, name: string) {
 
 // 1 is a color that nobody sees on the part under it.
 async function contrast(part: Locator, property: 'border-left-color' | 'background-color', under: Locator): Promise<number> {
-  const read = async (at: Locator, name: string) => (await at.evaluate((e, name) => getComputedStyle(e).getPropertyValue(name), name)).match(/[\d.]+/g)!.map(Number);
+  const read = async (at: Locator, name: string) =>
+    (await at.evaluate((e, name) => getComputedStyle(e).getPropertyValue(name), name)).match(/[\d.]+/g)!.map(Number);
   const below = await read(under, 'background-color');
   const [r, g, b, alpha = 1] = await read(part, property);
   const over = [r, g, b].map((n, at) => n! * alpha + below[at]! * (1 - alpha));
   const [dark, light] = [over, below]
     .map((color) => color.slice(0, 3).map((n) => (n / 255 <= 0.04045 ? n / 255 / 12.92 : ((n / 255 + 0.055) / 1.055) ** 2.4)))
-    .map(([r, g, b]) => 0.2126 * r + 0.7152 * g + 0.0722 * b)
+    .map(([r, g, b]) => 0.2126 * r! + 0.7152 * g! + 0.0722 * b!)
     .sort((a, b) => a - b);
-  return (light + 0.05) / (dark + 0.05);
+  return (light! + 0.05) / (dark! + 0.05);
 }
 
 test('the theme menu changes the colors of the page, and the choice stays', async ({ fakeX, openDashboard }) => {
@@ -70,7 +71,10 @@ test('the "Search in" menu stays open for a second choice, and one click in the 
   await expect(page.getByRole('button', { name: 'Search in (some are off)' })).toBeVisible();
 });
 
-test('a line of a menu and a field of a dialog have the pointing hand, and one that takes no click has the arrow', async ({ fakeX, openDashboard }) => {
+test('a line of a menu and a field of a dialog have the pointing hand, and one that takes no click has the arrow', async ({
+  fakeX,
+  openDashboard,
+}) => {
   fakeX.setPosts(3, ['photo']);
   const page = await openDashboard();
   await synced(page, 3);
@@ -95,7 +99,9 @@ test('a line of a menu and a field of a dialog have the pointing hand, and one t
   await hand(page.getByRole('combobox', { name: 'Merge into' }));
   await page.keyboard.press('Escape');
 
-  await side(page).getByRole('button', { name: /^Media/ }).click();
+  await side(page)
+    .getByRole('button', { name: /^Media/ })
+    .click();
   await page.getByRole('button', { name: 'Download all' }).click();
   const kinds = page.getByRole('dialog').locator('.dialog__check');
   for (const part of [kinds.first(), kinds.first().locator('input')]) await hand(part);
@@ -144,7 +150,11 @@ test('nothing is cut off or past the edge of the window at any width', async ({ 
 
   const past = () =>
     page.evaluate(() => {
-      const seen = [...document.querySelectorAll<HTMLElement>('.side, .main, .panel, .side button, .main button, .panel button, .panel a, .row, .find, .listhead')];
+      const seen = [
+        ...document.querySelectorAll<HTMLElement>(
+          '.side, .main, .panel, .side button, .main button, .panel button, .panel a, .row, .find, .listhead',
+        ),
+      ];
       const wrong = seen.filter((part) => {
         const place = part.getBoundingClientRect();
         return place.width > 0 && (place.left < -1 || place.right > innerWidth + 1);
@@ -160,13 +170,13 @@ test('nothing is cut off or past the edge of the window at any width', async ({ 
   for (const width of [2560, 1440, 1000, 860, 600]) {
     const [first, other] = width >= 1000 ? ['full', 'strip'] : ['strip', 'over'];
     await page.setViewportSize({ width, height: 800 });
-    await shape(first!);
+    await shape(first);
     expect(await past(), `${width} px`).toEqual([]);
     await page.keyboard.press('[');
-    await shape(other!);
+    await shape(other);
     expect(await past(), `${width} px, the other sidebar`).toEqual([]);
     await page.keyboard.press('[');
-    await shape(first!);
+    await shape(first);
   }
   // One column: the post is in the place of the list until "Back".
   await expect(page.locator('.list')).toBeHidden();
@@ -241,7 +251,10 @@ test('the hint of a button comes under it, and goes with the mouse or with a cli
   await expect(hint).toHaveCount(0);
 });
 
-test('a post on a card has the space of a row in it, the same space above and below it and a gap to the next, and the pictures of a row start at one line', async ({ fakeX, openDashboard }) => {
+test('a post on a card has the space of a row in it, the same space above and below it and a gap to the next, and the pictures of a row start at one line', async ({
+  fakeX,
+  openDashboard,
+}) => {
   fakeX.setPosts(12, ['two-photos']);
   const page = await openDashboard();
   await synced(page, 12);
@@ -263,7 +276,7 @@ test('a post on a card has the space of a row in it, the same space above and be
     const [post, next] = Array.from(card.querySelectorAll('.proposal__sample'), (box) => box.getBoundingClientRect());
     return [post!.top - words('.proposal__name span').bottom, words('.proposal__which', 1).top - post!.bottom, next!.top - post!.bottom];
   });
-  expect(Math.abs(above! - below!)).toBeLessThan(2);
+  expect(Math.abs(above - below)).toBeLessThan(2);
   expect(between).toBeGreaterThan(1);
 });
 
@@ -290,7 +303,8 @@ test('the list starts at the same place with the same line in every view, also a
   const page = await openDashboard();
   await synced(page, 12);
   await rowsInPlace(page);
-  const top = (list = '.list') => page.locator(list).evaluate((element) => `${element.getBoundingClientRect().y} ${getComputedStyle(element).borderTop}`);
+  const top = (list = '.list') =>
+    page.locator(list).evaluate((element) => `${element.getBoundingClientRect().y} ${getComputedStyle(element).borderTop}`);
   await page.setViewportSize({ width: 1920, height: 900 });
   const all = await top();
   await page.locator('.sidebar__label', { hasText: 'With notes' }).click();
@@ -338,12 +352,23 @@ test('the picture of a row ends where its text ends, between a least and a most 
       all.map((row) => {
         const part = (query: string) => row.querySelector(query)!.getBoundingClientRect();
         const end = [...row.querySelectorAll('.row__open, .row__foot')].at(-1)!.getBoundingClientRect().bottom;
-        return { text: Math.round(end - part('.row__main').top), picture: Math.round(part('.thumb').height), width: part('.thumb').width, row: Math.round(row.getBoundingClientRect().height) };
+        return {
+          text: Math.round(end - part('.row__main').top),
+          picture: Math.round(part('.thumb').height),
+          width: part('.thumb').width,
+          row: Math.round(row.getBoundingClientRect().height),
+        };
       }),
     );
   const seen = new Set<string>();
   // A found bookmark also shows the place of the match: its text is higher than the picture gets.
-  for (const [window, query, width, least, most] of [[690, '', 64, 64, 94], [1280, '', 72, 64, 94], [1720, '', 108, 76, 116], [2560, '', 148, 84, 116], [1280, 'description', 72, 64, 94]] as const) {
+  for (const [window, query, width, least, most] of [
+    [690, '', 64, 64, 94],
+    [1280, '', 72, 64, 94],
+    [1720, '', 108, 76, 116],
+    [2560, '', 148, 84, 116],
+    [1280, 'description', 72, 64, 94],
+  ] as const) {
     await page.setViewportSize({ width: window, height: 900 });
     await box(page).fill(query);
     await expect(page.locator('.row__why')).toHaveCount(query === '' ? 0 : 1);
@@ -455,7 +480,9 @@ test('"Undo" takes the last change of tags back, by the button and by the keys',
   await expect(rowOf(page, 0).locator('.tag')).toHaveCount(0);
 
   await rowOf(page, 1).dragTo(tagLine(page, 'Bread'));
-  await tagLine(page, 'Bread').getByRole('button', { name: /^Bread/ }).click();
+  await tagLine(page, 'Bread')
+    .getByRole('button', { name: /^Bread/ })
+    .click();
   await rowOf(page, 1).dragTo(tagLine(page, 'Pasta'));
   await expect(rows(page)).toHaveCount(0);
   await page.keyboard.press('ControlOrMeta+z');
@@ -552,11 +579,18 @@ test('the parts of the sidebar start in one line and end in one line', async ({ 
   await synced(page, 3);
   await newTag(page, 'Bread');
   const edges = (parts: string[], edge: 'left' | 'right') =>
-    page.evaluate(([parts, edge]) => parts.map((part) => Math.round(document.querySelector(part)!.getBoundingClientRect()[edge])), [parts, edge] as const);
+    page.evaluate(([parts, edge]) => parts.map((part) => Math.round(document.querySelector(part)!.getBoundingClientRect()[edge])), [
+      parts,
+      edge,
+    ] as const);
   await expect.poll(() => page.locator('.side__logo').evaluate((logo: HTMLImageElement) => logo.naturalWidth)).toBeGreaterThan(0);
   expect(new Set(await edges(['.side__logo', '.sidebar__item > .lucide', '.sidebar__heading h2', '.syncline__icon'], 'left')).size).toBe(1);
   expect(await page.locator('.side__account').evaluate((name) => name.scrollWidth - name.clientWidth)).toBe(0);
-  expect(new Set(await edges(['.side__head strong', '.side__account', '.sidebar__label', '.sidebar__tag .sidebar__label', '.syncline__text'], 'left')).size).toBe(1);
+  expect(
+    new Set(
+      await edges(['.side__head strong', '.side__account', '.sidebar__label', '.sidebar__tag .sidebar__label', '.syncline__text'], 'left'),
+    ).size,
+  ).toBe(1);
   const icons = ['.side__head .button--icon .lucide', '.sidebar__heading .lucide', '.syncline .button--icon:last-of-type .lucide'];
   expect(new Set(await edges([...icons, '.sidebar__count', '.sidebar__tag .sidebar__count'], 'right')).size).toBe(1);
 });
@@ -604,12 +638,22 @@ test('a narrow window leaves room for names, buttons and messages', async ({ fak
   await suggest(page, 'dashboard density', 12);
   await rowOf(page, 0).click();
   await page.setViewportSize({ width: 690, height: 800 });
-  const edge = (part: Locator, side: 'left' | 'right') => part.evaluate((element, side) => Math.round(element.getBoundingClientRect()[side]), side);
+  const edge = (part: Locator, side: 'left' | 'right') =>
+    part.evaluate((element, side) => Math.round(element.getBoundingClientRect()[side]), side);
 
-  await expect.poll(() => rowOf(page, 0).locator('.row__name').evaluate((name) => name.clientWidth)).toBeGreaterThan(100);
+  await expect
+    .poll(() =>
+      rowOf(page, 0)
+        .locator('.row__name')
+        .evaluate((name) => name.clientWidth),
+    )
+    .toBeGreaterThan(100);
   const icons = page.locator('.panel__tools .lucide').filter({ visible: true });
   const note = page.getByRole('textbox', { name: 'Your note' });
-  expect([await edge(icons.first(), 'left'), await edge(icons.last(), 'right')]).toEqual([await edge(note, 'left'), await edge(note, 'right')]);
+  expect([await edge(icons.first(), 'left'), await edge(icons.last(), 'right')]).toEqual([
+    await edge(note, 'left'),
+    await edge(note, 'right'),
+  ]);
 
   await page.getByRole('button', { name: /^Suggested tags/ }).click();
   const card = page.locator('.proposal');
@@ -619,13 +663,18 @@ test('a narrow window leaves room for names, buttons and messages', async ({ fak
 
   await card.getByRole('button', { name: 'Show all 12' }).click();
   await rowOf(page, 1).hover();
-  await rowOf(page, 1).getByRole('button', { name: /Take out/ }).click();
+  await rowOf(page, 1)
+    .getByRole('button', { name: /Take out/ })
+    .click();
   const message = page.locator('.undo__text');
   await expect(message).toHaveText('Taken out of "dashboard density"');
   expect(await message.evaluate((text) => [text.scrollWidth - text.clientWidth, text.scrollHeight - text.clientHeight])).toEqual([0, 0]);
 });
 
-test('the note follows its text up to ten lines and then scrolls, and a drag of its corner changes nothing', async ({ fakeX, openDashboard }) => {
+test('the note follows its text up to ten lines and then scrolls, and a drag of its corner changes nothing', async ({
+  fakeX,
+  openDashboard,
+}) => {
   fakeX.setPosts(3);
   const page = await openDashboard();
   await synced(page, 3);
@@ -643,7 +692,11 @@ test('the note follows its text up to ten lines and then scrolls, and a drag of 
   await note.fill(Array(8).fill('One line of the note').join('\n'));
   expect((await size()).height).toBeGreaterThan(empty.height + 60);
   await note.fill(Array(60).fill('One line of the note').join('\n'));
-  for (const [height, most] of [[1600, 240], [900, 240], [500, 200]] as const) {
+  for (const [height, most] of [
+    [1600, 240],
+    [900, 240],
+    [500, 200],
+  ] as const) {
     await page.setViewportSize({ width: 1440, height });
     expect((await size()).height).toBe(most);
   }
@@ -663,7 +716,13 @@ test('the fields for the name of a tag have the look of the note', async ({ fake
   await synced(page, 3);
   await rowOf(page, 0).click();
   const look = (part: Locator, names: string[]) =>
-    part.evaluate((element, names) => [getComputedStyle(element, '::placeholder').color, ...names.map((name) => getComputedStyle(element).getPropertyValue(name))], names);
+    part.evaluate(
+      (element, names) => [
+        getComputedStyle(element, '::placeholder').color,
+        ...names.map((name) => getComputedStyle(element).getPropertyValue(name)),
+      ],
+      names,
+    );
   const FIELD = ['border-color', 'box-shadow', 'outline-style', 'background-color'];
   const note = page.getByRole('textbox', { name: 'Your note' });
   await note.focus();
@@ -695,7 +754,10 @@ for (const colorScheme of ['light', 'dark'] as const) {
     await expect.poll(() => contrast(cancel, 'border-left-color', page.locator('.dialog'))).toBeGreaterThan(1.9);
   });
 
-  test(`a post on a card shows that the mouse is on it and that it is open in the ${colorScheme} theme`, async ({ fakeX, openDashboard }) => {
+  test(`a post on a card shows that the mouse is on it and that it is open in the ${colorScheme} theme`, async ({
+    fakeX,
+    openDashboard,
+  }) => {
     fakeX.setPosts(12);
     const page = await openDashboard();
     await synced(page, 12);

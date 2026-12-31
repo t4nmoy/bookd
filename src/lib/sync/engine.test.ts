@@ -21,13 +21,19 @@ function setup(script: FetchResult[], over: Partial<EngineDeps> = {}) {
   const deps: EngineDeps = {
     userId: '42',
     db,
-    fetchPage: async (cursor) => { cursors.push(cursor); return script.shift() ?? ok(makeParsedPage([])); },
+    fetchPage: async (cursor) => {
+      cursors.push(cursor);
+      return script.shift() ?? ok(makeParsedPage([]));
+    },
     parse: (json) => {
       if (json === 'garbage') throw new UnknownShapeError('test');
       if (json === 'fault') throw new XAnswerError('test');
       return json as ParsedPage;
     },
-    sleep: async (ms) => { waits.push(ms); clock += ms; },
+    sleep: async (ms) => {
+      waits.push(ms);
+      clock += ms;
+    },
     now: () => clock,
     random: () => 0,
     onProgress: (p) => progress.push(p),
@@ -159,7 +165,13 @@ it('continues a stopped full sync from its saved cursor', async () => {
   const t = setup([ok(makeParsedPage([1], 'c1')), http(403)]);
   expect(await runSync('full', t.deps)).toMatchObject({ done: false, kind: 'http', httpStatus: 403 });
   t.cursors.length = 0;
-  const again = { ...t.deps, fetchPage: async (cursor: string | null) => { t.cursors.push(cursor); return cursor === 'c1' ? ok(makeParsedPage([2], 'c2')) : ok(makeParsedPage([])); } };
+  const again = {
+    ...t.deps,
+    fetchPage: async (cursor: string | null) => {
+      t.cursors.push(cursor);
+      return cursor === 'c1' ? ok(makeParsedPage([2], 'c2')) : ok(makeParsedPage([]));
+    },
+  };
   expect(await runSync('full', again)).toMatchObject({ done: true, added: 1 });
   expect(t.cursors).toEqual(['c1', 'c2', 'c2']);
   expect((await loadSyncRow(t.db)).head).toEqual(['1']);
@@ -171,7 +183,13 @@ it('starts again from the top when the saved cursor returns nothing', async () =
   await startFullSync(t.db, 500);
   await savePage(t.db, makeParsedPage([1], 'old'), { mode: 'full', cursorAfter: 'old', now: 600 });
   const answers: Record<string, ParsedPage> = { old: makeParsedPage([]), top: makeParsedPage([1, 2], 'end'), end: makeParsedPage([]) };
-  const deps = { ...t.deps, fetchPage: async (cursor: string | null) => { t.cursors.push(cursor); return ok(answers[cursor ?? 'top']!); } };
+  const deps = {
+    ...t.deps,
+    fetchPage: async (cursor: string | null) => {
+      t.cursors.push(cursor);
+      return ok(answers[cursor ?? 'top']!);
+    },
+  };
   expect(await runSync('full', deps)).toEqual({ done: true, added: 0, markedGone: 0 });
   expect(t.cursors).toEqual(['old', null, 'end', 'end']);
 });
@@ -251,7 +269,13 @@ it('starts again from the top once when X refuses the saved cursor', async () =>
     await startFullSync(t.db, 500);
     await savePage(t.db, makeParsedPage([1], 'old'), { mode: 'full', cursorAfter: 'old', now: 600 });
     const answers: Record<string, FetchResult> = { old: refusal, top: ok(makeParsedPage([1, 2], 'end')), end: ok(makeParsedPage([])) };
-    const deps = { ...t.deps, fetchPage: async (cursor: string | null) => { t.cursors.push(cursor); return answers[cursor ?? 'top']!; } };
+    const deps = {
+      ...t.deps,
+      fetchPage: async (cursor: string | null) => {
+        t.cursors.push(cursor);
+        return answers[cursor ?? 'top']!;
+      },
+    };
     expect(await runSync('full', deps)).toEqual({ done: true, added: 1, markedGone: 0 });
     expect(t.cursors).toEqual(['old', null, 'end', 'end']);
   }
@@ -261,7 +285,13 @@ it('stops when X refuses the request from the top too', async () => {
   const t = setup([]);
   await startFullSync(t.db, 500);
   await savePage(t.db, makeParsedPage([1], 'old'), { mode: 'full', cursorAfter: 'old', now: 600 });
-  const deps = { ...t.deps, fetchPage: async (cursor: string | null) => { t.cursors.push(cursor); return http(400); } };
+  const deps = {
+    ...t.deps,
+    fetchPage: async (cursor: string | null) => {
+      t.cursors.push(cursor);
+      return http(400);
+    },
+  };
   expect(await runSync('full', deps)).toMatchObject({ done: false, kind: 'http', httpStatus: 400 });
   expect(t.cursors).toEqual(['old', null]);
 });

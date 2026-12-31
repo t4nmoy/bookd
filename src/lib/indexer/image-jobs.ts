@@ -24,7 +24,8 @@ export interface ReadPicture {
   copy: SmallCopy | null;
 }
 
-const pendingJobs = (db: LibraryDb) => db.jobs.where('[state+type+order]').between(['pending', 'image', Dexie.minKey], ['pending', 'image', Dexie.maxKey]);
+const pendingJobs = (db: LibraryDb) =>
+  db.jobs.where('[state+type+order]').between(['pending', 'image', Dexie.minKey], ['pending', 'image', Dexie.maxKey]);
 
 export function countImageJobs(db: LibraryDb): Promise<number> {
   return pendingJobs(db).count();
@@ -48,7 +49,8 @@ export function nextImageJob(db: LibraryDb, skip: ReadonlySet<string> = new Set(
       const urls = picturesOf(bookmark);
       const kept = new Map<number, string>();
       for (const [n, url] of urls.entries()) {
-        if ((await db.pictures.get([bookmarkId, n]))?.url === url) kept.set(n, (await db.texts.get([bookmarkId, pictureSource(n)]))?.text ?? '');
+        if ((await db.pictures.get([bookmarkId, n]))?.url === url)
+          kept.set(n, (await db.texts.get([bookmarkId, pictureSource(n)]))?.text ?? '');
       }
       return { id, bookmarkId, urls, kept };
     }
@@ -74,7 +76,15 @@ export function finishImageJob(db: LibraryDb, job: ImageJob, pictures: ReadPictu
         changed = true;
       }
       if (picture?.vector) {
-        await db.vectors.put({ bookmarkId, source, model: TEXT_MODEL.id, index: 'text', textRev: rev, dims: TEXT_MODEL.dims, data: picture.vector });
+        await db.vectors.put({
+          bookmarkId,
+          source,
+          model: TEXT_MODEL.id,
+          index: 'text',
+          textRev: rev,
+          dims: TEXT_MODEL.dims,
+          data: picture.vector,
+        });
       } else await db.vectors.delete([bookmarkId, source, TEXT_MODEL.id]);
       // What the model saw there was another picture.
       if (!job.kept.has(n)) await db.vectors.delete([bookmarkId, source, PICTURE_MODEL.id]);

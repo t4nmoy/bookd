@@ -117,7 +117,9 @@ it('renames a proposal and one of its further tags', async () => {
   const { id } = (await proposalsPage(t.db)).proposals[0]!;
   t.actions.renameProposal(id, 'Security', 'infosec');
   const now = async () => (await proposalsPage(t.db)).proposals[0];
-  await vi.waitFor(async () => expect(await now()).toMatchObject({ name: 'linux', nameFrom: 'words', extras: [{ word: 'infosec', name: 'Security' }] }));
+  await vi.waitFor(async () =>
+    expect(await now()).toMatchObject({ name: 'linux', nameFrom: 'words', extras: [{ word: 'infosec', name: 'Security' }] }),
+  );
   t.actions.renameProposal(id, 'Linux servers');
   await vi.waitFor(async () => expect(await now()).toMatchObject({ name: 'Linux servers', nameFrom: 'user' }));
 });
@@ -130,7 +132,15 @@ it('passes a question on to the page', async () => {
 
 it('accepts a proposal and drops one', async () => {
   const t = await setup('305');
-  await saveProposals(t.db, [{ name: 'Rice', bookmarkIds: ['1', '2'] }, { name: 'Soup', bookmarkIds: ['2'] }], 15, 1);
+  await saveProposals(
+    t.db,
+    [
+      { name: 'Rice', bookmarkIds: ['1', '2'] },
+      { name: 'Soup', bookmarkIds: ['2'] },
+    ],
+    15,
+    1,
+  );
   const [rice, soup] = (await proposalsPage(t.db)).proposals;
   t.actions.acceptProposal(rice!.id);
   await vi.waitFor(async () => expect((await listTags(t.db)).map((tag) => tag.name)).toEqual(['A', 'B', 'Rice']));
@@ -240,10 +250,15 @@ it('offers no undo when nothing changed', async () => {
 it('downloads the original of a picture, and says when nobody has it any more', async () => {
   const t = await setup('9820');
   const media = mediaOf(makeBookmark(1, { media: [makeMedia()] }));
-  const ask = vi.spyOn(globalThis, 'fetch').mockImplementation(async () => new Response('data', { headers: { 'content-type': 'image/jpeg' } }));
+  const ask = vi
+    .spyOn(globalThis, 'fetch')
+    .mockImplementation(async () => new Response('data', { headers: { 'content-type': 'image/jpeg' } }));
   await t.actions.download(media);
   expect(ask.mock.calls[0]![0]).toBe('https://pbs.twimg.com/media/made-up?format=jpg&name=orig');
-  expect(t.startDownload).toHaveBeenCalledExactlyOnceWith(expect.stringMatching(/^blob:/), `Bookd/${makeBookmark(1).author.handle}_1_1.jpg`);
+  expect(t.startDownload).toHaveBeenCalledExactlyOnceWith(
+    expect.stringMatching(/^blob:/),
+    `Bookd/${makeBookmark(1).author.handle}_1_1.jpg`,
+  );
   expect(t.onProblem).toHaveBeenLastCalledWith(null);
   ask.mockImplementation(async () => new Response('', { status: 404 }));
   await t.actions.download(media);

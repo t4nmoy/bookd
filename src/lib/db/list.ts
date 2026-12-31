@@ -29,8 +29,7 @@ export function viewAfterMerge(view: ListView, fromId: string, intoId: string): 
   return tagIds.includes(fromId) ? tagView(...new Set(tagIds.map((tagId) => (tagId === fromId ? intoId : tagId)))) : view;
 }
 
-const noLongerOnX = (db: LibraryDb) =>
-  db.bookmarks.where('[onX+sortIndex]').between([0, Dexie.minKey], [0, Dexie.maxKey]);
+const noLongerOnX = (db: LibraryDb) => db.bookmarks.where('[onX+sortIndex]').between([0, Dexie.minKey], [0, Dexie.maxKey]);
 
 export const withNote = (db: LibraryDb) => db.bookmarks.where('note').above('');
 
@@ -67,7 +66,12 @@ export interface ListCounts {
 
 export function countLists(db: LibraryDb): Promise<ListCounts> {
   return db.transaction('r', [db.bookmarks, db.bookmarkTags], async () => {
-    const [all, gone, notes, pairs] = await Promise.all([db.bookmarks.count(), noLongerOnX(db).count(), withNote(db).count(), db.bookmarkTags.toCollection().primaryKeys()]);
+    const [all, gone, notes, pairs] = await Promise.all([
+      db.bookmarks.count(),
+      noLongerOnX(db).count(),
+      withNote(db).count(),
+      db.bookmarkTags.toCollection().primaryKeys(),
+    ]);
     const tagged = new Set<string>();
     const byTag = new Map<string, number>();
     for (const [bookmarkId, tagId] of pairs) {

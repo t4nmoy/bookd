@@ -146,7 +146,9 @@ it('passes the question about a split on, and has no answer with no connection',
 
 it('searches in what pictures show while only that model is ready', async () => {
   const t = fakeClient();
-  const view = renderHook(({ inPictures }) => useMeaningSearch('42', 'a map', inPictures, t.connect), { initialProps: { inPictures: true } });
+  const view = renderHook(({ inPictures }) => useMeaningSearch('42', 'a map', inPictures, t.connect), {
+    initialProps: { inPictures: true },
+  });
   expect(t.client.see).toHaveBeenLastCalledWith(true);
   t.tell({ ...READY, model: 'error', sight: { model: 'ready', download: null, left: 0 } });
   await wait(150);

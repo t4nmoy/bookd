@@ -31,7 +31,9 @@ it('keeps what the first version saved and adds the store for vectors', async ()
     meta: 'key',
   });
   await old.table('bookmarks').put(makeBookmark(1));
-  await old.table('jobs').put({ id: 'text:1', bookmarkId: '1', type: 'text', state: 'pending', attempts: 0, lastError: null, order: makeBookmark(1).sortIndex });
+  await old
+    .table('jobs')
+    .put({ id: 'text:1', bookmarkId: '1', type: 'text', state: 'pending', attempts: 0, lastError: null, order: makeBookmark(1).sortIndex });
   old.close();
   const db = openLibrary('900');
   expect(await db.bookmarks.count()).toBe(1);
@@ -51,7 +53,9 @@ it('keeps what the second version saved and adds the stores of the tags', async 
   });
   old.version(2).stores({ vectors: '[bookmarkId+source+model]', jobs: 'id, bookmarkId, [state+type+order]' });
   await old.table('bookmarks').put(makeBookmark(1, { note: 'mine' }));
-  await old.table('vectors').put({ bookmarkId: '1', source: 'main', model: 'm', index: 'text', textRev: 1, dims: 1, data: new Float32Array([1]) });
+  await old
+    .table('vectors')
+    .put({ bookmarkId: '1', source: 'main', model: 'm', index: 'text', textRev: 1, dims: 1, data: new Float32Array([1]) });
   old.close();
   const db = openLibrary('901');
   expect((await db.bookmarks.get('1'))!.note).toBe('mine');
@@ -110,7 +114,9 @@ it('keeps what the fourth version saved and asks for the pictures of its bookmar
     proposals: 'id',
   });
   await old.table('bookmarks').bulkPut([makeBookmark(1, { note: 'mine' }), makeBookmark(2, { media: [makeMedia()] })]);
-  await old.table('jobs').put({ id: 'text:2', bookmarkId: '2', type: 'text', state: 'done', attempts: 0, lastError: null, order: makeBookmark(2).sortIndex });
+  await old
+    .table('jobs')
+    .put({ id: 'text:2', bookmarkId: '2', type: 'text', state: 'done', attempts: 0, lastError: null, order: makeBookmark(2).sortIndex });
   old.close();
   const db = openLibrary('903');
   expect((await db.bookmarks.get('1'))!.note).toBe('mine');

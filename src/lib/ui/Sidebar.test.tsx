@@ -13,7 +13,16 @@ const COUNTS: ListCounts = { all: 12, gone: 0, untagged: 3, notes: 4, byTag: new
 
 function show(over: { counts?: ListCounts; tags?: (typeof BREAD)[]; view?: ListView; showing?: Showing; proposals?: number } = {}) {
   const handlers = { onView: vi.fn(), onShow: vi.fn(), onAsk: vi.fn(), onNewTag: vi.fn(), onRename: vi.fn(), onDrop: vi.fn() };
-  const props = { counts: COUNTS, tags: [BREAD, PASTA], view: 'all' as ListView, showing: 'list' as Showing, media: 1391, proposals: 0, ...handlers, ...over };
+  const props = {
+    counts: COUNTS,
+    tags: [BREAD, PASTA],
+    view: 'all' as ListView,
+    showing: 'list' as Showing,
+    media: 1391,
+    proposals: 0,
+    ...handlers,
+    ...over,
+  };
   return { ...handlers, props, view: render(<Sidebar {...props} />) };
 }
 const countOf = (label: string) => screen.getByText(label).closest('button')!.querySelector('.sidebar__count')!.textContent;
@@ -217,7 +226,12 @@ it('the menu of a tag with a name of several words asks to split it', async () =
   const t = show({ tags: [BREAD, long] });
   await userEvent.click(screen.getByRole('button', { name: 'Manage the tag cybersecurity linux infosec' }));
   await screen.findByRole('menuitem', { name: 'Rename' });
-  expect(screen.getAllByRole('menuitem').map((item) => item.textContent)).toEqual(['Rename', 'Merge into another tag', 'Split into short tags', 'Delete']);
+  expect(screen.getAllByRole('menuitem').map((item) => item.textContent)).toEqual([
+    'Rename',
+    'Merge into another tag',
+    'Split into short tags',
+    'Delete',
+  ]);
   await userEvent.click(screen.getByRole('menuitem', { name: 'Split into short tags' }));
   expect(t.onAsk).toHaveBeenCalledWith({ kind: 'split', tag: long });
   await vi.waitFor(() => expect(screen.queryByRole('menuitem')).toBeNull());

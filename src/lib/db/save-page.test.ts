@@ -38,7 +38,11 @@ it('queues the text job again only when the main text changed', async () => {
   await save(db, [1]);
   expect(await db.jobs.get('text:1')).toMatchObject({ state: 'done', attempts: 2 });
   expect((await db.meta.get('textsRev'))!.value).toBe(1);
-  await savePage(db, { ...makeParsedPage([]), entries: [makeEntry(1, { text: 'Changed words' })] }, { mode: 'quick', cursorAfter: null, now: 6000 });
+  await savePage(
+    db,
+    { ...makeParsedPage([]), entries: [makeEntry(1, { text: 'Changed words' })] },
+    { mode: 'quick', cursorAfter: null, now: 6000 },
+  );
   expect(await db.jobs.get('text:1')).toMatchObject({ state: 'pending', attempts: 0 });
   expect(await db.texts.get(['1', 'main'])).toMatchObject({ rev: 2 });
 });
@@ -91,7 +95,11 @@ it('does not mark a saved bookmark that X lists and the reader could not read', 
   const db = openLibrary('29');
   await db.bookmarks.bulkPut([makeBookmark(1, { lastSeenAt: 1000 }), makeBookmark(2, { lastSeenAt: 1000 })]);
   await startFullSync(db, 4000);
-  await savePage(db, { ...makeParsedPage([2], 'next'), unavailable: 1, unread: ['1', '77'] }, { mode: 'full', cursorAfter: 'next', now: 5000 });
+  await savePage(
+    db,
+    { ...makeParsedPage([2], 'next'), unavailable: 1, unread: ['1', '77'] },
+    { mode: 'full', cursorAfter: 'next', now: 5000 },
+  );
   expect(await finishFullSync(db, 6000)).toEqual({ markedGone: 0 });
   expect(await db.bookmarks.get('1')).toMatchObject({ onX: 1, lastSeenAt: 5000 });
   expect(await db.bookmarks.get('77')).toBeUndefined();

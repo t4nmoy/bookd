@@ -12,7 +12,16 @@ import { wordVectors } from '@/lib/tags/words';
 import { countImageJobs } from './image-jobs';
 import { drainImageJobs } from './image-runner';
 import { countTextJobs, requeueOtherModels } from './jobs';
-import { type FromDashboard, type IndexState, type MeaningHit, type OrganizeAnswer, PROTOCOL, type SightState, type SplitAnswer, type ToDashboard } from './messages';
+import {
+  type FromDashboard,
+  type IndexState,
+  type MeaningHit,
+  type OrganizeAnswer,
+  PROTOCOL,
+  type SightState,
+  type SplitAnswer,
+  type ToDashboard,
+} from './messages';
 import { lookAtPictures } from './picture-sight';
 import { PROBE_TEXT, drainTextJobs } from './runner';
 import { proposeTags, splitPreview, tagNew, tagUntagged } from './tagging';
@@ -95,7 +104,8 @@ export function createIndexer(deps: IndexerDeps): Indexer {
     if (idleTimer !== null) deps.clearTimer(idleTimer);
     idleTimer = null;
   };
-  const idle = () => dashboards.size === 0 && reading === null && state.model !== 'loading' && sight.model !== 'loading' && taggingJobs === 0;
+  const idle = () =>
+    dashboards.size === 0 && reading === null && state.model !== 'loading' && sight.model !== 'loading' && taggingJobs === 0;
   const armIdle = () => {
     clearIdle();
     if (!idle()) return;
@@ -341,7 +351,13 @@ export function createIndexer(deps: IndexerDeps): Indexer {
   }
 
   // null: this model has no answer now.
-  async function hitsIn(index: VectorIndex | undefined, model: Pick<Embedder, 'query'>, ready: boolean, query: string, limits: LibraryLimits): Promise<MeaningHit[] | null> {
+  async function hitsIn(
+    index: VectorIndex | undefined,
+    model: Pick<Embedder, 'query'>,
+    ready: boolean,
+    query: string,
+    limits: LibraryLimits,
+  ): Promise<MeaningHit[] | null> {
     if (!ready || index === undefined) return null;
     try {
       return index.search(await model.query(query), (scores) => lowestKept(scores, limits));
@@ -360,7 +376,12 @@ export function createIndexer(deps: IndexerDeps): Indexer {
     send({ type: 'hits', id, hits, pictures });
   }
 
-  async function organize(send: (message: ToDashboard) => void, id: number, userId: string, kind: 'propose' | 'tag-untagged'): Promise<void> {
+  async function organize(
+    send: (message: ToDashboard) => void,
+    id: number,
+    userId: string,
+    kind: 'propose' | 'tag-untagged',
+  ): Promise<void> {
     let answer: OrganizeAnswer | null = null;
     try {
       // A dashboard that just said hello: its library is on its way.

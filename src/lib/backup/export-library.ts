@@ -9,28 +9,34 @@ const present = <Row>(rows: (Row | undefined)[]): Row[] => rows.flatMap((row) =>
 
 // The content of the file, as the library is at one moment.
 export function exportLibrary(db: LibraryDb, account: Account, now: number): Promise<string> {
-  return db.transaction('r', [db.bookmarks, db.tags, db.bookmarkTags, db.tagRejections, db.proposals, db.raw, db.pictures, db.texts], async () => {
-    const goneIds = await listIds(db, 'gone');
-    const gone = new Set(goneIds);
-    const ofGone = <Key extends [string, ...unknown[]]>(keys: Key[]) => keys.filter(([bookmarkId]) => gone.has(bookmarkId));
-    const pictures = present(await db.pictures.bulkGet(ofGone(await db.pictures.toCollection().primaryKeys())));
-    const texts = present(await db.texts.bulkGet(ofGone(await db.texts.toCollection().primaryKeys()).filter(([, source]) => source !== 'main')));
-    const file: LibraryFile = {
-      app: 'bookd',
-      version: FILE_VERSION,
-      savedAt: now,
-      account,
-      bookmarks: await db.bookmarks.toArray(),
-      tags: await db.tags.toArray(),
-      bookmarkTags: await db.bookmarkTags.toArray(),
-      tagRejections: await db.tagRejections.toArray(),
-      proposals: await db.proposals.filter(({ state }) => state === 'dropped').toArray(),
-      raw: present(await db.raw.bulkGet(goneIds)),
-      pictures: pictures.map((row) => ({ ...row, data: toBase64(row.data) })),
-      pictureTexts: texts.map(({ bookmarkId, source, text }) => ({ bookmarkId, source, text })),
-    };
-    return JSON.stringify(file);
-  });
+  return db.transaction(
+    'r',
+    [db.bookmarks, db.tags, db.bookmarkTags, db.tagRejections, db.proposals, db.raw, db.pictures, db.texts],
+    async () => {
+      const goneIds = await listIds(db, 'gone');
+      const gone = new Set(goneIds);
+      const ofGone = <Key extends [string, ...unknown[]]>(keys: Key[]) => keys.filter(([bookmarkId]) => gone.has(bookmarkId));
+      const pictures = present(await db.pictures.bulkGet(ofGone(await db.pictures.toCollection().primaryKeys())));
+      const texts = present(
+        await db.texts.bulkGet(ofGone(await db.texts.toCollection().primaryKeys()).filter(([, source]) => source !== 'main')),
+      );
+      const file: LibraryFile = {
+        app: 'bookd',
+        version: FILE_VERSION,
+        savedAt: now,
+        account,
+        bookmarks: await db.bookmarks.toArray(),
+        tags: await db.tags.toArray(),
+        bookmarkTags: await db.bookmarkTags.toArray(),
+        tagRejections: await db.tagRejections.toArray(),
+        proposals: await db.proposals.filter(({ state }) => state === 'dropped').toArray(),
+        raw: present(await db.raw.bulkGet(goneIds)),
+        pictures: pictures.map((row) => ({ ...row, data: toBase64(row.data) })),
+        pictureTexts: texts.map(({ bookmarkId, source, text }) => ({ bookmarkId, source, text })),
+      };
+      return JSON.stringify(file);
+    },
+  );
 }
 
 // Saves the file in the Downloads folder.

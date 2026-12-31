@@ -18,6 +18,8 @@ Use Node 24. `tools/` and `e2e/get-model.ts` are TypeScript files that plain `no
 npm install            # postinstall runs `wxt prepare`, which writes .wxt/ (tsconfig.json extends it)
 npm run build          # the extension, in .output/chrome-mv3 (load it unpacked in Chrome)
 npm run compile        # type check (tsc --noEmit)
+npm run lint           # ESLint, with the rules that know types
+npm run format         # Prettier, on everything except Markdown
 npm test               # unit tests (Vitest, happy-dom, fake-indexeddb)
 npm run e2e            # builds into .cache/e2e-build, then the browser tests (Playwright, one worker, about 8 minutes)
 npm run tune:floor     # measures the limits of search by meaning on made-up posts
@@ -38,8 +40,8 @@ The browser tests need two things once: `npm run e2e:browser` (Playwright's Chro
 - Run the browser tests through `npm run e2e`. They load `.cache/e2e-build/chrome-mv3`, which only that command builds, so a bare `playwright test` runs an old build. It also looks for the browser in another folder.
 - Only `npm run build` and `npm run zip` write `.output/chrome-mv3`. A Chrome that has loaded that folder reads its files again at any time, so a test run must not change it. A build with a new database version moves that Chrome's library to the new version.
 - After `npm run build`, reload the extension on `chrome://extensions`. The offscreen document of the build before stays alive while a dashboard is open, and a dashboard that is loaded again is of the new build.
-- `npm run compile` does not cover `e2e/` and `tools/`: `tsconfig.json` excludes them.
-- There is no linter and no formatter.
+- Run `npm run format` and `npm run lint` before you hand over a change. A warning fails the lint too. A rule that has to be off for one line gets its reason after `--` in the same comment.
+- `npm run compile` and `npm run lint` cover `e2e/` and `tools/` too. `npm run e2e` does not look at the types.
 - The unit tests "searches 5,000 bookmarks in less than 300 ms" and "scans 20,000 texts in under 300 ms" measure wall-clock time. On a busy machine they can fail by themselves: run them again before you look for a cause. So can "a scroll up keeps the rows on the screen in their places" of `e2e/list.spec.ts`, which gives the list two frames to put its rows in place.
 
 ## Where the details are

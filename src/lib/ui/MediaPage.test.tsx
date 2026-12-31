@@ -10,14 +10,18 @@ import { giveTheListRoom } from './testing';
 import { type MediaKind, isPicture, mediaKey } from './use-list-media';
 
 const TYPES: MediaType[] = ['photo', 'photo', 'photo', 'video', 'animated_gif'];
-const all = TYPES.flatMap((type, n) => mediaOf(makeBookmark(n, { media: [{ ...makeMedia(type), url: `https://pbs.twimg.com/media/${n}.jpg` }] })));
+const all = TYPES.flatMap((type, n) =>
+  mediaOf(makeBookmark(n, { media: [{ ...makeMedia(type), url: `https://pbs.twimg.com/media/${n}.jpg` }] })),
+);
 
 function page(userId: string, over: Partial<Parameters<typeof MediaPage>[0]> = {}, kind: MediaKind = 'all') {
   giveTheListRoom(100);
   const db = openLibrary(userId);
   const onOpen = vi.fn();
   const shown = kind === 'all' ? all : all.filter((one) => isPicture(one) === (kind === 'pictures'));
-  const show = (more = {}) => <MediaPage db={db} media={{ all, shown }} kind={kind} scope="" openKey={null} reveal={null} onOpen={onOpen} {...over} {...more} />;
+  const show = (more = {}) => (
+    <MediaPage db={db} media={{ all, shown }} kind={kind} scope="" openKey={null} reveal={null} onOpen={onOpen} {...over} {...more} />
+  );
   return { db, onOpen, show };
 }
 const tiles = (view: HTMLElement) => [...view.querySelectorAll<HTMLElement>('.tile')];
@@ -38,7 +42,15 @@ it('says when there is none of a kind', () => {
 
 it('shows the small copy of Bookd, and asks X only for a picture that has none', async () => {
   const t = page('9832');
-  await t.db.pictures.put({ bookmarkId: '0', n: 0, url: all[0]!.item.url, type: 'image/webp', data: new Uint8Array([1]).buffer, width: 4, height: 3 });
+  await t.db.pictures.put({
+    bookmarkId: '0',
+    n: 0,
+    url: all[0]!.item.url,
+    type: 'image/webp',
+    data: new Uint8Array([1]).buffer,
+    width: 4,
+    height: 3,
+  });
   const view = render(t.show()).container;
   const files = () => tiles(view).map((tile) => tile.querySelector('img')?.getAttribute('src') ?? '');
   await waitFor(() => expect(files().every((src) => src !== '')).toBe(true));
@@ -58,8 +70,13 @@ it('marks the picture whose post is open, and gives the focus to the one that a 
 });
 
 it('puts each picture into the shortest column, also after a new one came', () => {
-  const [tall, wide] = [{ width: 900, height: 1600 }, { width: 1600, height: 900 }];
-  const pictures = [wide, tall, wide, wide, wide, wide].flatMap((size, n) => mediaOf(makeBookmark(n, { media: [{ ...makeMedia('photo'), ...size, url: `https://pbs.twimg.com/media/${n}.jpg` }] })));
+  const [tall, wide] = [
+    { width: 900, height: 1600 },
+    { width: 1600, height: 900 },
+  ];
+  const pictures = [wide, tall, wide, wide, wide, wide].flatMap((size, n) =>
+    mediaOf(makeBookmark(n, { media: [{ ...makeMedia('photo'), ...size, url: `https://pbs.twimg.com/media/${n}.jpg` }] })),
+  );
   const t = page('9837');
   const of = (shown: PostMedia[]) => t.show({ media: { all: shown, shown } });
   const columns = (container: HTMLElement) => {

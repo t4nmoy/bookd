@@ -13,7 +13,9 @@ const TAGS = [
 
 function head(over: Partial<Parameters<typeof MediaHead>[0]> = {}) {
   const handlers = { onKind: vi.fn(), onTags: vi.fn(), onDownload: vi.fn() };
-  const show = (more = {}) => <MediaHead media={{ all, shown: all }} kind="all" tags={TAGS} chosen={[]} {...handlers} {...over} {...more} />;
+  const show = (more = {}) => (
+    <MediaHead media={{ all, shown: all }} kind="all" tags={TAGS} chosen={[]} {...handlers} {...over} {...more} />
+  );
   return { ...handlers, show };
 }
 

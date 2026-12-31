@@ -37,7 +37,11 @@ it('puts the author last in the text for the model', () => {
 });
 
 it('gives what a post says without its author', () => {
-  const post = makePost(1, { text: 'Main words', quoted: makePost(9, { text: 'Quoted words' }), links: [makeLink({ cardTitle: 'Card title' })] });
+  const post = makePost(1, {
+    text: 'Main words',
+    quoted: makePost(9, { text: 'Quoted words' }),
+    links: [makeLink({ cardTitle: 'Card title' })],
+  });
   expect(contentText(post)).toBe('Main words\nAuthor 0 @author0: Quoted words\nCard title');
   expect(contentText(makePost(2, { text: '' }))).toBe('');
 });

@@ -94,7 +94,15 @@ it('says when a write failed', async () => {
 
 it('accepts all proposals only after the question', async () => {
   const { db } = await library('331');
-  await saveProposals(db, [{ name: 'Rice', bookmarkIds: ['1', '2'] }, { name: 'Soup', bookmarkIds: ['3'] }], 15, 1);
+  await saveProposals(
+    db,
+    [
+      { name: 'Rice', bookmarkIds: ['1', '2'] },
+      { name: 'Soup', bookmarkIds: ['3'] },
+    ],
+    15,
+    1,
+  );
   const t = await show(db, { kind: 'accept-all', count: 2 });
   const dialog = await screen.findByRole('alertdialog');
   expect(dialog.textContent).toContain('Accept all 2 suggestions?');
@@ -109,7 +117,11 @@ it('splits a tag into short tags after the question', async () => {
   const { db, bread, pasta } = await library('333');
   await db.tags.update(bread.id, { name: 'bread loaf crust' });
   const long = { id: bread.id, name: 'bread loaf crust' };
-  const answer: SplitAnswer = { main: { name: 'bread', word: 'bread' }, count: 2, extras: [{ name: 'pasta', word: 'pasta', bookmarkIds: ['2'] }] };
+  const answer: SplitAnswer = {
+    main: { name: 'bread', word: 'bread' },
+    count: 2,
+    extras: [{ name: 'pasta', word: 'pasta', bookmarkIds: ['2'] }],
+  };
   const t = await show(db, { kind: 'split', tag: long }, answer);
   const dialog = await screen.findByRole('alertdialog');
   await vi.waitFor(() => expect(dialog.textContent).toContain('"bread" goes on all 2 bookmarks of this tag.'));

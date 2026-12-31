@@ -2,7 +2,14 @@ import { expect, it, vi } from 'vitest';
 import { downloadFiles } from './download';
 import type { MediaFile } from './media-files';
 
-const picture: MediaFile = { name: 'maya_1_1.jpg', kind: 'image/', addresses: ['https://pbs.twimg.com/media/1'], bytes: 1, bookmarkId: '1', url: 'https://pbs.twimg.com/media/1.jpg' };
+const picture: MediaFile = {
+  name: 'maya_1_1.jpg',
+  kind: 'image/',
+  addresses: ['https://pbs.twimg.com/media/1'],
+  bytes: 1,
+  bookmarkId: '1',
+  url: 'https://pbs.twimg.com/media/1.jpg',
+};
 const video: MediaFile = { ...picture, name: 'maya_1_2.mp4', kind: 'video/', addresses: ['https://video.twimg.com/1.mp4'] };
 const gone = async () => new Response('', { status: 404 });
 

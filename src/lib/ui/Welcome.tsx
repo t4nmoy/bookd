@@ -38,7 +38,10 @@ export function Welcome({ children }: { children: ReactNode }) {
     <div className="app app--bare">
       <main className="main welcome">
         <h1 className="welcome__title">Welcome to Bookd</h1>
-        <p>Bookd copies your X bookmarks into a library in this browser, so that you can search and organize them. This is what it does with your data:</p>
+        <p>
+          Bookd copies your X bookmarks into a library in this browser, so that you can search and organize them. This is what it does with
+          your data:
+        </p>
         <ul className="welcome__facts">
           {FACTS.map(({ Icon, title, text }) => (
             <li key={title}>

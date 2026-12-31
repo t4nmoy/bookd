@@ -32,7 +32,13 @@ function pieces(text: string): string[] {
   return text.toLowerCase().replace(/’/g, "'").replace(LINK, ' ').replace(HANDLE, ' ').split(NOT_A_WORD);
 }
 
-const bare = (piece: string) => (STOP.has(piece) ? piece : piece.replace(/^[#']+/, '').replace(/'+$/, '').replace(ENDING, ''));
+const bare = (piece: string) =>
+  STOP.has(piece)
+    ? piece
+    : piece
+        .replace(/^[#']+/, '')
+        .replace(/'+$/, '')
+        .replace(ENDING, '');
 const canName = (word: string) => word.length >= 2 && HAS_LETTER.test(word) && !STOP.has(word);
 
 // The words of a text that can be in a name: lower case, no link, no @handle, no stop word, a letter in each.

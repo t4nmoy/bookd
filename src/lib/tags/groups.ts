@@ -46,7 +46,7 @@ function mergeGroups(groups: number[][], vectors: Float32Array[], merge: number)
     centers[a] = centerOf(members[a]!.map((i) => vectors[i]!));
     for (let other = 0; other < members.length; other += 1) {
       if (!alive[other] || other === a) continue;
-      const value = dot(centers[a]!, centers[other]!);
+      const value = dot(centers[a], centers[other]!);
       if (other < a) close[other]![a] = value;
       else close[a]![other] = value;
     }

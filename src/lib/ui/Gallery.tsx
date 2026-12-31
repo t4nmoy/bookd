@@ -92,7 +92,9 @@ export function Gallery({ pictures, tools, stage = false }: GalleryProps) {
         carousel={{ ...shared.carousel, padding: 0 }}
         inline={{ className: 'gallery__panel' }}
         // Not on the screen: the picture takes the clicks, and this button is the way of the keyboard and of a screen reader.
-        toolbar={{ buttons: [<button key="open" type="button" className="gallery__open" aria-label="Open the large view" onClick={open} />] }}
+        toolbar={{
+          buttons: [<button key="open" type="button" className="gallery__open" aria-label="Open the large view" onClick={open} />],
+        }}
         thumbnails={{ width: 40, height: 40, border: 2, borderRadius: 6, padding: 0, gap: 5, imageFit: 'cover', vignette: false }}
         render={{ ...shared.render, controls: () => <OnPictureError report={stage ? failed : notOnX} /> }}
         on={{ view, click: open }}

@@ -33,7 +33,10 @@ export function saveText(folder: string, counts: SaveCounts, end: SaveEnd | null
   ];
   const again = 'Download into the same folder again to get the rest.';
   const first: Record<SaveEnd, string> = {
-    done: have === total ? `${counted(have, 'file is', 'files are')} in "${folder}".` : `${number(have)} of ${number(total)} files are in "${folder}".`,
+    done:
+      have === total
+        ? `${counted(have, 'file is', 'files are')} in "${folder}".`
+        : `${number(have)} of ${number(total)} files are in "${folder}".`,
     stopped: `Stopped: ${number(have)} of ${number(total)} files are in "${folder}". ${again}`,
     'no-answer': `X gives no files at the moment: ${number(have)} of ${number(total)} are in "${folder}". ${again}`,
     folder: `Bookd could not write into "${folder}": the folder is gone, or the disk is full. ${number(have)} of ${number(total)} files are in it.`,

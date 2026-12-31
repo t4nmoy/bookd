@@ -56,7 +56,7 @@ export function workerClient(worker: WorkerLike): WorkerClient {
       if (ended !== null) return Promise.reject(new Error(ended));
       return new Promise<T>((resolve, reject) => {
         lastId += 1;
-        waiting.set(lastId, { resolve: resolve as (value: unknown) => void, reject });
+        waiting.set(lastId, { resolve, reject });
         worker.postMessage({ id: lastId, cmd, args });
       });
     },
@@ -76,7 +76,7 @@ export interface WorkerScope {
 }
 
 // The side of the worker. A handler can return { result, transfer } to move buffers with no copy.
-export function serve(scope: WorkerScope, handlers: Record<string, (args: any) => unknown>): void {
+export function serve(scope: WorkerScope, handlers: Record<string, (args: never) => unknown>): void {
   scope.addEventListener('message', (event) => {
     const { id, cmd, args } = (event.data ?? {}) as { id?: unknown; cmd?: string; args?: unknown };
     if (typeof id !== 'number') return;
@@ -84,7 +84,7 @@ export function serve(scope: WorkerScope, handlers: Record<string, (args: any) =
       try {
         const handler = handlers[cmd ?? ''];
         if (!handler) throw new Error(`The worker has no command "${cmd}".`);
-        const out = await handler(args);
+        const out = await handler(args as never);
         const moved = out as { result: unknown; transfer: Transferable[] } | null;
         if (typeof moved === 'object' && moved !== null && Array.isArray(moved.transfer) && 'result' in moved) {
           scope.postMessage({ id, ok: true, result: moved.result }, moved.transfer);

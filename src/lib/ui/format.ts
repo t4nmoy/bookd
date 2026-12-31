@@ -59,7 +59,13 @@ export function pictureFiles({ url, width, height }: Media): PictureFile[] {
 
 // One line that says what a bookmark is about: its text, or what it has in place of a text.
 export function sampleText(bookmark: Bookmark): string {
-  return bookmark.text || bookmark.article?.title || bookmark.quoted?.text || bookmark.links.find((link) => link.cardTitle !== '')?.cardTitle || '';
+  return (
+    bookmark.text ||
+    bookmark.article?.title ||
+    bookmark.quoted?.text ||
+    bookmark.links.find((link) => link.cardTitle !== '')?.cardTitle ||
+    ''
+  );
 }
 
 // "1 file" or "2,001 files".

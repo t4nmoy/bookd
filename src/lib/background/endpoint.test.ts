@@ -11,7 +11,14 @@ const request = (operation: string, authorization: string | undefined = 'Bearer 
 
 it("keeps what X's Bookmarks request shows, in session storage only", async () => {
   await rememberEndpoint(request('Bookmarks'));
-  expect(await endpointItem.getValue()).toEqual({ queryId: 'Q1', operation: 'Bookmarks', variables: '{"count":20}', features: '{"a":true}', fieldToggles: '', bearer: 'Bearer T' });
+  expect(await endpointItem.getValue()).toEqual({
+    queryId: 'Q1',
+    operation: 'Bookmarks',
+    variables: '{"count":20}',
+    features: '{"a":true}',
+    fieldToggles: '',
+    bearer: 'Bearer T',
+  });
   expect(await fakeBrowser.storage.local.get(null)).toEqual({});
 });
 
@@ -30,7 +37,10 @@ it('ignores a Bookmarks request whose variables are not JSON', async () => {
 });
 
 it('takes only the authorization value from the headers of a request', () => {
-  const headers = [{ name: 'x-csrf-token', value: 'never-read' }, { name: 'Authorization', value: 'Bearer T' }];
+  const headers = [
+    { name: 'x-csrf-token', value: 'never-read' },
+    { name: 'Authorization', value: 'Bearer T' },
+  ];
   expect(authorizationOf(headers)).toBe('Bearer T');
   expect(authorizationOf([{ name: 'x-csrf-token', value: 'never-read' }])).toBeUndefined();
   expect(authorizationOf(undefined)).toBeUndefined();

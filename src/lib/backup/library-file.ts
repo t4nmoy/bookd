@@ -55,13 +55,22 @@ const list =
 const shape =
   (fields: Record<string, Check>): Check =>
   (value) =>
-    typeof value === 'object' && value !== null && Object.entries(fields).every(([name, check]) => check((value as Record<string, unknown>)[name]));
+    typeof value === 'object' &&
+    value !== null &&
+    Object.entries(fields).every(([name, check]) => check((value as Record<string, unknown>)[name]));
 
 const id = match(/^\d+$/);
 // The handle and the ID go into the link to the post, and into the name of a downloaded file.
 const author = shape({ id: text, name: text, handle: match(/^\w+$/), avatarUrl: text });
 const article = shape({ id: text, title: text, previewText: text, coverUrl: optional(text) });
-const link = shape({ url: text, expandedUrl: text, displayUrl: text, cardTitle: text, cardDescription: text, cardImageUrl: optional(text) });
+const link = shape({
+  url: text,
+  expandedUrl: text,
+  displayUrl: text,
+  cardTitle: text,
+  cardDescription: text,
+  cardImageUrl: optional(text),
+});
 const media = shape({
   type: oneOf('photo', 'video', 'animated_gif'),
   url: text,
@@ -95,7 +104,9 @@ const libraryFile = shape({
   tagRejections: list(shape(pair)),
   proposals: list(shape({ id: text, name: text, bookmarkIds: list(text), out: optional(list(text)), state: oneOf('dropped') })),
   raw: list(shape({ id: text })),
-  pictures: list(shape({ bookmarkId: text, n: number, url: text, type: text, width: number, height: number, data: match(/^[\w+/]*={0,2}$/) })),
+  pictures: list(
+    shape({ bookmarkId: text, n: number, url: text, type: text, width: number, height: number, data: match(/^[\w+/]*={0,2}$/) }),
+  ),
   pictureTexts: list(shape({ bookmarkId: text, source: text, text })),
 });
 

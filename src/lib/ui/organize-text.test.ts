@@ -39,7 +39,11 @@ it('names each list', () => {
 });
 
 it('names the tags of a list in a sentence', () => {
-  const tags = [{ id: 't1', name: 'Bread' }, { id: 't2', name: 'Pasta' }, { id: 't3', name: 'Rice' }];
+  const tags = [
+    { id: 't1', name: 'Bread' },
+    { id: 't2', name: 'Pasta' },
+    { id: 't3', name: 'Rice' },
+  ];
   expect(listsInWords('all', tags)).toBe('"All bookmarks"');
   expect(listsInWords(tagView('t2'), tags)).toBe('"Pasta"');
   expect(listsInWords(tagView('t2', 't1'), tags)).toBe('"Pasta" and "Bread"');
@@ -50,7 +54,9 @@ it('says why a list is empty', () => {
   expect(emptyListText('all')).toBe('No bookmarks yet. Bookmark a post on X and it shows up here.');
   expect(emptyListText('untagged')).toBe('Every bookmark has a tag.');
   expect(emptyListText('notes')).toBe('No bookmark has a note yet. Open a bookmark and write in "Your note".');
-  expect(emptyListText(tagView('t1'))).toBe('No bookmark has this tag yet. Open a bookmark and choose "Tag", or drag a bookmark onto the tag.');
+  expect(emptyListText(tagView('t1'))).toBe(
+    'No bookmark has this tag yet. Open a bookmark and choose "Tag", or drag a bookmark onto the tag.',
+  );
   expect(emptyListText(tagView('t1', 't2'))).toBe('No bookmark has any of these tags yet.');
 });
 
@@ -60,7 +66,12 @@ it('names the ways of search that are off', () => {
 });
 
 it('says what a search with no result looked at', () => {
-  const only = (way: string) => ({ postWords: way === 'post', pictureText: way === 'picture', meaning: way !== 'sight', pictureMeaning: way === 'sight' });
+  const only = (way: string) => ({
+    postWords: way === 'post',
+    pictureText: way === 'picture',
+    meaning: way !== 'sight',
+    pictureMeaning: way === 'sight',
+  });
   expect(emptySearchText(only('post'), true)).toBe('No bookmark matches this search.');
   expect(emptySearchText(only('post'), false)).toBe('No bookmark has these words.');
   expect(emptySearchText(only('picture'), false)).toBe('No picture has these words.');
@@ -80,7 +91,10 @@ it('says what a removal does', () => {
   const comesBack = 'A post that is still bookmarked on X comes back at a later sync, as a new bookmark.';
   expect(removeTitle(1)).toBe('Remove this bookmark from your library?');
   expect(removeTitle(1200)).toBe('Remove 1,200 bookmarks from your library?');
-  expect(removeLines({ total: 1, gone: 0 })).toEqual([one, 'While the post is bookmarked on X, a later sync brings it back as a new bookmark.']);
+  expect(removeLines({ total: 1, gone: 0 })).toEqual([
+    one,
+    'While the post is bookmarked on X, a later sync brings it back as a new bookmark.',
+  ]);
   expect(removeLines({ total: 1, gone: 1 })).toEqual([one, 'This post is no longer on X. Bookd cannot load it again.']);
   expect(removeLines({ total: 12, gone: 0 })).toEqual([several, comesBack]);
   expect(removeLines({ total: 12, gone: 3 })).toEqual([several, comesBack, '3 of them are no longer on X. Bookd cannot load those again.']);
@@ -109,7 +123,9 @@ it('says what a run of proposals and of "Tag the untagged" did', () => {
   expect(organizeNotice('tag', { count: 1240, few: false })).toBe('1,240 bookmarks got a tag.');
   for (const kind of ['propose', 'tag'] as const) {
     expect(organizeNotice(kind, { count: 0, few: 'library' })).toBe('Bookd needs 50 bookmarks or more for this.');
-    expect(organizeNotice(kind, { count: 0, few: 'unread' })).toBe('Bookd has not read enough of your bookmarks yet. Try again when it has read them.');
+    expect(organizeNotice(kind, { count: 0, few: 'unread' })).toBe(
+      'Bookd has not read enough of your bookmarks yet. Try again when it has read them.',
+    );
     expect(organizeNotice(kind, null)).toBe('Bookd could not do this now. Try again in a moment.');
   }
 });
@@ -142,16 +158,23 @@ it('says why a tag cannot be split', () => {
   expect(splitLines('a b', undefined, [])).toEqual(['Bookd looks at the bookmarks of this tag…']);
   expect(splitLines('a b', null, [])).toEqual(['Bookd could not do this now. Try again in a moment.']);
   expect(splitLines('a b', { main: null, count: 0, extras: [] }, [])).toEqual(['No bookmark has this tag.']);
-  expect(splitLines('a b', { main: null, count: 3, extras: [] }, [])).toEqual(['Bookd found no word that the bookmarks of this tag share.']);
+  expect(splitLines('a b', { main: null, count: 3, extras: [] }, [])).toEqual([
+    'Bookd found no word that the bookmarks of this tag share.',
+  ]);
   // The one tag that Bookd found has the name of the tag itself.
-  expect(splitLines('Linux', { main: { name: 'linux' }, count: 3, extras: [] }, [])).toEqual(['Bookd found no shorter tag for these bookmarks.']);
+  expect(splitLines('Linux', { main: { name: 'linux' }, count: 3, extras: [] }, [])).toEqual([
+    'Bookd found no shorter tag for these bookmarks.',
+  ]);
   for (const answer of [undefined, null, { main: null, count: 3, extras: [] }, { main: { name: 'linux' }, count: 3, extras: [] }]) {
     expect(canSplit('Linux', answer)).toBe(false);
   }
   // A further tag is a reason to split a tag that keeps its name.
   const further = { main: { name: 'linux' }, count: 3, extras: [{ name: 'infosec', word: 'infosec', bookmarkIds: ['1', '2', '3'] }] };
   expect(canSplit('Linux', further)).toBe(true);
-  expect(splitLines('Linux', further, [])).toEqual(['"Linux" stays on all 3 bookmarks of this tag.', '"infosec" goes only on the 3 bookmarks that say it.']);
+  expect(splitLines('Linux', further, [])).toEqual([
+    '"Linux" stays on all 3 bookmarks of this tag.',
+    '"infosec" goes only on the 3 bookmarks that say it.',
+  ]);
 });
 
 it('says how many bookmarks of a group say the word of a further tag', () => {

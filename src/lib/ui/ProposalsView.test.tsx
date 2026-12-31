@@ -38,7 +38,10 @@ async function show(userId: string, outside = 7, proposals = [BREAD, PASTA]) {
   const onOpen = vi.fn();
   const view = render(t.wrap(<View db={db} proposals={proposals} outside={outside} onOpen={onOpen} />));
   const card = (name: string) => within(screen.getByRole('region', { name: `Suggested tag ${name}` }));
-  const samples = (name: string) => within(card(name).getByRole('list', { name: 'Bookmarks' })).queryAllByRole('button').map((line) => line.textContent);
+  const samples = (name: string) =>
+    within(card(name).getByRole('list', { name: 'Bookmarks' }))
+      .queryAllByRole('button')
+      .map((line) => line.textContent);
   const rerender = (next: Proposal[]) => view.rerender(t.wrap(<View db={db} proposals={next} outside={outside} onOpen={onOpen} />));
   return { ...t, db, onOpen, view, card, samples, rerender };
 }
@@ -52,8 +55,15 @@ it('shows each proposal with its size, its most typical bookmark and its least t
   expect(t.card('sourdough starter').getByText('3 bookmarks')).toBeTruthy();
   expect(t.card('Group 2').getByText('2 bookmarks')).toBeTruthy();
   // The first bookmark of a proposal is the nearest to the center of its group, and the last one is the farthest.
-  await vi.waitFor(() => expect(t.samples('sourdough starter')).toEqual(['Most typical @author1 Words of bookmark 1', 'Least typical @author0 Words of bookmark 3']));
-  await vi.waitFor(() => expect(t.samples('Group 2')).toEqual(['Most typical @author1 Words of bookmark 4', 'Least typical @author2 Words of bookmark 5']));
+  await vi.waitFor(() =>
+    expect(t.samples('sourdough starter')).toEqual([
+      'Most typical @author1 Words of bookmark 1',
+      'Least typical @author0 Words of bookmark 3',
+    ]),
+  );
+  await vi.waitFor(() =>
+    expect(t.samples('Group 2')).toEqual(['Most typical @author1 Words of bookmark 4', 'Least typical @author2 Words of bookmark 5']),
+  );
 });
 
 it('the text about the groups does not scroll away with them', async () => {
@@ -149,7 +159,11 @@ it('gives the focus to the proposal that takes the place of one that is accepted
 it('shows the further tags of a proposal, each with the number of its bookmarks', async () => {
   const t = await show('350', 0, [LINUX, BREAD]);
   const extras = t.card('linux').getByRole('list', { name: 'Further tags' });
-  expect(within(extras).getAllByRole('listitem').map((item) => item.textContent)).toEqual(['infosec2 of 5 bookmarks', 'Cron jobs3 of 5 bookmarks']);
+  expect(
+    within(extras)
+      .getAllByRole('listitem')
+      .map((item) => item.textContent),
+  ).toEqual(['infosec2 of 5 bookmarks', 'Cron jobs3 of 5 bookmarks']);
   await userEvent.hover(extras.querySelector('.proposal__some')!);
   expect(await screen.findByText('2 bookmarks of this group say "infosec"')).toBeTruthy();
   // The main tag is still the name of the card, with the size of the group.
@@ -202,4 +216,3 @@ it('gives the focus to the next proposal when the one with the open page is gone
   expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Suggested tags');
   expect(focused()).toBe('Rename the suggested tag Group 2');
 });
-

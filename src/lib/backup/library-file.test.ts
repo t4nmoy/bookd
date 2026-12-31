@@ -8,7 +8,10 @@ const FILE: LibraryFile = {
   version: 1,
   savedAt: 5000,
   account: { userId: '42', handle: 'sara' },
-  bookmarks: [makeBookmark(1), makeBookmark(2, { quoted, links: [makeLink()], media: [makeMedia(), makeMedia('video')], onX: 0, note: 'mine' })],
+  bookmarks: [
+    makeBookmark(1),
+    makeBookmark(2, { quoted, links: [makeLink()], media: [makeMedia(), makeMedia('video')], onX: 0, note: 'mine' }),
+  ],
   tags: [{ id: 't1', name: 'Bread', color: 3, word: 'bread' }],
   bookmarkTags: [
     { bookmarkId: '1', tagId: 't1' },
@@ -17,7 +20,9 @@ const FILE: LibraryFile = {
   tagRejections: [{ bookmarkId: '1', tagId: 't2' }],
   proposals: [{ id: 'p1', name: 'Rye', nameFrom: 'words', bookmarkIds: ['1', '2'], state: 'dropped' }],
   raw: [{ id: '2', raw: { madeUp: 2 } }],
-  pictures: [{ bookmarkId: '2', n: 0, url: 'https://pbs.twimg.com/media/made-up.jpg', type: 'image/webp', width: 4, height: 3, data: 'AAEC' }],
+  pictures: [
+    { bookmarkId: '2', n: 0, url: 'https://pbs.twimg.com/media/made-up.jpg', type: 'image/webp', width: 4, height: 3, data: 'AAEC' },
+  ],
   pictureTexts: [{ bookmarkId: '2', source: 'ocr:0', text: 'Rye' }],
 };
 const changed = (change: (file: any) => void) => {
@@ -31,7 +36,8 @@ it('reads what an export wrote', () => {
 });
 
 it('refuses a file that is not from Bookd, or that is damaged', () => {
-  for (const text of ['', 'hello', 'null', '[]', '{}', '{"app":"other","version":1}', JSON.stringify(FILE).slice(0, -20)]) expect(readLibraryFile(text)).toBe('unreadable');
+  for (const text of ['', 'hello', 'null', '[]', '{}', '{"app":"other","version":1}', JSON.stringify(FILE).slice(0, -20)])
+    expect(readLibraryFile(text)).toBe('unreadable');
 });
 
 it('refuses a file with a part that the page could not show', () => {

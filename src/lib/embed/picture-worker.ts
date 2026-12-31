@@ -37,7 +37,10 @@ async function load({ threads }: { threads: number }): Promise<void> {
   useFilesOf(PICTURE_MODEL, threads);
   const downloaded = await isDownloaded(PICTURE_MODEL);
   // The two halves download side by side, and each tells only of its own files.
-  const halves = [{ loaded: 0, total: 0 }, { loaded: 0, total: 0 }];
+  const halves = [
+    { loaded: 0, total: 0 },
+    { loaded: 0, total: 0 },
+  ];
   const optionsOf = (half: number) => ({
     dtype: PICTURE_MODEL.dtype,
     device: 'wasm' as const,
@@ -47,7 +50,9 @@ async function load({ threads }: { threads: number }): Promise<void> {
           if (info.status !== 'progress_total') return;
           halves[half] = info;
           if (halves.every(({ total }) => total > 0)) {
-            emit(scope, 'progress', { progress: halves.reduce((sum, one) => sum + one.loaded, 0) / halves.reduce((sum, one) => sum + one.total, 0) });
+            emit(scope, 'progress', {
+              progress: halves.reduce((sum, one) => sum + one.loaded, 0) / halves.reduce((sum, one) => sum + one.total, 0),
+            });
           }
         },
   });
@@ -82,13 +87,13 @@ async function scaled(picture: Blob): Promise<RawImage> {
 
 async function picture({ type, data }: { type: string; data: ArrayBuffer }) {
   const { processor, forPictures } = loaded();
-  const { image_embeds } = await forPictures(await processor(await scaled(new Blob([data], { type }))));
+  const { image_embeds } = (await forPictures(await processor(await scaled(new Blob([data], { type }))))) as { image_embeds: Tensor };
   return answer(image_embeds);
 }
 
 async function query({ text }: { text: string }) {
   const { tokenizer, forTexts } = loaded();
-  const { text_embeds } = await forTexts(tokenizer(text, { truncation: true }));
+  const { text_embeds } = (await forTexts(tokenizer(text, { truncation: true }))) as { text_embeds: Tensor };
   return answer(text_embeds);
 }
 

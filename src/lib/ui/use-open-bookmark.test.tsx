@@ -61,5 +61,10 @@ it('gives the text that Bookd read in each picture', async () => {
   await db.bookmarks.put(makeBookmark(1, { media }));
   await db.texts.put({ bookmarkId: '1', source: 'ocr:1', text: 'Raise your prices', rev: 1 });
   const { result } = renderHook(() => useOpenBookmark(db, '1'));
-  await waitFor(() => expect([...(result.current?.pictureTexts ?? [])]).toEqual([[media[0]!.url, ''], [media[1]!.url, 'Raise your prices']]));
+  await waitFor(() =>
+    expect([...(result.current?.pictureTexts ?? [])]).toEqual([
+      [media[0]!.url, ''],
+      [media[1]!.url, 'Raise your prices'],
+    ]),
+  );
 });

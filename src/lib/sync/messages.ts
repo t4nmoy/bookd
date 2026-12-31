@@ -15,7 +15,4 @@ export type ToBackground =
 
 // 'x/endpoint' reads the endpoint from the HTML of X's bookmarks page. Its answer is null when the page does not show one.
 export type ToXTab =
-  | { type: 'x/ping' }
-  | { type: 'x/account' }
-  | { type: 'x/endpoint' }
-  | { type: 'x/fetch-page'; url: string; bearer: string };
+  { type: 'x/ping' } | { type: 'x/account' } | { type: 'x/endpoint' } | { type: 'x/fetch-page'; url: string; bearer: string };

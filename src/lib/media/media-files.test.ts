@@ -22,9 +22,12 @@ it('takes the original of a picture, with the author and the post in its name', 
 
 it('takes the largest file of a video, and leaves out a video with no file', () => {
   const bestVideo = { url: 'https://video.twimg.com/amplify_video/1/vid/best.mp4', bytes: 5_000_000 };
-  expect(filesWith([{ ...makeMedia('video'), bestVideo }, { ...makeMedia('video'), videoUrl: '' }])).toMatchObject([
-    { name: `${author.handle}_${id}_1.mp4`, kind: 'video/', addresses: [bestVideo.url], bytes: 5_000_000 },
-  ]);
+  expect(
+    filesWith([
+      { ...makeMedia('video'), bestVideo },
+      { ...makeMedia('video'), videoUrl: '' },
+    ]),
+  ).toMatchObject([{ name: `${author.handle}_${id}_1.mp4`, kind: 'video/', addresses: [bestVideo.url], bytes: 5_000_000 }]);
 });
 
 it('leaves out a video on a host that is not of X', () => {

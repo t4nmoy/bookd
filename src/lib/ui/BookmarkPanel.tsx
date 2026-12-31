@@ -123,7 +123,16 @@ interface BookmarkPanelProps {
 const NO_TAGS: string[] = [];
 const NO_TEXTS: ReadonlyMap<string, string> = new Map();
 
-export function BookmarkPanel({ bookmark, tagIds, autoTagIds = NO_TAGS, pictureTexts = NO_TEXTS, withMedia = true, onClose, tagsOpen, onTagsOpen }: BookmarkPanelProps) {
+export function BookmarkPanel({
+  bookmark,
+  tagIds,
+  autoTagIds = NO_TAGS,
+  pictureTexts = NO_TEXTS,
+  withMedia = true,
+  onClose,
+  tagsOpen,
+  onTagsOpen,
+}: BookmarkPanelProps) {
   const { tags, openTagId, actions } = useOrganize();
   const own = useMemo(() => new Set(tagIds), [tagIds]);
   const automatic = useMemo(() => new Set(autoTagIds), [autoTagIds]);

@@ -75,7 +75,8 @@ it('stops after three bookmarks with no answer, and counts no try while the netw
 
 it('counts a try for one picture with no answer when X answers for the next', async () => {
   const db = await libraryOf('9704', [1, 2]);
-  const getPicture = (url: string) => (url === address(1) ? Promise.reject(new NoAnswer('timeout', false)) : Promise.resolve(new Blob([url])));
+  const getPicture = (url: string) =>
+    url === address(1) ? Promise.reject(new NoAnswer('timeout', false)) : Promise.resolve(new Blob([url]));
   expect(await drainImageJobs(db, tools({ getPicture }))).toBe('left');
   expect(await db.jobs.get('image:1')).toMatchObject({ state: 'pending', attempts: 1 });
   expect(await textOf(db, 2)).toBe('Raise your prices');

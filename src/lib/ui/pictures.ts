@@ -35,7 +35,10 @@ export function thumbOf({ media, article, links, quoted }: Bookmark, found?: str
   const thumbs = [
     ofMedia(media, found),
     ...[article?.coverUrl].filter(isXMediaAddress).map((url): Thumb => ({ url, name: 'Article', kind: 'article', count: 1 })),
-    ...links.map((link) => link.cardImageUrl).filter(isXMediaAddress).map((url): Thumb => ({ url, name: 'Link', kind: 'link', count: 1 })),
+    ...links
+      .map((link) => link.cardImageUrl)
+      .filter(isXMediaAddress)
+      .map((url): Thumb => ({ url, name: 'Link', kind: 'link', count: 1 })),
     ofMedia(quoted?.media ?? [], found),
   ].filter((thumb) => thumb !== null);
   return thumbs.find(({ url }) => url === found) ?? thumbs[0] ?? null;

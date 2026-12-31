@@ -74,7 +74,11 @@ export function saveProposals(db: LibraryDb, groups: NamedGroup[], most: number,
       taken.add(name.toLowerCase());
       const inGroup = new Set(bookmarkIds);
       const extras = (group.extras ?? [])
-        .map((extra): ProposedExtra => ({ word: extra.word, name: cleanTagName(extra.word), bookmarkIds: extra.bookmarkIds.filter((id) => inGroup.has(id)) }))
+        .map((extra): ProposedExtra => ({
+          word: extra.word,
+          name: cleanTagName(extra.word),
+          bookmarkIds: extra.bookmarkIds.filter((id) => inGroup.has(id)),
+        }))
         .filter((extra) => extra.name !== '' && extra.bookmarkIds.length > 0);
       rows.push({
         id: crypto.randomUUID(),
@@ -154,7 +158,11 @@ export function renameProposal(db: LibraryDb, id: string, name: string, word?: s
     const found = await openOne(db, id, word);
     if (found === null || (word !== undefined && !found.extra)) return 'gone';
     if (word === undefined) await db.proposals.update(id, { name: clean, nameFrom: 'user' });
-    else await db.proposals.update(id, { extras: found.extras.map((extra) => (extra.word === word ? { ...extra, name: clean } : extra)), edited: true });
+    else
+      await db.proposals.update(id, {
+        extras: found.extras.map((extra) => (extra.word === word ? { ...extra, name: clean } : extra)),
+        edited: true,
+      });
     return 'renamed';
   });
 }
@@ -174,7 +182,11 @@ export function takeOffProposalTag(db: LibraryDb, id: string, word: string, book
   return db.transaction('rw', db.proposals, async () => {
     const found = await openOne(db, id, word);
     if (!found?.extra?.bookmarkIds.includes(bookmarkId)) return null;
-    const smaller = { ...found.extra, bookmarkIds: found.extra.bookmarkIds.filter((one) => one !== bookmarkId), off: [...(found.extra.off ?? []), bookmarkId] };
+    const smaller = {
+      ...found.extra,
+      bookmarkIds: found.extra.bookmarkIds.filter((one) => one !== bookmarkId),
+      off: [...(found.extra.off ?? []), bookmarkId],
+    };
     const extras = found.extras.flatMap((extra) => (extra.word !== word ? [extra] : smaller.bookmarkIds.length > 0 ? [smaller] : []));
     await db.proposals.update(id, { extras, edited: true });
     return found.proposal;
@@ -212,9 +224,21 @@ export function restoreProposal(db: LibraryDb, before: Proposal): Promise<void> 
     const bookmarkIds = left(before.bookmarkIds);
     if (bookmarkIds.length === 0) return;
     const extras = before.extras
-      ?.map((extra) => ({ ...extra, name: names.get(extra.word) ?? extra.name, bookmarkIds: left(extra.bookmarkIds), ...(extra.off && { off: left(extra.off) }) }))
+      ?.map((extra) => ({
+        ...extra,
+        name: names.get(extra.word) ?? extra.name,
+        bookmarkIds: left(extra.bookmarkIds),
+        ...(extra.off && { off: left(extra.off) }),
+      }))
       .filter((extra) => extra.bookmarkIds.length > 0);
-    await db.proposals.put({ ...before, name: now.name, nameFrom: now.nameFrom, bookmarkIds, ...(before.out && { out: left(before.out) }), ...(extras && { extras }) });
+    await db.proposals.put({
+      ...before,
+      name: now.name,
+      nameFrom: now.nameFrom,
+      bookmarkIds,
+      ...(before.out && { out: left(before.out) }),
+      ...(extras && { extras }),
+    });
   });
 }
 

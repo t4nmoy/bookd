@@ -11,7 +11,8 @@ const places = (page: Page) => tiles(page).evaluateAll((all) => all.map((tile) =
 // Chrome's window for a folder cannot be used in a test: a folder that only this extension sees takes its place.
 const stubFolder = (page: Page) =>
   page.evaluate(() => {
-    (window as any).showDirectoryPicker = async () => (await navigator.storage.getDirectory()).getDirectoryHandle('Media', { create: true });
+    (window as any).showDirectoryPicker = async () =>
+      (await navigator.storage.getDirectory()).getDirectoryHandle('Media', { create: true });
   });
 const savedFiles = (page: Page) =>
   page.evaluate(async () => {
@@ -56,15 +57,23 @@ test('shows the media over the whole width, and an open picture leaves the other
   await expect(large).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(large).toHaveCount(0);
-  await panel(page).locator('.panel__body').click({ position: { x: 5, y: 5 } });
+  await panel(page)
+    .locator('.panel__body')
+    .click({ position: { x: 5, y: 5 } });
   await page.keyboard.press('ArrowRight');
   await expect(viewer(page).locator('video')).toBeVisible();
-  const frame = await tiles(page).nth(2).evaluate((tile) => getComputedStyle(tile, '::after').boxShadow);
+  const frame = await tiles(page)
+    .nth(2)
+    .evaluate((tile) => getComputedStyle(tile, '::after').boxShadow);
   await panel(page).getByRole('button', { name: 'Close the post' }).click();
   await expect(viewer(page)).toHaveCount(0);
   expect(await places(page)).toEqual(before);
   await expect(tiles(page).nth(2)).toBeFocused();
-  expect(await tiles(page).nth(2).evaluate((tile) => getComputedStyle(tile, '::after').boxShadow)).toBe(frame);
+  expect(
+    await tiles(page)
+      .nth(2)
+      .evaluate((tile) => getComputedStyle(tile, '::after').boxShadow),
+  ).toBe(frame);
 
   await page.getByRole('button', { name: /^Videos/ }).click();
   await expect(tiles(page)).toHaveCount(2);
@@ -83,13 +92,19 @@ test('the post beside an open picture has room for its buttons and its undo in e
     await page.getByRole('option', { name: 'Bread' }).click();
     await page.keyboard.press('Escape');
     await expect(panel(page).getByRole('button', { name: 'Move to' })).toBeVisible();
-    expect(await panel(page).locator('.panel__tools').evaluate((tools) => tools.scrollWidth - tools.clientWidth)).toBe(0);
+    expect(
+      await panel(page)
+        .locator('.panel__tools')
+        .evaluate((tools) => tools.scrollWidth - tools.clientWidth),
+    ).toBe(0);
     const frame = (await page.locator('.viewer__frame').boundingBox())!;
     expect(frame.width).toBeGreaterThan(width / 4);
     expect(frame.y + frame.height).toBeLessThan((await viewer(page).locator('.mediatools').boundingBox())!.y);
     await viewer(page).getByRole('button', { name: 'Undo' }).click();
     await expect(panel(page).getByRole('button', { name: 'Move to' })).toHaveCount(0);
-    await panel(page).getByRole('button', { name: width < 680 ? 'Back' : 'Close the post' }).click();
+    await panel(page)
+      .getByRole('button', { name: width < 680 ? 'Back' : 'Close the post' })
+      .click();
     await expect(viewer(page)).toHaveCount(0);
   }
 });
@@ -101,7 +116,10 @@ test('the media of any chosen tag show, and choosing moves neither the menu nor 
   await rowsInPlace(page);
   for (const [row, tag] of ['Bread', 'Pasta'].entries()) {
     await newTag(page, tag);
-    await page.locator('.row').nth(row * 2).dragTo(page.locator('.sidebar__tag', { hasText: tag }));
+    await page
+      .locator('.row')
+      .nth(row * 2)
+      .dragTo(page.locator('.sidebar__tag', { hasText: tag }));
   }
   await openMedia(page);
   await expect(tiles(page)).toHaveCount(3);
@@ -110,7 +128,12 @@ test('the media of any chosen tag show, and choosing moves neither the menu nor 
   await filter.click();
   await expect(page.locator('.tagmenu')).toBeVisible();
   const before = await lefts();
-  for (const [tag, count, label] of [['Bread', 2, 'Bread'], ['Pasta', 3, 'Bread+1'], ['Bread', 1, 'Pasta'], ['Bread', 3, 'Pasta+1']] as const) {
+  for (const [tag, count, label] of [
+    ['Bread', 2, 'Bread'],
+    ['Pasta', 3, 'Bread+1'],
+    ['Bread', 1, 'Pasta'],
+    ['Bread', 3, 'Pasta+1'],
+  ] as const) {
     await page.getByRole('option', { name: tag }).click();
     await expect(tiles(page)).toHaveCount(count);
     await expect(filter).toHaveText(label);
@@ -126,14 +149,20 @@ test('the media of any chosen tag show, and choosing moves neither the menu nor 
   await expect(tiles(page)).toHaveCount(3);
 });
 
-test('the title and the filters stand beside the search box in every window of a laptop, and under it in a small one', async ({ fakeX, openDashboard }) => {
+test('the title and the filters stand beside the search box in every window of a laptop, and under it in a small one', async ({
+  fakeX,
+  openDashboard,
+}) => {
   fakeX.setPosts(6, ['two-photos', 'plain', 'video']);
   const page = await openDashboard();
   await page.setViewportSize({ width: 1280, height: 700 });
   await synced(page, 6);
   await rowsInPlace(page);
   await newTag(page, 'Postgres performance tuning');
-  await page.locator('.row').first().dragTo(page.locator('.sidebar__tag', { hasText: 'Postgres' }));
+  await page
+    .locator('.row')
+    .first()
+    .dragTo(page.locator('.sidebar__tag', { hasText: 'Postgres' }));
   const box = async (part: string) => (await page.locator(part).first().boundingBox())!;
   const middle = async (part: string) => box(part).then(({ y, height }) => y + height / 2);
   const under = (await box('.list')).y;
@@ -159,7 +188,8 @@ test('the title and the filters stand beside the search box in every window of a
     const search = await box('.find');
     const title = await box('.listhead__title');
     expect(title.x - (search.x + search.width), `the title at ${width} px`).toBe(24);
-    for (const part of ['.listhead__title', '.tagfilter', '.choice', '.listhead__actions']) expect(await middle(part), `${part} at ${width} px`).toBe(await middle('.find'));
+    for (const part of ['.listhead__title', '.tagfilter', '.choice', '.listhead__actions'])
+      expect(await middle(part), `${part} at ${width} px`).toBe(await middle('.find'));
     expect((await box('.list')).y).toBe(61);
     await kindsEndBeforeDownload();
     await expect(download.getByText('Download all'), `the word at ${width} px`).toBeVisible({ visible: word });
@@ -184,7 +214,10 @@ test('the title and the filters stand beside the search box in every window of a
   expect((await box('.listhead__title')).x).toBe((await box('.find')).x);
 });
 
-test('the large view asks for the best file of a video, and for the smaller one when that does not play', async ({ fakeX, openDashboard }) => {
+test('the large view asks for the best file of a video, and for the smaller one when that does not play', async ({
+  fakeX,
+  openDashboard,
+}) => {
   fakeX.setPosts(3, ['video']);
   const page = await openDashboard();
   await synced(page, 3);
@@ -201,7 +234,10 @@ test('the large view asks for the best file of a video, and for the smaller one 
 });
 
 test('the pictures that the user looks at stay on the page when the sidebar opens or closes', async ({ fakeX, openDashboard }) => {
-  fakeX.setPosts(120, Array.from({ length: 120 }, () => 'photo' as const));
+  fakeX.setPosts(
+    120,
+    Array.from({ length: 120 }, () => 'photo' as const),
+  );
   const page = await openDashboard();
   await page.setViewportSize({ width: 1200, height: 700 });
   await synced(page, 120);
@@ -218,7 +254,12 @@ test('the pictures that the user looks at stay on the page when the sidebar open
     });
   await expect.poll(async () => (await top()).length).toBe(4);
   await page.waitForTimeout(200);
-  for (const [shape, columns] of [['strip', 5], ['open', 4], ['strip', 5], ['open', 4]] as const) {
+  for (const [shape, columns] of [
+    ['strip', 5],
+    ['open', 4],
+    ['strip', 5],
+    ['open', 4],
+  ] as const) {
     const before = await top();
     await page.keyboard.press('[');
     await expect(page.locator('.app')).toHaveAttribute('data-sidebar', shape);
@@ -245,7 +286,12 @@ test('downloads all media into a folder, and does not load a file again that the
   const [line, search] = [await page.locator('.notebar').boundingBox(), await page.locator('.find').boundingBox()];
   expect([line!.x, line!.width]).toEqual([search!.x, search!.width]);
   const names = Object.entries(await savedFiles(page));
-  expect(names.map(([name]) => name.replace(/_19\d+_/, '_ID_')).sort()).toEqual(['madeup_author0_ID_1.jpg', 'madeup_author0_ID_2.jpg', 'madeup_author1_ID_1.jpg', 'madeup_author1_ID_1_small.webp']);
+  expect(names.map(([name]) => name.replace(/_19\d+_/, '_ID_')).sort()).toEqual([
+    'madeup_author0_ID_1.jpg',
+    'madeup_author0_ID_2.jpg',
+    'madeup_author1_ID_1.jpg',
+    'madeup_author1_ID_1_small.webp',
+  ]);
   expect(names.every(([, size]) => size > 0)).toBe(true);
   expect(originals()).toHaveLength(4);
   expect(originals().flatMap(({ told }) => told)).toEqual([]);
@@ -269,10 +315,17 @@ test('an opened picture gives its text and its file', async ({ fakeX, openDashbo
   await panel(page).getByRole('button', { name: 'Copy text' }).click();
   await expect(panel(page).getByRole('button', { name: 'Copied' })).toBeVisible();
 
-  const started = () => context.serviceWorkers()[0]!.evaluate(() => chrome.downloads.search({ orderBy: ['startTime'] }).then((all: any[]) => all.map(({ url, state }) => [url.split('?')[0], state])));
+  const started = () =>
+    context
+      .serviceWorkers()[0]!
+      .evaluate(() =>
+        chrome.downloads.search({ orderBy: ['startTime'] }).then((all: any[]) => all.map(({ url, state }) => [url.split('?')[0], state])),
+      );
   await panel(page).getByRole('button', { name: 'Download' }).click();
   await expect.poll(started).toEqual([[expect.stringMatching(/^blob:chrome-extension:/), 'complete']]);
   await page.locator('.row').nth(1).click();
   await panel(page).getByRole('button', { name: 'Download' }).click();
-  await expect.poll(async () => (await started())[1]).toEqual([expect.stringMatching(/^https:\/\/video\.twimg\.com\/.+\.mp4$/), 'complete']);
+  await expect
+    .poll(async () => (await started())[1])
+    .toEqual([expect.stringMatching(/^https:\/\/video\.twimg\.com\/.+\.mp4$/), 'complete']);
 });

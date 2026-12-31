@@ -41,7 +41,12 @@ export function SyncLine({ line, meaning = null, strip = false, onAsk, onShortcu
         </Tip>
       ) : (
         <Tip text={showsState ? line.text : `Sync. ${line.text}`}>
-          <button type="button" className="button--icon" aria-label="Sync" onClick={() => toBackground({ type: 'sync/request', kind: 'resume' })}>
+          <button
+            type="button"
+            className="button--icon"
+            aria-label="Sync"
+            onClick={() => toBackground({ type: 'sync/request', kind: 'resume' })}
+          >
             {showsState ? <Icon className="syncline__state" /> : <RefreshCw />}
           </button>
         </Tip>

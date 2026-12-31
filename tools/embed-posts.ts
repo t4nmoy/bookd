@@ -43,7 +43,7 @@ export const tuneAuthor = (n: number): [name: string, handle: string] => {
 // The vectors that were made before, and the model, which loads at the first text that has none.
 function openModel() {
   const file = path.resolve(import.meta.dirname, '../.cache/tune-tags', `${TEXT_MODEL.id.replace(/[^\w.-]+/g, '_')}.json`);
-  const kept: Record<string, number[]> = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : {};
+  const kept = fs.existsSync(file) ? (JSON.parse(fs.readFileSync(file, 'utf8')) as Record<string, number[]>) : {};
   let extractor: FeatureExtractionPipeline | null = null;
   let changed = false;
   process.on('exit', () => {

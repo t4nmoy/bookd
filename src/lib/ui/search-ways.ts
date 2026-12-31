@@ -19,4 +19,7 @@ export const SEARCH_WAYS: SearchWay[] = [
 // Of the ways that are on at the start. "What pictures show" is not one of them: it needs a download.
 export const waysOff = (value: SearchIn) => SEARCH_WAYS.filter(({ way }) => searchInItem.fallback[way] && !value[way]);
 
-export const withWaysOn = (value: SearchIn): SearchIn => ({ ...value, ...Object.fromEntries(waysOff(value).map(({ way }) => [way, true])) });
+export const withWaysOn = (value: SearchIn): SearchIn => ({
+  ...value,
+  ...Object.fromEntries(waysOff(value).map(({ way }) => [way, true])),
+});

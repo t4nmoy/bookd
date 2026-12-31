@@ -253,7 +253,12 @@ it('an automatic tag needs its tag and its bookmark', async () => {
 it('a bookmark gets three automatic tags at most', async () => {
   const db = await library('233', [1]);
   const ids = [await tag(db, 'A'), await tag(db, 'B'), await tag(db, 'C'), await tag(db, 'D')];
-  expect(await addAutoTags(db, ids.map((tagId) => ({ bookmarkId: '1', tagId })))).toBe(1);
+  expect(
+    await addAutoTags(
+      db,
+      ids.map((tagId) => ({ bookmarkId: '1', tagId })),
+    ),
+  ).toBe(1);
   expect(await tagged(db)).toEqual(pairs(ids.slice(0, MOST_AUTO_TAGS).map((tagId) => ({ bookmarkId: '1', tagId }))));
 });
 
@@ -342,13 +347,24 @@ it('a split puts the short tags in the place of a tag', async () => {
   await db.bookmarkTags.bulkPut([1, 2, 3, 4].map((n) => ({ bookmarkId: String(n), tagId: long, auto: true as const })));
   await addTag(db, ['5'], long);
   // 9 is not in the library, and 5 says the word of the further tag too.
-  const main = await splitTag(db, long, { name: 'linux', word: 'linux' }, [{ name: 'infosec', word: 'infosec', bookmarkIds: ['1', '2', '5', '9'] }]);
+  const main = await splitTag(db, long, { name: 'linux', word: 'linux' }, [
+    { name: 'infosec', word: 'infosec', bookmarkIds: ['1', '2', '5', '9'] },
+  ]);
   expect(await wordsOf(db)).toEqual(['infosec:infosec', 'linux:linux']);
   const [infosec, linux] = (await listTags(db)).map((row) => row.id) as [string, string];
   expect(main).toBe(linux);
   // The IDs of the tags are random, so the expected rows are sorted as the rows of the library are.
   expect(await autoOf(db)).toEqual(
-    [`1:${infosec}:auto`, `1:${linux}:auto`, `2:${infosec}:auto`, `2:${linux}:auto`, `3:${linux}:auto`, `4:${linux}:auto`, `5:${infosec}:auto`, `5:${linux}:user`].sort(),
+    [
+      `1:${infosec}:auto`,
+      `1:${linux}:auto`,
+      `2:${infosec}:auto`,
+      `2:${linux}:auto`,
+      `3:${linux}:auto`,
+      `4:${linux}:auto`,
+      `5:${infosec}:auto`,
+      `5:${linux}:user`,
+    ].sort(),
   );
 });
 
@@ -363,7 +379,9 @@ it('a split into tags that exist keeps what the user took off', async () => {
   await removeTag(db, ['2'], linux);
   await addTag(db, ['3'], infosec);
   await removeTag(db, ['3'], infosec);
-  expect(await splitTag(db, long, { name: 'linux', word: 'linux' }, [{ name: 'infosec', word: 'infosec', bookmarkIds: ['1', '3'] }])).toBe(linux);
+  expect(await splitTag(db, long, { name: 'linux', word: 'linux' }, [{ name: 'infosec', word: 'infosec', bookmarkIds: ['1', '3'] }])).toBe(
+    linux,
+  );
   // The tags that were there keep their names and get no word.
   expect(await wordsOf(db)).toEqual(['Infosec:-', 'Linux:-']);
   expect(await autoOf(db)).toEqual([`1:${infosec}:auto`, `1:${linux}:auto`, `3:${linux}:auto`, `4:${linux}:user`].sort());
@@ -393,7 +411,9 @@ it('a split with the name of the tag itself keeps the tag and adds the further t
 
 it('a split of a tag that is gone does nothing', async () => {
   const db = await library('245', [1]);
-  expect(await splitTag(db, 'no-such-tag', { name: 'linux', word: 'linux' }, [{ name: 'infosec', word: 'infosec', bookmarkIds: ['1'] }])).toBeNull();
+  expect(
+    await splitTag(db, 'no-such-tag', { name: 'linux', word: 'linux' }, [{ name: 'infosec', word: 'infosec', bookmarkIds: ['1'] }]),
+  ).toBeNull();
   expect(await listTags(db)).toEqual([]);
   expect(await tagged(db)).toEqual([]);
 });
@@ -403,7 +423,9 @@ it('a split that fails leaves the tag as it was', async () => {
   const long = await tag(db, 'linux infosec');
   await addTag(db, ['1', '2'], long);
   vi.spyOn(db.tags, 'delete').mockRejectedValue(new Error('The disk is full.'));
-  await expect(splitTag(db, long, { name: 'linux', word: 'linux' }, [{ name: 'infosec', word: 'infosec', bookmarkIds: ['1'] }])).rejects.toThrow('The disk is full.');
+  await expect(
+    splitTag(db, long, { name: 'linux', word: 'linux' }, [{ name: 'infosec', word: 'infosec', bookmarkIds: ['1'] }]),
+  ).rejects.toThrow('The disk is full.');
   expect((await listTags(db)).map((row) => row.name)).toEqual(['linux infosec']);
   expect(await tagged(db)).toEqual([`1:${long}`, `2:${long}`]);
 });
@@ -411,7 +433,10 @@ it('a split that fails leaves the tag as it was', async () => {
 it('a tag that an older version made gets a color, and the others keep theirs', async () => {
   const db = openLibrary('8801');
   const kept = await ensureTag(db, 'Bread');
-  await db.tags.bulkPut([{ id: 'old-1', name: 'Pasta' }, { id: 'old-2', name: 'Apples' }]);
+  await db.tags.bulkPut([
+    { id: 'old-1', name: 'Pasta' },
+    { id: 'old-2', name: 'Apples' },
+  ]);
   await colorTags(db);
   expect(await listTags(db)).toEqual([
     { id: 'old-2', name: 'Apples', color: 1 },

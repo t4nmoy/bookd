@@ -6,7 +6,8 @@ export const TIMELINE_OPERATION = 'BookmarkTimeline';
 export const BOOKMARKS_PATTERN = `https://x.com/i/api/graphql/*/${BOOKMARKS_OPERATION}?*`;
 // Adding a bookmark on X's older page and on the newer one. The names keep every other request to api.x.com away from the extension.
 export const ADD_BOOKMARK_PATTERNS = ['https://x.com/i/api/graphql/*/CreateBookmark*', 'https://api.x.com/graphql/*/BookmarkAdd*'];
-export const ADD_BOOKMARK_ADDRESS = /^https:\/\/(?:x\.com\/i\/api\/graphql\/[\w-]+\/CreateBookmark|api\.x\.com\/graphql\/[\w-]+\/BookmarkAdd)(?:\?|$)/;
+export const ADD_BOOKMARK_ADDRESS =
+  /^https:\/\/(?:x\.com\/i\/api\/graphql\/[\w-]+\/CreateBookmark|api\.x\.com\/graphql\/[\w-]+\/BookmarkAdd)(?:\?|$)/;
 // X moves the tab on to /i/history. This address still works, and it is the older one.
 export const BOOKMARKS_PAGE_URL = 'https://x.com/i/bookmarks';
 export const BOOKMARKS_DATA_URL = 'https://x.com/i/history';

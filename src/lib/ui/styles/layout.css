@@ -9,7 +9,11 @@
 .app,
 .topbar,
 .topbar__search {
-  --list: clamp(max(var(--list-min), var(--room) * 0.25), var(--room) * var(--share), min(var(--room) * 0.6, var(--room) - var(--post-min)));
+  --list: clamp(
+    max(var(--list-min), var(--room) * 0.25),
+    var(--room) * var(--share),
+    min(var(--room) * 0.6, var(--room) - var(--post-min))
+  );
 }
 
 .app {
@@ -188,4 +192,3 @@
     padding-right: calc(var(--list-end) - 16px);
   }
 }
-

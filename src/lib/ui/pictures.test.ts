@@ -22,12 +22,20 @@ it('loads nothing from another host', () => {
 });
 
 it('asks for a sharper avatar', () => {
-  expect(avatarFiles(`${X}/profile_images/1/ab_normal.jpg`)).toEqual([`${X}/profile_images/1/ab_bigger.jpg`, `${X}/profile_images/1/ab_normal.jpg`]);
+  expect(avatarFiles(`${X}/profile_images/1/ab_normal.jpg`)).toEqual([
+    `${X}/profile_images/1/ab_bigger.jpg`,
+    `${X}/profile_images/1/ab_normal.jpg`,
+  ]);
 });
 
 it('takes the first picture of the post and says how many there are', () => {
   expect(thumbOf(makeBookmark(1))).toBeNull();
-  expect(thumbOf(makeBookmark(1, { media: [photo('one')] }))).toEqual({ url: `${X}/media/one.jpg`, name: 'Picture', kind: 'photo', count: 1 });
+  expect(thumbOf(makeBookmark(1, { media: [photo('one')] }))).toEqual({
+    url: `${X}/media/one.jpg`,
+    name: 'Picture',
+    kind: 'photo',
+    count: 1,
+  });
   expect(thumbOf(makeBookmark(1, { media: [photo('one'), photo('two')] }))).toMatchObject({ name: '2 pictures', count: 2 });
   const film = { ...makeMedia('video'), url: `${X}/ext_tw_video_thumb/1/pu/img/v.jpg` };
   expect(thumbOf(makeBookmark(1, { media: [film] }))).toMatchObject({ name: 'Video', kind: 'video' });

@@ -86,7 +86,15 @@ it('scans 20,000 texts in under 300 ms', () => {
 
 it('loads the vectors of the two models in use, each into its own index', async () => {
   const db = openLibrary('920');
-  const row: VectorRow = { bookmarkId: '1', source: 'main', model: TEXT_MODEL.id, index: 'text', textRev: 1, dims: TEXT_MODEL.dims, data: axis(0) };
+  const row: VectorRow = {
+    bookmarkId: '1',
+    source: 'main',
+    model: TEXT_MODEL.id,
+    index: 'text',
+    textRev: 1,
+    dims: TEXT_MODEL.dims,
+    data: axis(0),
+  };
   const seen = new Float32Array(PICTURE_MODEL.dims).fill(1);
   const picture: VectorRow = { ...row, source: 'ocr:1', model: PICTURE_MODEL.id, index: 'image', dims: PICTURE_MODEL.dims, data: seen };
   await db.vectors.bulkPut([row, { ...row, bookmarkId: '2', model: 'text:older' }, { ...row, bookmarkId: '3', data: new Float32Array(5) }]);
@@ -113,7 +121,10 @@ it('gives a hit of its own for the text in the pictures of a bookmark, and names
   index.set('1', 'ocr:0', v(0, 1));
   index.set('1', 'ocr:2', v(1, 0));
   const hits = index.search(v(1, 0), all);
-  expect(hits.map(({ bookmarkId, picture }) => [bookmarkId, picture])).toEqual([['1', 2], ['1', undefined]]);
+  expect(hits.map(({ bookmarkId, picture }) => [bookmarkId, picture])).toEqual([
+    ['1', 2],
+    ['1', undefined],
+  ]);
 });
 
 it('compares a post with the posts, and the text of a picture with the other such texts', () => {

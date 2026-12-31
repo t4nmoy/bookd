@@ -75,7 +75,8 @@ async function library(
 // Bookmarks 1 to 8 have one subject. 1, 2 and 3 are for a tag made by hand: the others are closer to the subject than those three are.
 const BREAD: Subject = { axis: 700, of: range(1, 8), loose: [1, 2, 3] };
 
-const members = async (db: LibraryDb) => (await proposalsPage(db)).proposals.map((row) => [...row.bookmarkIds].sort((a, b) => Number(a) - Number(b)));
+const members = async (db: LibraryDb) =>
+  (await proposalsPage(db)).proposals.map((row) => [...row.bookmarkIds].sort((a, b) => Number(a) - Number(b)));
 const autoTagged = async (db: LibraryDb, tagId: string) =>
   (await db.bookmarkTags.where('tagId').equals(tagId).toArray())
     .filter((row) => row.auto === true)
@@ -158,7 +159,12 @@ const texts = (ns: number[], text: (n: number) => string) => Object.fromEntries(
 const sorted = (bookmarkIds: string[]) => [...bookmarkIds].sort((a, b) => Number(a) - Number(b));
 
 it('names a proposal by the word that is nearest to its group', async () => {
-  const { db, index } = await library('955', 60, [{ axis: 700, of: range(1, 5) }], texts(range(1, 5), (n) => `Sourdough starter feeding, ${n}`));
+  const { db, index } = await library(
+    '955',
+    60,
+    [{ axis: 700, of: range(1, 5) }],
+    texts(range(1, 5), (n) => `Sourdough starter feeding, ${n}`),
+  );
   await proposeTags(db, index, deps);
   // "sourdough" is the least typical of the three words: other bookmarks of the library have it too.
   const [proposal] = (await proposalsPage(db)).proposals;
@@ -196,7 +202,10 @@ it('reads the hashtags of the whole library, also of bookmarks with a tag', asyn
   await proposeTags(without.db, without.index, deps);
   expect((await proposalsPage(without.db)).proposals[0]!.extras).toBeUndefined();
 
-  const { db, index } = await library('1004', 60, [{ axis: 700, of: range(1, 6) }], { ...group, 40: { text: 'Read this #infosec thread today' } });
+  const { db, index } = await library('1004', 60, [{ axis: 700, of: range(1, 6) }], {
+    ...group,
+    40: { text: 'Read this #infosec thread today' },
+  });
   await bread(db, [40]);
   await proposeTags(db, index, deps);
   expect(sorted((await proposalsPage(db)).proposals[0]!.extras![0]!.bookmarkIds)).toEqual(ids(1, 2, 3));
@@ -213,13 +222,21 @@ it('asks the model only for the words of the groups that it saves', async () => 
     { ...texts(range(1, 7), (n) => `Linux hardening checklist ${n}`), ...texts(range(20, 25), (n) => `Marathon training plan ${n}`) },
   );
   const model = fakeWords();
-  expect(await proposeTags(db, index, { pause: deps.pause, words: model.words, limits: { ...TAG_LIMITS, mostProposals: 1 } })).toEqual({ count: 1, few: false });
+  expect(await proposeTags(db, index, { pause: deps.pause, words: model.words, limits: { ...TAG_LIMITS, mostProposals: 1 } })).toEqual({
+    count: 1,
+    few: false,
+  });
   expect(model.asked).toContain('linux');
   expect(model.asked).not.toContain('marathon');
 });
 
 it('saves no proposal when the model gives no word vector', async () => {
-  const { db, index } = await library('1006', 60, [{ axis: 700, of: range(1, 6) }], texts(range(1, 6), (n) => `Linux hardening checklist ${n}`));
+  const { db, index } = await library(
+    '1006',
+    60,
+    [{ axis: 700, of: range(1, 6) }],
+    texts(range(1, 6), (n) => `Linux hardening checklist ${n}`),
+  );
   const words: WordVectors = () => Promise.reject(new Error('The model is not loaded.'));
   await expect(proposeTags(db, index, { pause: deps.pause, words })).rejects.toThrow('The model is not loaded.');
   expect(await db.proposals.count()).toBe(0);
@@ -362,7 +379,12 @@ it('gives no automatic tag to a bookmark in another language or with too few wor
 });
 
 it('a tag with a word goes by itself only to a bookmark that says the word', async () => {
-  const text = (n: number) => (n === 4 ? `One agent with strong reliable tools, ${n}` : n === 5 ? `Agents that fail in boring ways, ${n}` : `A loop, a model and some tools, ${n}`);
+  const text = (n: number) =>
+    n === 4
+      ? `One agent with strong reliable tools, ${n}`
+      : n === 5
+        ? `Agents that fail in boring ways, ${n}`
+        : `A loop, a model and some tools, ${n}`;
   const { db, index } = await library('1007', 60, [BREAD], texts(range(1, 8), text));
   const tag = (await ensureTag(db, 'agents', 'agents'))!;
   await addTag(db, ids(1, 2, 3), tag.id);
@@ -408,7 +430,12 @@ it('shows the short tags that a split of a tag would make', async () => {
 });
 
 it('a split looks at bookmarks of the tag that are older than the newest ones too', async () => {
-  const { db, index } = await library('1010', 60, [{ axis: 700, of: range(50, 55) }], texts(range(50, 55), (n) => LINUX_TEXT(n - 49)));
+  const { db, index } = await library(
+    '1010',
+    60,
+    [{ axis: 700, of: range(50, 55) }],
+    texts(range(50, 55), (n) => LINUX_TEXT(n - 49)),
+  );
   const tag = (await ensureTag(db, 'linux infosec cron'))!;
   await addTag(db, ids(...range(50, 55)), tag.id);
   const answer = await splitPreview(db, index, tag.id, { ...deps, limits: { ...TAG_LIMITS, mostGrouped: 10 } });
@@ -418,7 +445,10 @@ it('a split looks at bookmarks of the tag that are older than the newest ones to
 
 it('a split reads the hashtags of the other bookmarks of the library too', async () => {
   const text = (n: number) => `Linux hardening checklist ${n}${n <= 3 ? ', with infosec notes' : ''}`;
-  const { db, index } = await library('1033', 60, [{ axis: 700, of: range(1, 6) }], { ...texts(range(1, 6), text), 40: { text: 'Read this #infosec thread today' } });
+  const { db, index } = await library('1033', 60, [{ axis: 700, of: range(1, 6) }], {
+    ...texts(range(1, 6), text),
+    40: { text: 'Read this #infosec thread today' },
+  });
   const tag = (await ensureTag(db, 'linux infosec cron'))!;
   await addTag(db, ids(...range(1, 6)), tag.id);
   // No bookmark of the tag writes the word as a hashtag: bookmark 40 does.
@@ -427,7 +457,11 @@ it('a split reads the hashtags of the other bookmarks of the library too', async
 
 it('a split has no tag for bookmarks that share no word, or that are not read', async () => {
   // The texts of 1 to 3 share no word that carries meaning.
-  const own = { 1: { text: 'Tomato plants on the balcony' }, 2: { text: 'A fox in the garden shed' }, 3: { text: 'Ferry canceled by the storm' } };
+  const own = {
+    1: { text: 'Tomato plants on the balcony' },
+    2: { text: 'A fox in the garden shed' },
+    3: { text: 'Ferry canceled by the storm' },
+  };
   const { db, index } = await library('1011', 63, [], own, [61, 62, 63]);
   const mixed = (await ensureTag(db, 'things to read'))!;
   await addTag(db, ids(1, 2, 3), mixed.id);

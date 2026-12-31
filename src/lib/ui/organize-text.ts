@@ -147,7 +147,8 @@ export function canSplit(tagName: string, answer: SplitAnswer | null | undefined
 export function splitLines(tagName: string, answer: SplitAnswer | null | undefined, existing: string[]): string[] {
   if (answer === undefined) return ['Bookd looks at the bookmarks of this tag…'];
   if (answer === null) return ['Bookd could not do this now. Try again in a moment.'];
-  if (answer.main === null) return [answer.count === 0 ? 'No bookmark has this tag.' : 'Bookd found no word that the bookmarks of this tag share.'];
+  if (answer.main === null)
+    return [answer.count === 0 ? 'No bookmark has this tag.' : 'Bookd found no word that the bookmarks of this tag share.'];
   if (!canSplit(tagName, answer)) return ['Bookd found no shorter tag for these bookmarks.'];
   const one = answer.count === 1;
   const keeps = sameName(answer.main.name, tagName);

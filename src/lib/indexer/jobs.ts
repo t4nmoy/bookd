@@ -43,7 +43,8 @@ export function nextTextJobs(db: LibraryDb, limit: number, skip: ReadonlySet<str
     jobs.forEach((job, i) => {
       const row = texts[i];
       const bookmark = bookmarks[i];
-      if (row && bookmark) ready.push({ id: job.id, bookmarkId: job.bookmarkId, text: meaningText(bookmark), rev: row.rev, again: job.again === true });
+      if (row && bookmark)
+        ready.push({ id: job.id, bookmarkId: job.bookmarkId, text: meaningText(bookmark), rev: row.rev, again: job.again === true });
       else leftOver.push(job.id);
     });
     // The bookmark of such a job is gone, so nothing is left to embed.
@@ -61,7 +62,17 @@ export function finishTextJobs(db: LibraryDb, embedded: Embedded[]): Promise<str
     const rows = current.flatMap(({ job, data }): VectorRow[] =>
       data === null
         ? []
-        : [{ bookmarkId: job.bookmarkId, source: 'main', model: TEXT_MODEL.id, index: 'text', textRev: job.rev, dims: TEXT_MODEL.dims, data }],
+        : [
+            {
+              bookmarkId: job.bookmarkId,
+              source: 'main',
+              model: TEXT_MODEL.id,
+              index: 'text',
+              textRev: job.rev,
+              dims: TEXT_MODEL.dims,
+              data,
+            },
+          ],
     );
     if (rows.length > 0) await db.vectors.bulkPut(rows);
     const without = current.filter(({ data }) => data === null);

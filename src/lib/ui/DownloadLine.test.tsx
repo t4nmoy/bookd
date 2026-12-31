@@ -15,7 +15,11 @@ function show(userId: string, ask: typeof fetch) {
   const folder = { name: 'Bookd media', has: async () => false, write: vi.fn(async () => {}) };
   const on = { onEnd: vi.fn(), onClose: vi.fn() };
   const job = { files, folder };
-  render(<StrictMode><DownloadLine db={openLibrary(userId)} job={job} {...on} /></StrictMode>);
+  render(
+    <StrictMode>
+      <DownloadLine db={openLibrary(userId)} job={job} {...on} />
+    </StrictMode>,
+  );
   return { ...on, folder };
 }
 
@@ -30,7 +34,10 @@ it('saves the files and says how many are in the folder', async () => {
 });
 
 it('stops at the button', async () => {
-  const t = show('9851', (_url, init) => new Promise((_, reject) => init!.signal!.addEventListener('abort', () => reject(init!.signal!.reason))));
+  const t = show(
+    '9851',
+    (_url, init) => new Promise((_, reject) => init!.signal!.addEventListener('abort', () => reject(init!.signal!.reason))),
+  );
   expect(screen.getByRole('progressbar', { name: 'Download' }).getAttribute('aria-valuenow')).toBe('0');
   await userEvent.click(screen.getByRole('button', { name: 'Stop' }));
   await vi.waitFor(() => expect(screen.getByRole('status').textContent).toMatch(/^Stopped: 0 of 10/));

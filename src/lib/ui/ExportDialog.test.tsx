@@ -26,7 +26,10 @@ it('says what goes into the file, saves it, and remembers the day', async () => 
   expect(dialog.textContent).toContain('not encrypted');
   await userEvent.click(screen.getByRole('button', { name: 'Save file' }));
   await vi.waitFor(() => expect(t.onClose).toHaveBeenCalledOnce());
-  expect(t.startDownload).toHaveBeenCalledExactlyOnceWith(expect.stringMatching(/^blob:/), expect.stringMatching(/^bookd-sara-\d{4}-\d\d-\d\d\.json$/));
+  expect(t.startDownload).toHaveBeenCalledExactlyOnceWith(
+    expect.stringMatching(/^blob:/),
+    expect.stringMatching(/^bookd-sara-\d{4}-\d\d-\d\d\.json$/),
+  );
   expect(await lastExportAt(db)).toBeGreaterThan(0);
 });
 

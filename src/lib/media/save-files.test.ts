@@ -25,7 +25,13 @@ function fakeFolder(there: string[] = []) {
   return { folder, saved };
 }
 
-function run(list: MediaFile[], folder: Folder, ask: (url: string) => Promise<Response>, copy: Blob | null = null, stop = new AbortController()) {
+function run(
+  list: MediaFile[],
+  folder: Folder,
+  ask: (url: string) => Promise<Response>,
+  copy: Blob | null = null,
+  stop = new AbortController(),
+) {
   const seen: SaveCounts[] = [];
   const ended = saveFiles(list, folder, { ask: vi.fn(ask), copyOf: async () => copy }, stop.signal, (counts) => seen.push(counts));
   return { ended, seen, stop };
@@ -60,7 +66,11 @@ it('does not ask X for a file that the folder has', async () => {
 
 it('saves the small copy of a picture that X no longer has, under a name that says so', async () => {
   const { folder, saved } = fakeFolder();
-  expect((await run([file(1)], folder, async () => status(404), new Blob(['small'])).ended).counts).toMatchObject({ saved: 1, copies: 1, gone: 0 });
+  expect((await run([file(1)], folder, async () => status(404), new Blob(['small'])).ended).counts).toMatchObject({
+    saved: 1,
+    copies: 1,
+    gone: 0,
+  });
   expect([...saved]).toEqual([['maya_1_1_small.webp', 'small']]);
   expect((await run([file(2)], folder, async () => status(404)).ended).counts).toMatchObject({ saved: 0, gone: 1 });
 });

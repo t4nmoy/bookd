@@ -96,7 +96,17 @@ it('takes the name of a JSON answer, or of a plain first line', () => {
 });
 
 it('refuses an answer that is no name', () => {
-  for (const answer of ['', '   ', '{"title":"Databases"}', '{"name":5}', '[]', '12345', 'one two three four five', 'x'.repeat(41), '{"name":""}']) {
+  for (const answer of [
+    '',
+    '   ',
+    '{"title":"Databases"}',
+    '{"name":5}',
+    '[]',
+    '12345',
+    'one two three four five',
+    'x'.repeat(41),
+    '{"name":""}',
+  ]) {
     expect(cleanModelName(answer), answer).toBeNull();
   }
 });

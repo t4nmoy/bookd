@@ -30,12 +30,13 @@ function scroll(page: Page, step: number): Promise<Seen> {
     const box = list.getBoundingClientRect();
     const middle = box.top + box.height / 2;
     const topOf = (row: Element) => row.getBoundingClientRect().top;
-    const nearest = () => [...list.querySelectorAll('.list__item:has(.row)')].sort((a, b) => Math.abs(topOf(a) - middle) - Math.abs(topOf(b) - middle))[0];
+    const nearest = () =>
+      [...list.querySelectorAll('.list__item:has(.row)')].sort((a, b) => Math.abs(topOf(a) - middle) - Math.abs(topOf(b) - middle))[0];
     let jumps = 0;
     let row = nearest();
     let top = row ? topOf(row) : 0;
     // The list is at rest when a row keeps its place for three frames.
-    for (let still = 0; still < 3; ) {
+    for (let still = 0; still < 3;) {
       await frame();
       const now = row?.isConnected ? topOf(row) : NaN;
       still = now === top ? still + 1 : 0;

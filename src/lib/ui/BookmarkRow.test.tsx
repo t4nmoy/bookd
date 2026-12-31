@@ -27,7 +27,9 @@ it('shows the author, the text, the picture, the host of a link and the state', 
 
 it('marks the matched words and adds no line when the text shows them', () => {
   const hit: KeywordHit = { bookmarkId: '1', score: 1, reason: 'words match', terms: ['index'] };
-  const view = render(<BookmarkRow bookmark={makeBookmark(1, { text: 'Postgres index tips' })} tagIds={[]} hit={hit} selected={false} onOpen={() => {}} />);
+  const view = render(
+    <BookmarkRow bookmark={makeBookmark(1, { text: 'Postgres index tips' })} tagIds={[]} hit={hit} selected={false} onOpen={() => {}} />,
+  );
   expect(view.container.querySelector('mark')!.textContent).toBe('index');
   expect(view.container.querySelector('.row__why')).toBeNull();
 });
@@ -43,7 +45,9 @@ it('opens on a click, also on its picture', async () => {
 it('shows the title of an X Article and marks a hit in it', () => {
   const article = { id: '900', title: 'How rivers move', previewText: 'A river carries sand downstream.', coverUrl: '' };
   const hit: KeywordHit = { bookmarkId: '1', score: 1, reason: 'words match', terms: ['rivers'] };
-  const view = render(<BookmarkRow bookmark={makeBookmark(1, { text: '', article })} tagIds={[]} hit={hit} selected={false} onOpen={() => {}} />);
+  const view = render(
+    <BookmarkRow bookmark={makeBookmark(1, { text: '', article })} tagIds={[]} hit={hit} selected={false} onOpen={() => {}} />,
+  );
   expect(view.container.querySelector('mark')!.textContent).toBe('rivers');
   expect(view.container.textContent).toContain('How rivers move');
 });
@@ -52,7 +56,9 @@ it('opens on Enter, and names the first link host', async () => {
   const onOpen = vi.fn();
   const bookmark = makeBookmark(4, {
     media: [makeMedia('video'), makeMedia('animated_gif'), makeMedia('photo')],
-    links: ['https://www.one.example/a', 'https://two.example/b', 'https://three.example/c'].map((expandedUrl) => makeLink({ expandedUrl })),
+    links: ['https://www.one.example/a', 'https://two.example/b', 'https://three.example/c'].map((expandedUrl) =>
+      makeLink({ expandedUrl }),
+    ),
   });
   const view = render(<BookmarkRow bookmark={bookmark} tagIds={[]} hit={null} selected={false} onOpen={onOpen} />);
   expect(screen.getByText('one.example')).toBeTruthy();
@@ -64,7 +70,15 @@ it('opens on Enter, and names the first link host', async () => {
 });
 
 it('shows the reason of a hit by meaning and marks no word', () => {
-  const view = render(<BookmarkRow bookmark={makeBookmark(1)} tagIds={[]} hit={{ bookmarkId: '1', reason: 'similar meaning', terms: [] }} selected={false} onOpen={() => {}} />);
+  const view = render(
+    <BookmarkRow
+      bookmark={makeBookmark(1)}
+      tagIds={[]}
+      hit={{ bookmarkId: '1', reason: 'similar meaning', terms: [] }}
+      selected={false}
+      onOpen={() => {}}
+    />,
+  );
   expect(view.getByText('Similar meaning')).toBeTruthy();
   expect(view.container.querySelector('mark')).toBeNull();
 });
@@ -180,14 +194,18 @@ it('a drag carries the bookmark, or what the list says', () => {
   expect(row.hasAttribute('data-dragging')).toBe(true);
   fireEvent.dragEnd(row);
   expect(row.hasAttribute('data-dragging')).toBe(false);
-  view.rerender(<BookmarkRow bookmark={makeBookmark(1)} tagIds={[]} hit={null} selected={false} onOpen={() => {}} dragIds={() => ['1', '2', '3']} />);
+  view.rerender(
+    <BookmarkRow bookmark={makeBookmark(1)} tagIds={[]} hit={null} selected={false} onOpen={() => {}} dragIds={() => ['1', '2', '3']} />,
+  );
   const many = fakeTransfer();
   fireEvent.dragStart(row, { dataTransfer: many });
   expect(carried(many)).toEqual(['1', '2', '3']);
 });
 
 it('a drag shows how many bookmarks it carries, and not the row', async () => {
-  const view = render(<BookmarkRow bookmark={makeBookmark(1)} tagIds={[]} hit={null} selected={false} onOpen={() => {}} dragIds={() => ['1', '2', '3']} />);
+  const view = render(
+    <BookmarkRow bookmark={makeBookmark(1)} tagIds={[]} hit={null} selected={false} onOpen={() => {}} dragIds={() => ['1', '2', '3']} />,
+  );
   const setDragImage = vi.fn((picture: Element) => expect(picture.isConnected).toBe(true));
   fireEvent.dragStart(view.container.querySelector('.row')!, { dataTransfer: Object.assign(fakeTransfer(), { setDragImage }) });
   const picture = setDragImage.mock.calls[0]![0];
@@ -231,7 +249,9 @@ it('an automatic tag is marked and has an ✕ that takes it off', async () => {
 it('shows where the match is when the text does not have it', () => {
   const links = [makeLink({ cardTitle: 'Query planning', cardDescription: 'How the planner picks an index' })];
   const hit: KeywordHit = { bookmarkId: '1', score: 1, reason: 'words match', terms: ['index'] };
-  const view = render(<BookmarkRow bookmark={makeBookmark(1, { text: 'Read this', links })} tagIds={[]} hit={hit} selected={false} onOpen={() => {}} />);
+  const view = render(
+    <BookmarkRow bookmark={makeBookmark(1, { text: 'Read this', links })} tagIds={[]} hit={hit} selected={false} onOpen={() => {}} />,
+  );
   expect(screen.getByText('In the link')).toBeTruthy();
   expect(view.container.querySelector('.row__found')!.textContent).toBe('How the planner picks an index');
   expect(view.container.querySelector('.row__why mark')!.textContent).toBe('index');
@@ -239,7 +259,16 @@ it('shows where the match is when the text does not have it', () => {
 
 it('shows the words in the picture that match, and says where they are', () => {
   const hit: KeywordHit = { bookmarkId: '1', score: 1, reason: 'text in the image', terms: ['prices'], picture: 0 };
-  const row = <BookmarkRow bookmark={makeBookmark(1, { text: 'Lower prices' })} pictureText={'Raise your prices\nevery year'} tagIds={[]} hit={hit} selected={false} onOpen={() => {}} />;
+  const row = (
+    <BookmarkRow
+      bookmark={makeBookmark(1, { text: 'Lower prices' })}
+      pictureText={'Raise your prices\nevery year'}
+      tagIds={[]}
+      hit={hit}
+      selected={false}
+      onOpen={() => {}}
+    />
+  );
   const found = render(row).container.querySelector('.row__found')!;
   expect(screen.getByText('Text in the picture')).toBeTruthy();
   expect(found.textContent).toBe('Raise your prices\nevery year');
@@ -263,7 +292,9 @@ it('says when a picture shows what the user searches, and shows that picture', (
 it('shows the words of the note that match', () => {
   const hit: KeywordHit = { bookmarkId: '1', score: 1, reason: 'in your note', terms: ['pricing', 'page'] };
   const bookmark = makeBookmark(1, { text: 'A page about bread', note: 'Use it for the pricing page' });
-  const found = render(<BookmarkRow bookmark={bookmark} tagIds={[]} hit={hit} selected={false} onOpen={() => {}} />).container.querySelector('.row__found')!;
+  const found = render(
+    <BookmarkRow bookmark={bookmark} tagIds={[]} hit={hit} selected={false} onOpen={() => {}} />,
+  ).container.querySelector('.row__found')!;
   expect(screen.getByText('Your note')).toBeTruthy();
   expect(found.textContent).toBe('Use it for the pricing page');
   expect([...found.querySelectorAll('mark')].map((mark) => mark.textContent)).toEqual(['pricing', 'page']);

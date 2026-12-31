@@ -28,7 +28,8 @@ function clock(time: number): string {
 
 const ERROR_TEXTS: Record<Exclude<StopKind, 'http' | 'stopped'>, string> = {
   'logged-out': 'You are not logged in to X.',
-  'no-endpoint': "Bookd could not read X's bookmarks page. Press Sync to try again. If it fails again, Bookd may need an update. Your library is safe.",
+  'no-endpoint':
+    "Bookd could not read X's bookmarks page. Press Sync to try again. If it fails again, Bookd may need an update. Your library is safe.",
   'no-tab': 'Bookd could not open X. Open x.com in a tab, then press Sync.',
   'rate-limited': 'X limits how fast Bookd can load. What was loaded is kept. Press Sync later to continue.',
   'unknown-shape': 'X changed something, and Bookd needs an update. Your library is safe.',
@@ -63,7 +64,8 @@ const SHORT_ERRORS: Partial<Record<StopKind, string>> = { 'logged-out': 'Not log
 
 // unfinished: a load of all bookmarks stopped before the end of the list.
 export function syncText(status: SyncStatus, total: number, now: number, unfinished = false): SyncLine {
-  if (status.status === 'running') return { text: runningText(status), short: runningShort(status), kind: 'busy', busy: true, action: null };
+  if (status.status === 'running')
+    return { text: runningText(status), short: runningShort(status), kind: 'busy', busy: true, action: null };
   if (status.status === 'waiting') {
     const when = status.retryAt === null ? 'soon' : `at ${clock(status.retryAt)}`;
     const short = status.retryAt === null ? 'Waiting for X' : `Waiting until ${clock(status.retryAt)}`;
@@ -72,7 +74,13 @@ export function syncText(status: SyncStatus, total: number, now: number, unfinis
   if (status.status === 'error' && status.error) {
     const { kind, httpStatus } = status.error;
     const text = errorText(kind, httpStatus, total);
-    return { text, short: SHORT_ERRORS[kind] ?? 'Sync problem', kind: 'problem', busy: false, action: kind === 'logged-out' ? 'open-x' : null };
+    return {
+      text,
+      short: SHORT_ERRORS[kind] ?? 'Sync problem',
+      kind: 'problem',
+      busy: false,
+      action: kind === 'logged-out' ? 'open-x' : null,
+    };
   }
   if (status.finishedAt === null && total === 0) {
     return { text: 'Bookd has not loaded your bookmarks yet.', short: 'Not synced yet', kind: 'never', busy: false, action: null };
@@ -84,5 +92,11 @@ export function syncText(status: SyncStatus, total: number, now: number, unfinis
   const bookmarks = `${count(total, 'bookmark', 'bookmarks')}.`;
   if (status.finishedAt === null) return { text: bookmarks, short: 'Not synced yet', kind: 'never', busy: false, action: null };
   const when = ago(status.finishedAt, now);
-  return { text: `${bookmarks} Last sync ${when}.`, short: `Synced ${when.replace(/minutes?/, 'min').replace(/hours?/, 'hr')}`, kind: 'done', busy: false, action: null };
+  return {
+    text: `${bookmarks} Last sync ${when}.`,
+    short: `Synced ${when.replace(/minutes?/, 'min').replace(/hours?/, 'hr')}`,
+    kind: 'done',
+    busy: false,
+    action: null,
+  };
 }

@@ -37,8 +37,23 @@ it('ends when the model cannot load: the page then says so in another place', ()
 
 it('tells how far each step is', () => {
   const steps = (p: Progress) => firstRunSteps(p).map((step) => [step.state, step.detail]);
-  expect(steps(progress({ total: 240, index: null }, LOADING))).toEqual([['now', '240 so far'], ['next', ''], ['next', '']]);
-  expect(steps(progress({ total: 240, index: DOWNLOADING, pending: 240 }, LOADING))).toEqual([['now', '240 so far'], ['now', '40%'], ['next', '']]);
-  expect(steps(progress({ total: 1512, pending: 1300 }, DONE))).toEqual([['done', '1,512'], ['now', '1,300 left to read'], ['next', '']]);
-  expect(steps(progress({ total: 12 }, { status: 'error', error: { kind: 'network', httpStatus: null } }))[0]).toEqual(['stopped', '12 so far']);
+  expect(steps(progress({ total: 240, index: null }, LOADING))).toEqual([
+    ['now', '240 so far'],
+    ['next', ''],
+    ['next', ''],
+  ]);
+  expect(steps(progress({ total: 240, index: DOWNLOADING, pending: 240 }, LOADING))).toEqual([
+    ['now', '240 so far'],
+    ['now', '40%'],
+    ['next', ''],
+  ]);
+  expect(steps(progress({ total: 1512, pending: 1300 }, DONE))).toEqual([
+    ['done', '1,512'],
+    ['now', '1,300 left to read'],
+    ['next', ''],
+  ]);
+  expect(steps(progress({ total: 12 }, { status: 'error', error: { kind: 'network', httpStatus: null } }))[0]).toEqual([
+    'stopped',
+    '12 so far',
+  ]);
 });

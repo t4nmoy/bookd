@@ -72,14 +72,6 @@ export async function tagsOfGroups(
   const keys: Set<string>[] = [];
   for (const group of groups) for (const member of group) keys[member] ??= textKeys(candidates[member]!.text);
   return groups.map((group, at) =>
-    chooseTags(
-      group,
-      words[at]!,
-      keys,
-      hashtags,
-      vectors,
-      centerOf(group.map((member) => candidates[member]!.vector)),
-      limits,
-    ),
+    chooseTags(group, words[at]!, keys, hashtags, vectors, centerOf(group.map((member) => candidates[member]!.vector)), limits),
   );
 }

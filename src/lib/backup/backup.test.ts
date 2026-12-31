@@ -17,7 +17,11 @@ const PICTURE = { url: 'https://pbs.twimg.com/media/made-up.jpg', type: 'image/w
 const BYTES = [0, 1, 2, 250, 251, 255];
 
 const sync = (db: LibraryDb, ns: number[]) =>
-  savePage(db, { entries: ns.map((n) => makeEntry(n, { media: [makeMedia()] })), unavailable: 0, unread: [], uncertain: false, bottomCursor: null }, { mode: 'quick', cursorAfter: null, now: 5000 });
+  savePage(
+    db,
+    { entries: ns.map((n) => makeEntry(n, { media: [makeMedia()] })), unavailable: 0, unread: [], uncertain: false, bottomCursor: null },
+    { mode: 'quick', cursorAfter: null, now: 5000 },
+  );
 
 const read = async (db: LibraryDb): Promise<LibraryFile> => {
   const file = readLibraryFile(await exportLibrary(db, { userId: '42', handle: 'sara' }, 9000));

@@ -96,7 +96,12 @@ export function ProposalPage({ db, proposal, openId, onOpen, onBack, reveal }: P
         count={bookmarkIds.length}
         searching={false}
       >
-        <button type="button" className="button--main" aria-label={`Accept the suggested tag ${name}`} onClick={() => actions.acceptProposal(proposalId)}>
+        <button
+          type="button"
+          className="button--main"
+          aria-label={`Accept the suggested tag ${name}`}
+          onClick={() => actions.acceptProposal(proposalId)}
+        >
           Accept
         </button>
         <button type="button" aria-label={`Drop the suggested tag ${name}`} onClick={() => actions.dropProposal(proposalId)}>

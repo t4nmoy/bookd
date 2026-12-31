@@ -18,7 +18,11 @@ async function nameOne(db: LibraryDb, model: Namer, id: string): Promise<void> {
 
 // Gives each proposal that has typical words for a name a name from Chrome's built-in model, when that model is ready.
 // One proposal after the other, and each one once: the model is slow.
-export function useProposalNames(db: LibraryDb | null, proposals: Proposal[] | undefined, makeNamer: () => Promise<Namer | null> = builtInNamer): void {
+export function useProposalNames(
+  db: LibraryDb | null,
+  proposals: Proposal[] | undefined,
+  makeNamer: () => Promise<Namer | null> = builtInNamer,
+): void {
   const asked = useRef(new Set<string>());
   const waiting = useRef<{ db: LibraryDb; id: string }[]>([]);
   const working = useRef(false);

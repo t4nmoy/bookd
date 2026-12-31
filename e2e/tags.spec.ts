@@ -105,7 +105,8 @@ test('a drag shows a small sign that leaves the tag under the pointer free', asy
       signs.push({ text: picture.textContent, width: sign.width, right: sign.left - left - x, below: sign.top - top - y });
     };
   });
-  const lastSign = () => page.evaluate(() => (window as unknown as { signs: { text: string; width: number; right: number; below: number }[] }).signs.at(-1)!);
+  const lastSign = () =>
+    page.evaluate(() => (window as unknown as { signs: { text: string; width: number; right: number; below: number }[] }).signs.at(-1)!);
 
   await rowOf(page, 0).dragTo(line(page, 'Bread'));
   await expect(countOf(page, 'Bread')).toHaveText('1');
@@ -123,7 +124,10 @@ test('a drag shows a small sign that leaves the tag under the pointer free', asy
   await expect(page.locator('.dragged')).toHaveCount(0);
 });
 
-test('"Move to" works in "All bookmarks" for a bookmark with one tag, and the tag menu stays in its place', async ({ fakeX, openDashboard }) => {
+test('"Move to" works in "All bookmarks" for a bookmark with one tag, and the tag menu stays in its place', async ({
+  fakeX,
+  openDashboard,
+}) => {
   fakeX.setPosts(4);
   const page = await openDashboard();
   await synced(page, 4);
@@ -193,7 +197,10 @@ test('a row of "Untagged" stays while its tag menu is open, and the next row get
   await expect(countOf(page, 'Pasta')).toHaveText('1');
 });
 
-test('a press on the tag button of a row that goes on to a tag of the menu and lets go there adds the tag', async ({ fakeX, openDashboard }) => {
+test('a press on the tag button of a row that goes on to a tag of the menu and lets go there adds the tag', async ({
+  fakeX,
+  openDashboard,
+}) => {
   fakeX.setPosts(4);
   const page = await openDashboard();
   await synced(page, 4);
@@ -279,7 +286,9 @@ test('the field of a tag menu that opens upwards stays in its place while the li
   await synced(page, 20);
   for (const name of ['Bread', 'Business', 'Pasta']) await newTag(page, name);
   await rowsInPlace(page);
-  const last = rows(page).nth(await rows(page).evaluateAll((all) => all.filter((row) => row.getBoundingClientRect().bottom < innerHeight).length - 1));
+  const last = rows(page).nth(
+    await rows(page).evaluateAll((all) => all.filter((row) => row.getBoundingClientRect().bottom < innerHeight).length - 1),
+  );
   await last.hover();
   await last.getByRole('button', { name: 'Tag this bookmark' }).click();
   const field = page.getByRole('combobox', { name: 'Find or create a tag' });
@@ -324,7 +333,10 @@ test('the bar tags and removes the selected bookmarks', async ({ fakeX, openDash
   await expect.poll(async () => (await vectorIds()).length).toBe(5);
 });
 
-test('the bar of a selection is one line on a laptop, its actions stay together, and its ends stand in the lines of the list', async ({ fakeX, openDashboard }) => {
+test('the bar of a selection is one line on a laptop, its actions stay together, and its ends stand in the lines of the list', async ({
+  fakeX,
+  openDashboard,
+}) => {
   fakeX.setPosts(12);
   const page = await openDashboard();
   await synced(page, 12);
@@ -343,7 +355,9 @@ test('the bar of a selection is one line on a laptop, its actions stay together,
   await expect(title(page)).toHaveText('Bread');
   await selectAll();
   const heights = (parts: Locator) =>
-    parts.evaluateAll((parts) => new Set(parts.map((part) => part.getBoundingClientRect()).map(({ y, height }) => Math.round(y + height / 2))).size);
+    parts.evaluateAll(
+      (parts) => new Set(parts.map((part) => part.getBoundingClientRect()).map(({ y, height }) => Math.round(y + height / 2))).size,
+    );
   const actions = bar.getByRole('button', { name: /^(Add tag|Remove tag|Move to|Remove from library)$/ });
   await expect(actions).toHaveCount(4);
   for (const width of [900, 690, 400]) {
@@ -475,7 +489,10 @@ test('the tag to merge into is found by typing, and its menu closes without the 
   await expect(find).toHaveCount(0);
   await expect(field).toBeFocused();
   // On the dialog, and beside it.
-  for (const [x, y] of [[box.x, box.y - 40], [5, 5]] as const) {
+  for (const [x, y] of [
+    [box.x, box.y - 40],
+    [5, 5],
+  ] as const) {
     await field.click();
     await expect(find).toBeFocused();
     await page.mouse.click(x, y);

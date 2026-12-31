@@ -14,10 +14,20 @@ export function bestInList(listIds: string[], hits: MeaningHit[] | null, limits:
   const left = new Set(listIds);
   // The hits come best first, so the first one of a bookmark is its better one.
   const listed = hits.filter(({ bookmarkId }) => left.delete(bookmarkId));
-  return listed.slice(0, countKept(listed.map((hit) => hit.score), limits));
+  return listed.slice(
+    0,
+    countKept(
+      listed.map((hit) => hit.score),
+      limits,
+    ),
+  );
 }
 
-export function meaningInList(listIds: string[], hits: MeaningHit[] | null, { pictureText }: { pictureText: boolean }): MeaningHit[] | null {
+export function meaningInList(
+  listIds: string[],
+  hits: MeaningHit[] | null,
+  { pictureText }: { pictureText: boolean },
+): MeaningHit[] | null {
   const wanted = pictureText ? hits : (hits?.filter(({ picture }) => picture === undefined) ?? null);
   return bestInList(listIds, wanted, MEANING_LIMITS);
 }

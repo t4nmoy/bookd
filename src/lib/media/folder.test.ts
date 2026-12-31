@@ -39,11 +39,15 @@ it('writes a file and knows which files it has', async () => {
 
 it('leaves no half file', async () => {
   const files = new Map<string, string>();
-  const full = folderOf(fakeHandle(files, () => {
-    throw new DOMException('', 'QuotaExceededError');
-  }));
+  const full = folderOf(
+    fakeHandle(files, () => {
+      throw new DOMException('', 'QuotaExceededError');
+    }),
+  );
   await expect(full.write('a.jpg', new Blob(['data']), stop)).rejects.toMatchObject({ name: 'QuotaExceededError' });
   expect(files.size).toBe(0);
-  await expect(folderOf(fakeHandle(files)).write('b.jpg', new Blob(['data']), AbortSignal.abort())).rejects.toMatchObject({ name: 'AbortError' });
+  await expect(folderOf(fakeHandle(files)).write('b.jpg', new Blob(['data']), AbortSignal.abort())).rejects.toMatchObject({
+    name: 'AbortError',
+  });
   expect(files.size).toBe(0);
 });

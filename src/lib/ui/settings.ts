@@ -23,7 +23,9 @@ export interface SearchIn {
   pictureMeaning: boolean;
 }
 
-export const searchInItem = storage.defineItem<SearchIn>('local:searchIn', { fallback: { postWords: true, pictureText: true, meaning: true, pictureMeaning: false } });
+export const searchInItem = storage.defineItem<SearchIn>('local:searchIn', {
+  fallback: { postWords: true, pictureText: true, meaning: true, pictureMeaning: false },
+});
 
 export function applyTheme(theme: Theme): void {
   document.documentElement.style.colorScheme = theme === 'system' ? 'light dark' : theme;

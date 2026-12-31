@@ -189,7 +189,12 @@ export function addAutoTags(db: LibraryDb, pairs: { bookmarkId: string; tagId: s
   return db.transaction('rw', [db.tags, db.bookmarks, db.bookmarkTags, db.tagRejections], async () => {
     if (pairs.length === 0) return 0;
     const tags = new Set(await db.tags.toCollection().primaryKeys());
-    const known = new Set(await knownIds(db, pairs.map((pair) => pair.bookmarkId)));
+    const known = new Set(
+      await knownIds(
+        db,
+        pairs.map((pair) => pair.bookmarkId),
+      ),
+    );
     const tagged = new Set((await db.bookmarkTags.toCollection().primaryKeys()).map(([bookmarkId]) => bookmarkId));
     const wanted = pairs.filter(({ bookmarkId, tagId }) => tags.has(tagId) && known.has(bookmarkId) && !tagged.has(bookmarkId));
     const refused = await db.tagRejections.bulkGet(wanted.map(({ bookmarkId, tagId }): [string, string] => [bookmarkId, tagId]));

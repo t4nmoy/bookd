@@ -74,7 +74,9 @@ export async function lookAtPictures(db: LibraryDb, deps: SightDeps): Promise<Si
         if (deps.shouldStop()) return 'stopped';
         if (row) looked.push({ row, data: await vectorOrNull(() => deps.embedPicture(row), deps.probe) });
       }
-      const saved = (await save(db, looked)).flatMap(({ row, data }) => (data === null ? [] : [{ bookmarkId: row.bookmarkId, n: row.n, data }]));
+      const saved = (await save(db, looked)).flatMap(({ row, data }) =>
+        data === null ? [] : [{ bookmarkId: row.bookmarkId, n: row.n, data }],
+      );
       if (saved.length > 0) deps.onSaved(saved);
       deps.onLeft(Math.max(0, keys.length - at - BATCH_SIZE));
     }

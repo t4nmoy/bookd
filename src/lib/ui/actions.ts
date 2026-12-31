@@ -1,6 +1,14 @@
 import { setNote } from '@/lib/db/edits';
 import type { LibraryDb } from '@/lib/db/library';
-import { acceptProposal, dropProposal, dropProposalTag, leaveProposal, renameProposal, restoreProposal, takeOffProposalTag } from '@/lib/db/proposals';
+import {
+  acceptProposal,
+  dropProposal,
+  dropProposalTag,
+  leaveProposal,
+  renameProposal,
+  restoreProposal,
+  takeOffProposalTag,
+} from '@/lib/db/proposals';
 import { savedCopy } from '@/lib/db/saved-copy';
 import { type TagsBefore, restoreTags, tagsBefore } from '@/lib/db/tag-undo';
 import { addTag, ensureTag, moveToTag, removeTag, renameTag } from '@/lib/db/tags';
@@ -162,10 +170,12 @@ export function libraryActions({ db, openTagId, ask, onProblem, onUndo, startDow
     renameProposal: (id, name, word) => save(renameProposal(db, id, name, word).then(() => undefined)),
     acceptProposal: (id) => answer(acceptProposal(db, id)),
     dropProposal: (id) => answer(dropProposal(db, id)),
-    dropProposalTag: (id, word) => changeProposal(dropProposalTag(db, id, word), (before) => UNDO_PROPOSAL_TEXT.leaveOut(extraName(before, word))),
+    dropProposalTag: (id, word) =>
+      changeProposal(dropProposalTag(db, id, word), (before) => UNDO_PROPOSAL_TEXT.leaveOut(extraName(before, word))),
     takeOffProposalTag: (id, word, bookmarkId) =>
       changeProposal(takeOffProposalTag(db, id, word, bookmarkId), (before) => UNDO_PROPOSAL_TEXT.takeOff(extraName(before, word))),
-    leaveProposal: (id, bookmarkId) => changeProposal(leaveProposal(db, id, bookmarkId), (before) => UNDO_PROPOSAL_TEXT.takeOut(before.name)),
+    leaveProposal: (id, bookmarkId) =>
+      changeProposal(leaveProposal(db, id, bookmarkId), (before) => UNDO_PROPOSAL_TEXT.takeOut(before.name)),
     download,
     ask,
   };

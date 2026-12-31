@@ -179,6 +179,8 @@ Bookd is built with [WXT](https://wxt.dev/), React, TypeScript, [Dexie](https://
 | `npm run build` | Builds the extension into `.output/chrome-mv3` |
 | `npm run zip` | Builds it and packs it into a ZIP file for the [Chrome Web Store](docs/store/README.md) |
 | `npm run compile` | Checks the types |
+| `npm run lint` | Looks for likely faults with [ESLint](https://eslint.org/) |
+| `npm run format` | Formats the code with [Prettier](https://prettier.io/). `npm run format:check` only looks |
 | `npm test` | Runs the unit tests |
 | `npm run e2e` | Builds a separate copy and runs the browser tests, in about 8 minutes |
 
@@ -237,7 +239,7 @@ Before you open a pull request:
 
 1. Read [CLAUDE.md](CLAUDE.md), and the `CLAUDE.md` in the folder that you change.
 2. Add tests next to the code. Use made-up posts only, never real ones.
-3. Run `npm run compile` and `npm test`. Run `npm run e2e` when the change is visible in the browser.
+3. Run `npm run format`, `npm run lint`, `npm run compile` and `npm test`. Run `npm run e2e` when the change is visible in the browser.
 
 Ask first about a new permission, a new host or a new package.
 

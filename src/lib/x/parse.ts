@@ -176,7 +176,10 @@ function readQuotable(tweet: unknown): QuotedPost {
   if (!Number.isFinite(createdAt)) throw new UnknownShapeError(`Post ${id} has no date.`);
 
   // A long post keeps the links of its long text apart from the links of its first 280 characters.
-  const linkItems = [...(longText === null ? [] : listAt(note, 'entity_set', 'urls')), ...firstList(listAt(tweet, 'url_entities'), listAt(tweet, 'legacy', 'entities', 'urls'))];
+  const linkItems = [
+    ...(longText === null ? [] : listAt(note, 'entity_set', 'urls')),
+    ...firstList(listAt(tweet, 'url_entities'), listAt(tweet, 'legacy', 'entities', 'urls')),
+  ];
   const links = readLinks(linkItems, at(tweet, 'card'));
   return {
     id,

@@ -41,7 +41,10 @@ async function tagsInLibrary(page: Page, dump: (page: Page) => Promise<{ library
   const textOf = new Map(stores.bookmarks.map((bookmark) => [bookmark.id, bookmark.text]));
   const nameOf = new Map(stores.tags.map((tag) => [tag.id, tag.name]));
   const pairs = (rows: { bookmarkId: string; tagId: string }[], name: string) =>
-    rows.filter((row) => nameOf.get(row.tagId) === name).map((row) => textOf.get(row.bookmarkId)!).sort();
+    rows
+      .filter((row) => nameOf.get(row.tagId) === name)
+      .map((row) => textOf.get(row.bookmarkId)!)
+      .sort();
   return {
     tags: stores.tags.map((tag) => `${tag.name}:${tag.word ?? '-'}`).sort(),
     with: (name: string) => pairs(stores.bookmarkTags, name),
@@ -67,7 +70,11 @@ async function library(page: Page, vectorIds: () => Promise<string[]>) {
   await expect(countOf(page, 'Suggested tags')).toHaveText(String(TAG_TOPICS.length), { timeout: 30_000 });
 }
 
-test('the first sync brings suggested tags; "Accept" makes a tag, and a dropped proposal does not come back', async ({ fakeX, openDashboard, vectorIds }) => {
+test('the first sync brings suggested tags; "Accept" makes a tag, and a dropped proposal does not come back', async ({
+  fakeX,
+  openDashboard,
+  vectorIds,
+}) => {
   test.setTimeout(180_000);
   fakeX.setTexts(TAG_POSTS);
   const page = await openDashboard();
@@ -106,7 +113,11 @@ test('the first sync brings suggested tags; "Accept" makes a tag, and a dropped 
   await expect(page.getByText('8 bookmarks', { exact: true })).toBeVisible();
   // Bookd put the tag there: a dashed outline and an ✕.
   await expect(rows(page).first().locator('.tag--auto')).toContainText(BREAD.main);
-  await expect(rows(page).first().getByRole('button', { name: `Remove the tag ${BREAD.main}` })).toBeVisible();
+  await expect(
+    rows(page)
+      .first()
+      .getByRole('button', { name: `Remove the tag ${BREAD.main}` }),
+  ).toBeVisible();
 
   await line(page, 'Suggested tags').click();
   await page.getByRole('button', { name: `Drop the suggested tag ${POSTGRES.main}`, exact: true }).click();
@@ -127,7 +138,11 @@ test('the first sync brings suggested tags; "Accept" makes a tag, and a dropped 
   expect(seen).toEqual([]);
 });
 
-test('a suggested tag gets its name on the card, and "Accept" right after the typing takes it', async ({ fakeX, openDashboard, vectorIds }) => {
+test('a suggested tag gets its name on the card, and "Accept" right after the typing takes it', async ({
+  fakeX,
+  openDashboard,
+  vectorIds,
+}) => {
   test.setTimeout(180_000);
   fakeX.setTexts(TAG_POSTS);
   const page = await openDashboard();
@@ -164,7 +179,12 @@ test('a suggested tag gets its name on the card, and "Accept" right after the ty
   await expect(title(page)).toHaveText('Baking');
 });
 
-test('a further tag goes on the bookmarks that say its word, and what the user takes off on the card stays off', async ({ fakeX, openDashboard, vectorIds, dump }) => {
+test('a further tag goes on the bookmarks that say its word, and what the user takes off on the card stays off', async ({
+  fakeX,
+  openDashboard,
+  vectorIds,
+  dump,
+}) => {
   test.setTimeout(180_000);
   fakeX.setTexts(TAG_POSTS);
   const page = await openDashboard();
@@ -178,7 +198,9 @@ test('a further tag goes on the bookmarks that say its word, and what the user t
   const [withWord, plain] = [POSTGRES.posts[0]!, POSTGRES.posts[4]!];
   await expect(rowOf(page, withWord).locator('.tag')).toHaveText(PERFORMANCE.word);
   await expect(rowOf(page, plain).locator('.tag')).toHaveCount(0);
-  await rowOf(page, withWord).getByRole('button', { name: `Take the tag ${PERFORMANCE.word} off this bookmark` }).click();
+  await rowOf(page, withWord)
+    .getByRole('button', { name: `Take the tag ${PERFORMANCE.word} off this bookmark` })
+    .click();
   await expect(further(page, POSTGRES.main)).toHaveText([`${PERFORMANCE.word}3 of 8 bookmarks`]);
   await expect(rowOf(page, withWord).locator('.tag')).toHaveCount(0);
   await rowOf(page, plain).hover();
@@ -229,13 +251,19 @@ test('an open proposal keeps "Accept" in view, marks the open post, and the keys
   let page = await openDashboard();
   await synced(page, 60);
   await page.evaluate(async (name) => {
-    const done = <T>(request: IDBRequest<T>) => new Promise<T>((resolve, reject) => {
-      request.onsuccess = () => resolve(request.result);
-      request.onerror = () => reject(request.error);
-    });
+    const done = <T>(request: IDBRequest<T>) =>
+      new Promise<T>((resolve, reject) => {
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      });
     const db = await done(indexedDB.open(name));
     const bookmarkIds = await done(db.transaction('bookmarks').objectStore('bookmarks').getAllKeys());
-    await done(db.transaction('proposals', 'readwrite').objectStore('proposals').put({ id: 'p1', name: 'business', nameFrom: 'user', bookmarkIds, state: 'open' }));
+    await done(
+      db
+        .transaction('proposals', 'readwrite')
+        .objectStore('proposals')
+        .put({ id: 'p1', name: 'business', nameFrom: 'user', bookmarkIds, state: 'open' }),
+    );
     db.close();
   }, LIBRARY_NAME);
   page = await openDashboard();
@@ -253,7 +281,10 @@ test('an open proposal keeps "Accept" in view, marks the open post, and the keys
   await expect(page.getByRole('button', { name: 'Accept the suggested tag business' })).toBeInViewport({ ratio: 1 });
   // "Take out" covers no text of the post.
   await current.hover();
-  const [row, out] = [(await current.boundingBox())!, (await current.getByRole('button', { name: 'Take out of the group' }).boundingBox())!];
+  const [row, out] = [
+    (await current.boundingBox())!,
+    (await current.getByRole('button', { name: 'Take out of the group' }).boundingBox())!,
+  ];
   const text = (await current.locator('.row__text').boundingBox())!;
   expect(out.y).toBeGreaterThanOrEqual(row.y);
   expect(out.y + out.height).toBeLessThanOrEqual(text.y + 1);
@@ -378,7 +409,12 @@ test('a new bookmark gets the tag that it is close to, and an ✕ on it holds', 
   expect(seen).toEqual([]);
 });
 
-test('"Tag the untagged" gives a tag of three bookmarks to the others of its subject', async ({ fakeX, openDashboard, vectorIds, dump }) => {
+test('"Tag the untagged" gives a tag of three bookmarks to the others of its subject', async ({
+  fakeX,
+  openDashboard,
+  vectorIds,
+  dump,
+}) => {
   test.setTimeout(180_000);
   fakeX.setTexts(TAG_POSTS);
   const page = await openDashboard();

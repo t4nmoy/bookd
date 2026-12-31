@@ -18,7 +18,8 @@ function fakeWorker() {
   };
   return { client, calls, emit: (event: WorkerEvent) => listener(event) };
 }
-const sent = (w: ReturnType<typeof fakeWorker>) => w.calls.map((call) => (call.cmd === 'embed' ? `${call.args.kind}:${call.args.text}` : call.cmd));
+const sent = (w: ReturnType<typeof fakeWorker>) =>
+  w.calls.map((call) => (call.cmd === 'embed' ? `${call.args.kind}:${call.args.text}` : call.cmd));
 const one = (value: number) => new Float32Array(TEXT_MODEL.dims).fill(value);
 
 async function loaded() {

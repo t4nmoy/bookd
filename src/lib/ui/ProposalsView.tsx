@@ -30,7 +30,10 @@ function ProposalCard({ db, proposal, openId, onOpen, onAll, onLeave }: Proposal
   const last = bookmarkIds.length > 1 ? bookmarkIds.at(-1) : undefined;
   const shown = [first, last].flatMap((id) => id ?? []).join();
   const which = (id: string) => (last === undefined ? null : id === first ? 'Most typical' : 'Least typical');
-  const samples = useLiveQuery(async () => (await db.bookmarks.bulkGet(shown === '' ? [] : shown.split(','))).flatMap((bookmark) => bookmark ?? []), [db, shown]);
+  const samples = useLiveQuery(
+    async () => (await db.bookmarks.bulkGet(shown === '' ? [] : shown.split(','))).flatMap((bookmark) => bookmark ?? []),
+    [db, shown],
+  );
   // The samples that were read can be those of a moment before.
   const rows = (samples ?? []).filter(({ id }) => id === first || id === last);
   const focusName = useCallback(() => card.current?.querySelector<HTMLElement>('.proposal__name')?.focus(), []);
@@ -45,7 +48,12 @@ function ProposalCard({ db, proposal, openId, onOpen, onAll, onLeave }: Proposal
       <ul className="proposal__samples" aria-label="Bookmarks">
         {rows.map((bookmark) => (
           <li key={bookmark.id}>
-            <button type="button" className="proposal__sample" aria-current={bookmark.id === openId || undefined} onClick={() => onOpen(bookmark.id)}>
+            <button
+              type="button"
+              className="proposal__sample"
+              aria-current={bookmark.id === openId || undefined}
+              onClick={() => onOpen(bookmark.id)}
+            >
               {which(bookmark.id) && <span className="proposal__which">{which(bookmark.id)} </span>}
               <span className="proposal__handle">{`@${bookmark.author.handle}`}</span> {sampleText(bookmark)}
             </button>
@@ -126,7 +134,9 @@ export function ProposalsView({ db, proposals, outside, onOpen, pageId, onPage, 
   }, [page, pageAt]);
 
   if (page) {
-    return <ProposalPage key={page.id} db={db} proposal={page} openId={openId} onOpen={onOpen} onBack={() => onPage(null)} reveal={reveal} />;
+    return (
+      <ProposalPage key={page.id} db={db} proposal={page} openId={openId} onOpen={onOpen} onBack={() => onPage(null)} reveal={reveal} />
+    );
   }
   return (
     <>
@@ -147,7 +157,15 @@ export function ProposalsView({ db, proposals, outside, onOpen, pageId, onPage, 
       <p className="proposals__intro">Bookd found these groups in your untagged bookmarks. Accept one to tag every bookmark in it.</p>
       <div className="proposals" ref={list}>
         {proposals.map((proposal, at) => (
-          <ProposalCard key={proposal.id} db={db} proposal={proposal} openId={openId} onOpen={onOpen} onAll={() => onPage(proposal.id)} onLeave={() => setLeaving({ id: proposal.id, at })} />
+          <ProposalCard
+            key={proposal.id}
+            db={db}
+            proposal={proposal}
+            openId={openId}
+            onOpen={onOpen}
+            onAll={() => onPage(proposal.id)}
+            onLeave={() => setLeaving({ id: proposal.id, at })}
+          />
         ))}
         <p className="proposals__hint">{outsideText(outside)}</p>
       </div>

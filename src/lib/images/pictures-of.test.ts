@@ -3,7 +3,14 @@ import type { Media } from '@/lib/model';
 import { makeBookmark } from '@/lib/testing/make-post';
 import { MAX_PICTURES, filesAtSize, formatOf, picturesOf } from './pictures-of';
 
-const photo = (name: string, over: Partial<Media> = {}): Media => ({ type: 'photo', url: `https://pbs.twimg.com/media/${name}.jpg`, alt: '', width: 1200, height: 800, ...over });
+const photo = (name: string, over: Partial<Media> = {}): Media => ({
+  type: 'photo',
+  url: `https://pbs.twimg.com/media/${name}.jpg`,
+  alt: '',
+  width: 1200,
+  height: 800,
+  ...over,
+});
 const link = { url: 'u', expandedUrl: 'https://example.com', displayUrl: 'example.com', cardTitle: 'T', cardDescription: '' };
 
 it('names the pictures of the post, of its article, of its link and of the quoted post', () => {
@@ -34,7 +41,10 @@ it('names none for a bookmark with no picture', () => {
 });
 
 it('asks for a size first and then for the saved address', () => {
-  expect(filesAtSize('https://pbs.twimg.com/media/A.jpg', 'medium')).toEqual(['https://pbs.twimg.com/media/A?format=jpg&name=medium', 'https://pbs.twimg.com/media/A.jpg']);
+  expect(filesAtSize('https://pbs.twimg.com/media/A.jpg', 'medium')).toEqual([
+    'https://pbs.twimg.com/media/A?format=jpg&name=medium',
+    'https://pbs.twimg.com/media/A.jpg',
+  ]);
   expect(filesAtSize('https://pbs.twimg.com/card_img/1/C?format=png&name=280x280', 'orig')).toEqual([
     'https://pbs.twimg.com/card_img/1/C?format=png&name=orig',
     'https://pbs.twimg.com/card_img/1/C?format=png&name=280x280',

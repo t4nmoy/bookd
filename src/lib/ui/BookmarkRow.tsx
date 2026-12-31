@@ -109,7 +109,19 @@ interface BookmarkRowProps {
 
 const NO_TAGS: string[] = [];
 
-export function BookmarkRow({ bookmark, tagIds, autoTagIds = NO_TAGS, hit, pictureText, selected, onOpen, pick, dragIds, parts, showNote = false }: BookmarkRowProps) {
+export function BookmarkRow({
+  bookmark,
+  tagIds,
+  autoTagIds = NO_TAGS,
+  hit,
+  pictureText,
+  selected,
+  onOpen,
+  pick,
+  dragIds,
+  parts,
+  showNote = false,
+}: BookmarkRowProps) {
   const { tags, actions } = useOrganize();
   const [dragging, setDragging] = useState(false);
   // The drag event comes from the row, wherever the press was. So the press tells a button or the checkbox from the rest.
@@ -194,7 +206,9 @@ export function BookmarkRow({ bookmark, tagIds, autoTagIds = NO_TAGS, hit, pictu
               <Marked text={excerpt(text, terms)} terms={terms} />
             </p>
           )}
-          {(foundInNote || (showNote && bookmark.note !== '')) && <Reason Icon={StickyNote} name="Your note" found={bookmark.note} terms={terms} />}
+          {(foundInNote || (showNote && bookmark.note !== '')) && (
+            <Reason Icon={StickyNote} name="Your note" found={bookmark.note} terms={terms} />
+          )}
           {hit && !foundInNote && <Why bookmark={bookmark} hit={hit} pictureText={pictureText} />}
         </div>
         {(parts?.chips.length || shownTags.length > 0 || host !== undefined || bookmark.onX === 0) && (

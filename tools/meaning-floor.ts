@@ -92,8 +92,12 @@ const two = (value: number) => value.toFixed(2);
 const three = (value: number) => value.toFixed(3);
 const mean = (values: number[]) => values.reduce((sum, value) => sum + value, 0) / values.length;
 
-say(`Model ${TEXT_MODEL.id}, pooling ${TEXT_MODEL.pooling}. ${english.length} English posts, ${longs.length} long posts, ${others.length} posts in other languages.`);
-say(`${topical.length} queries with a topic, ${finds.length} searches for one known post, ${nothing.length} queries that fit nothing (${asked.length} of them are asked by the product).`);
+say(
+  `Model ${TEXT_MODEL.id}, pooling ${TEXT_MODEL.pooling}. ${english.length} English posts, ${longs.length} long posts, ${others.length} posts in other languages.`,
+);
+say(
+  `${topical.length} queries with a topic, ${finds.length} searches for one known post, ${nothing.length} queries that fit nothing (${asked.length} of them are asked by the product).`,
+);
 
 say('\n1. Scores (lowest, 5%, middle, 95%, highest)');
 const spread = (scores: number[]) => {
@@ -109,18 +113,35 @@ for (const kind of ['question', 'phrase', 'word'] as const) {
   for (const query of topical.filter((q) => q.kind === kind)) {
     const list = rankings.get(query)!;
     for (const { post, score } of list) (post.topic === query.topic ? right : wrong).push(score);
-    for (const a of list) for (const b of list) if (a.post.topic === query.topic && b.post.topic !== query.topic) {
-      pairs += 1;
-      if (a.score > b.score) wins += 1;
-    }
+    for (const a of list)
+      for (const b of list)
+        if (a.post.topic === query.topic && b.post.topic !== query.topic) {
+          pairs += 1;
+          if (a.score > b.score) wins += 1;
+        }
   }
   say(`  ${kind.padEnd(9)} posts of the topic   ${spread(right)}`);
   say(`  ${''.padEnd(9)} other posts          ${spread(wrong)}`);
 }
 say(`  A post of the topic is over another post in ${two((100 * wins) / pairs)}% of the pairs.`);
-say(`  The 5 best posts of a topic query are of its topic in ${two(100 * mean(topical.map((query) => rankings.get(query)!.slice(0, 5).filter((entry) => entry.post.topic === query.topic).length / 5)))}% of the places.`);
+say(
+  `  The 5 best posts of a topic query are of its topic in ${two(
+    100 *
+      mean(
+        topical.map(
+          (query) =>
+            rankings
+              .get(query)!
+              .slice(0, 5)
+              .filter((entry) => entry.post.topic === query.topic).length / 5,
+        ),
+      ),
+  )}% of the places.`,
+);
 say(`  known post         ${spread(finds.map((find) => find.score))}`);
-say(`  The known post is first in ${finds.filter((find) => find.place === 1).length} of ${finds.length} searches, in the first 3 in ${finds.filter((find) => find.place <= 3).length}, in the first 5 in ${finds.filter((find) => find.place <= 5).length}. Worst place: ${Math.max(...finds.map((find) => find.place))}.`);
+say(
+  `  The known post is first in ${finds.filter((find) => find.place === 1).length} of ${finds.length} searches, in the first 3 in ${finds.filter((find) => find.place <= 3).length}, in the first 5 in ${finds.filter((find) => find.place <= 5).length}. Worst place: ${Math.max(...finds.map((find) => find.place))}.`,
+);
 say('  The best score of each query that fits nothing:');
 for (const query of nothing) {
   const best = rankings.get(query)![0]!;
@@ -158,28 +179,51 @@ const byFloor = (limits: ListLimits) => (scores: number[]) => countKept(scores, 
 // What the product keeps: the limits of the library on the score of every post, then the limits of the list.
 const byAll = (limits: Limits) => (scores: number[]) => {
   const lowest = lowestKept(scores, limits);
-  return countKept(scores.filter((score) => score >= lowest), limits);
+  return countKept(
+    scores.filter((score) => score >= lowest),
+    limits,
+  );
 };
-const cells = FLOORS.flatMap((floor) => BANDS.map((width) => ({ floor, band: width, most, ...measure(byFloor({ floor, band: width, most })) })));
-say(`\n2. The floor by itself. Each floor and band, with ${most} hits at most: recall / precision of the topic queries, hits for each query | known posts kept | hits of the queries that fit nothing`);
+const cells = FLOORS.flatMap((floor) =>
+  BANDS.map((width) => ({ floor, band: width, most, ...measure(byFloor({ floor, band: width, most })) })),
+);
+say(
+  `\n2. The floor by itself. Each floor and band, with ${most} hits at most: recall / precision of the topic queries, hits for each query | known posts kept | hits of the queries that fit nothing`,
+);
 say(`  floor  ${BANDS.map((width) => `band ${two(width)}`.padEnd(27)).join('')}`);
 for (const floor of FLOORS) {
   const row = cells.filter((cell) => cell.floor === floor);
-  say(`  ${two(floor)}   ${row.map((cell) => `${two(cell.recall)}/${two(cell.precision)} ${cell.each.toFixed(1).padStart(4)} |${String(cell.foundKept).padStart(3)} |${String(cell.nothingHits).padStart(3)}`.padEnd(27)).join('')}`);
+  say(
+    `  ${two(floor)}   ${row.map((cell) => `${two(cell.recall)}/${two(cell.precision)} ${cell.each.toFixed(1).padStart(4)} |${String(cell.foundKept).padStart(3)} |${String(cell.nothingHits).padStart(3)}`.padEnd(27)).join('')}`,
+  );
 }
 
 // A query that fits nothing must not get a list: one hit for every three such queries at most. The lowest floor that gives this
 // keeps the most right posts.
 const allowed = Math.floor(asked.length / 3);
 const chosen = cells.find((cell) => cell.band === band && cell.nothingHits <= allowed);
-say(`\n3. The chosen floor, with the band ${two(band)}: the lowest floor at which the ${asked.length} queries that fit nothing keep ${allowed} hits or fewer together.`);
+say(
+  `\n3. The chosen floor, with the band ${two(band)}: the lowest floor at which the ${asked.length} queries that fit nothing keep ${allowed} hits or fewer together.`,
+);
 if (chosen) {
-  say(`  floor ${two(chosen.floor)}: recall ${two(chosen.recall)}, precision ${two(chosen.precision)}, ${chosen.each.toFixed(1)} hits for each topic query, ${chosen.foundKept} of ${finds.length} known posts kept, ${chosen.nothingHits} hits for the queries that fit nothing`);
+  say(
+    `  floor ${two(chosen.floor)}: recall ${two(chosen.recall)}, precision ${two(chosen.precision)}, ${chosen.each.toFixed(1)} hits for each topic query, ${chosen.foundKept} of ${finds.length} known posts kept, ${chosen.nothingHits} hits for the queries that fit nothing`,
+  );
   for (const kind of ['question', 'phrase', 'word'] as const) {
-    const part = measure(byFloor(chosen), topical.filter((query) => query.kind === kind));
+    const part = measure(
+      byFloor(chosen),
+      topical.filter((query) => query.kind === kind),
+    );
     say(`    ${kind.padEnd(9)} recall ${two(part.recall)}, precision ${two(part.precision)}, ${part.each.toFixed(1)} hits for each query`);
   }
-  const lost = finds.filter((find) => find.place > countKept(find.list.map((entry) => entry.score), chosen));
+  const lost = finds.filter(
+    (find) =>
+      find.place >
+      countKept(
+        find.list.map((entry) => entry.score),
+        chosen,
+      ),
+  );
   for (const find of lost) say(`    lost: ${JSON.stringify(find.query)} (place ${find.place}, score ${three(find.score)})`);
 } else {
   say('  No floor of the table fits the rule.');
@@ -189,13 +233,22 @@ const keptOf = byAll(used);
 
 const { crowd, base, rate } = MEANING_LIMITS;
 const spreads = (count: number) => base + rate * Math.log(count);
-say(`\n4. The whole rule on these ${posts.length} posts. A library of ${crowd} bookmarks or more also asks a hit to stand out from the crowd of its search:`);
-say(`   ${two(base)} + ${two(rate)} × ln(bookmarks) spreads over the middle score. That is ${spreads(posts.length).toFixed(1)} spreads here, ${spreads(1000).toFixed(1)} for 1,000 bookmarks and ${spreads(10_000).toFixed(1)} for 10,000.`);
+say(
+  `\n4. The whole rule on these ${posts.length} posts. A library of ${crowd} bookmarks or more also asks a hit to stand out from the crowd of its search:`,
+);
+say(
+  `   ${two(base)} + ${two(rate)} × ln(bookmarks) spreads over the middle score. That is ${spreads(posts.length).toFixed(1)} spreads here, ${spreads(1000).toFixed(1)} for 1,000 bookmarks and ${spreads(10_000).toFixed(1)} for 10,000.`,
+);
 say('   base and rate are not measured here: this set is too small.');
 const whole = measure(keptOf);
-say(`  recall ${two(whole.recall)}, precision ${two(whole.precision)}, ${whole.each.toFixed(1)} hits for each topic query, ${whole.foundKept} of ${finds.length} known posts kept, ${whole.nothingHits} hits for the queries that fit nothing`);
+say(
+  `  recall ${two(whole.recall)}, precision ${two(whole.precision)}, ${whole.each.toFixed(1)} hits for each topic query, ${whole.foundKept} of ${finds.length} known posts kept, ${whole.nothingHits} hits for the queries that fit nothing`,
+);
 for (const kind of ['question', 'phrase', 'word'] as const) {
-  const part = measure(keptOf, topical.filter((query) => query.kind === kind));
+  const part = measure(
+    keptOf,
+    topical.filter((query) => query.kind === kind),
+  );
   say(`    ${kind.padEnd(9)} recall ${two(part.recall)}, precision ${two(part.precision)}, ${part.each.toFixed(1)} hits for each query`);
 }
 for (const find of finds.filter((entry) => entry.place > keptOf(entry.list.map((row) => row.score)))) {
@@ -204,7 +257,9 @@ for (const find of finds.filter((entry) => entry.place > keptOf(entry.list.map((
 say('  Other values of base:');
 for (const other of [-0.4, -0.2, 0, 0.2, 0.4]) {
   const part = measure(byAll({ ...used, base: other }));
-  say(`    ${two(other)}: recall ${two(part.recall)}, precision ${two(part.precision)}, ${part.each.toFixed(1)} hits for each topic query, ${part.foundKept} known posts kept, ${part.nothingHits} hits for the queries that fit nothing`);
+  say(
+    `    ${two(other)}: recall ${two(part.recall)}, precision ${two(part.precision)}, ${part.each.toFixed(1)} hits for each topic query, ${part.foundKept} known posts kept, ${part.nothingHits} hits for the queries that fit nothing`,
+  );
 }
 
 say('\n5. The long posts, for the question of their topic');
@@ -213,7 +268,9 @@ for (const post of longs) {
   const list = rankings.get(query)!;
   const place = list.findIndex((entry) => entry.post === post) + 1;
   const { score, chunk } = scoreOf(query.vector, post.doc);
-  say(`  ${post.topic!.padEnd(18)} place ${String(place).padStart(3)} of ${list.length}, score ${three(score)}, best chunk ${chunk + 1} of ${post.doc.chunks.length}, ${place <= keptOf(list.map((entry) => entry.score)) ? 'kept' : 'dropped'}`);
+  say(
+    `  ${post.topic!.padEnd(18)} place ${String(place).padStart(3)} of ${list.length}, score ${three(score)}, best chunk ${chunk + 1} of ${post.doc.chunks.length}, ${place <= keptOf(list.map((entry) => entry.score)) ? 'kept' : 'dropped'}`,
+  );
 }
 
 say('\n6. The posts and queries of the end-to-end tests');
@@ -230,15 +287,27 @@ for (const { query, post } of E2E_QUERIES) {
   const score = list[place - 1]!.score;
   const next = list.find((entry) => entry.post !== post)!;
   const kept = keptOf(list.map((entry) => entry.score));
-  const lowest = lowestKept(list.map((entry) => entry.score), used);
-  say(`  ${JSON.stringify(query).padEnd(42)} post ${String(post).padStart(2)}: place ${place}, score ${three(score)}, next post ${String(next.post).padStart(2)} at ${three(next.score)}, kept ${kept}`);
+  const lowest = lowestKept(
+    list.map((entry) => entry.score),
+    used,
+  );
+  say(
+    `  ${JSON.stringify(query).padEnd(42)} post ${String(post).padStart(2)}: place ${place}, score ${three(score)}, next post ${String(next.post).padStart(2)} at ${three(next.score)}, kept ${kept}`,
+  );
   if (place !== 1) faults.push(`"${query}": post ${post} is at place ${place}, not first.`);
-  else if (score < lowest + 0.03) faults.push(`"${query}": post ${post} has ${three(score)}, less than 0.03 over the lowest score that stays, ${three(lowest)}.`);
+  else if (score < lowest + 0.03)
+    faults.push(`"${query}": post ${post} has ${three(score)}, less than 0.03 over the lowest score that stays, ${three(lowest)}.`);
 }
 const both = await e2eRanking('bread starter');
 const keptBoth = keptOf(both.map((entry) => entry.score));
-say(`  "bread starter": ${both.slice(0, 4).map((entry) => `post ${entry.post} ${three(entry.score)}`).join(', ')}; kept ${keptBoth}`);
-if ([both[0]!.post, both[1]!.post].sort((a, b) => a - b).join() !== '0,12') faults.push('"bread starter": the two best posts are not posts 12 and 0.');
+say(
+  `  "bread starter": ${both
+    .slice(0, 4)
+    .map((entry) => `post ${entry.post} ${three(entry.score)}`)
+    .join(', ')}; kept ${keptBoth}`,
+);
+if ([both[0]!.post, both[1]!.post].sort((a, b) => a - b).join() !== '0,12')
+  faults.push('"bread starter": the two best posts are not posts 12 and 0.');
 if (keptBoth < 2) faults.push('"bread starter": post 0 or post 12 is dropped.');
 const nothingE2e = await e2eRanking('zxqv plomk');
 say(`  "zxqv plomk": best ${three(nothingE2e[0]!.score)}, kept ${keptOf(nothingE2e.map((entry) => entry.score))}`);
@@ -260,7 +329,9 @@ for (const query of topical) {
     }
   });
 }
-say(`  ${strays} of ${topical.length * others.length} pairs of a topic query and such a post are kept. ${ownStrays} of them are about the topic of the query.`);
+say(
+  `  ${strays} of ${topical.length * others.length} pairs of a topic query and such a post are kept. ${ownStrays} of them are about the topic of the query.`,
+);
 const strayBest = Math.max(...asked.flatMap((query) => others.map((post) => scoreOf(query.vector, post.doc).score)));
 say(`  The best score of such a post for a query that fits nothing: ${strayBest.toFixed(4)}.`);
 for (const [lang, scores] of perLang) say(`    ${lang}: scores ${spread(scores)}`);

@@ -110,7 +110,12 @@ test('search by words works while the model cannot load, and search by meaning s
   await expect(rows(page).first()).toContainText('Similar meaning', { timeout: 30_000 });
 });
 
-test('the model comes from Hugging Face with no cookie, and the browser asks for no other host', async ({ fakeX, openDashboard, vectorIds, context }) => {
+test('the model comes from Hugging Face with no cookie, and the browser asks for no other host', async ({
+  fakeX,
+  openDashboard,
+  vectorIds,
+  context,
+}) => {
   // A cookie of the kind that goes with every request that takes cookies along.
   await context.addCookies([{ name: 'made_up_login', value: '1', domain: 'huggingface.co', path: '/', secure: true, sameSite: 'None' }]);
   const visit = await context.newPage();
@@ -151,7 +156,12 @@ test('the page shows the download of the model, then the reading, then nothing',
   await expect(page.getByText('Search by meaning', { exact: false })).toHaveCount(0);
 });
 
-test('the page does not say that it downloads when the model comes from the cache of the browser', async ({ fakeX, openDashboard, vectorIds, context }) => {
+test('the page does not say that it downloads when the model comes from the cache of the browser', async ({
+  fakeX,
+  openDashboard,
+  vectorIds,
+  context,
+}) => {
   fakeX.setTexts(E2E_POSTS);
   const page = await openDashboard();
   await library(page, vectorIds);
@@ -172,9 +182,19 @@ test('the page does not say that it downloads when the model comes from the cach
 });
 
 // The model of the build before this one.
-const OLDER = { id: 'text:bge-small-en-v1.5:q8:ea104da', dims: 384, path: '/Xenova/bge-small-en-v1.5/resolve/ea104dacec62c0de699686887e3f920caeb4f3e3/' };
+const OLDER = {
+  id: 'text:bge-small-en-v1.5:q8:ea104da',
+  dims: 384,
+  path: '/Xenova/bge-small-en-v1.5/resolve/ea104dacec62c0de699686887e3f920caeb4f3e3/',
+};
 
-test('a library with the vectors of an older model gets the vectors of the model in use', async ({ fakeX, openDashboard, vectorIds, dump, context }) => {
+test('a library with the vectors of an older model gets the vectors of the model in use', async ({
+  fakeX,
+  openDashboard,
+  vectorIds,
+  dump,
+  context,
+}) => {
   fakeX.setPosts(5);
   const page = await openDashboard();
   await synced(page, 5);
@@ -207,12 +227,19 @@ test('a library with the vectors of an older model gets the vectors of the model
   await expect.poll(models, { timeout: 30_000 }).toEqual(Array(5).fill(TEXT_MODEL.id));
 });
 
-test('the files of an older model leave the cache of the browser, and the files of the model in use stay', async ({ fakeX, openDashboard, vectorIds, context }) => {
+test('the files of an older model leave the cache of the browser, and the files of the model in use stay', async ({
+  fakeX,
+  openDashboard,
+  vectorIds,
+  context,
+}) => {
   fakeX.setTexts(E2E_POSTS);
   const page = await openDashboard();
   await library(page, vectorIds);
   const cached = () =>
-    page.evaluate(async () => (await (await caches.open('transformers-cache')).keys()).map((request) => new URL(request.url).pathname).sort());
+    page.evaluate(async () =>
+      (await (await caches.open('transformers-cache')).keys()).map((request) => new URL(request.url).pathname).sort(),
+    );
   expect(await cached()).toEqual(modelPaths);
   await page.evaluate(async (file) => {
     await (await caches.open('transformers-cache')).put(`https://huggingface.co${file}`, new Response('older'));

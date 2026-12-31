@@ -25,7 +25,11 @@ it('gives null for a picture that X no longer has', async () => {
 });
 
 it('tells a refused picture from a host that gives no answer', async () => {
-  const fails = (ask: () => Promise<Response>) => fetchPicture(URL_A, ask).then(() => null, (error) => error as NoAnswer);
+  const fails = (ask: () => Promise<Response>) =>
+    fetchPicture(URL_A, ask).then(
+      () => null,
+      (error) => error as NoAnswer,
+    );
   for (const code of [403, 503]) expect(await fails(async () => status(code))).toMatchObject({ refused: true });
   expect(await fails(async () => status(429))).toMatchObject({ refused: false });
   const offline = await fails(() => Promise.reject(new TypeError('Failed to fetch')));

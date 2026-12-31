@@ -143,7 +143,12 @@ function TagMenu({ label, trigger, layerClass, tags, checked, picked, onChoose, 
   };
   if (!checked) {
     return (
-      <Combobox.Root<TagChoice> {...shared} value={picked ? choiceOf(picked) : null} onValueChange={(choice, { reason }) => choose(choice, reason)} onOpenChange={opened}>
+      <Combobox.Root<TagChoice>
+        {...shared}
+        value={picked ? choiceOf(picked) : null}
+        onValueChange={(choice, { reason }) => choose(choice, reason)}
+        onOpenChange={opened}
+      >
         {parts}
       </Combobox.Root>
     );
@@ -154,7 +159,11 @@ function TagMenu({ label, trigger, layerClass, tags, checked, picked, onChoose, 
       multiple
       value={chosen}
       onValueChange={(next, { reason }) =>
-        choose(next.find((choice) => !chosen.some((old) => isSame(old, choice))) ?? chosen.find((old) => !next.some((choice) => isSame(old, choice))), reason)
+        choose(
+          next.find((choice) => !chosen.some((old) => isSame(old, choice))) ??
+            chosen.find((old) => !next.some((choice) => isSame(old, choice))),
+          reason,
+        )
       }
       onOpenChange={opened}
     >

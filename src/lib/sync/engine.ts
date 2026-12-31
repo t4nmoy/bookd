@@ -2,15 +2,7 @@ import type { LibraryDb } from '@/lib/db/library';
 import { finishFullSync, finishQuickSync, loadSyncRow, restartFullSync, savePage, startFullSync } from '@/lib/db/save-page';
 import type { ParsedPage } from '@/lib/model';
 import { UnknownShapeError, XAnswerError } from '@/lib/x/parse';
-import {
-  ERROR_WAITS_MS,
-  MAX_PAGES_PER_RUN,
-  MAX_RATE_WAIT_MS,
-  RATE_LIMIT_RETRIES,
-  RATE_RESERVE,
-  pageWait,
-  rateLimitWait,
-} from './pace';
+import { ERROR_WAITS_MS, MAX_PAGES_PER_RUN, MAX_RATE_WAIT_MS, RATE_LIMIT_RETRIES, RATE_RESERVE, pageWait, rateLimitWait } from './pace';
 
 export type SyncMode = 'quick' | 'full';
 
@@ -48,8 +40,7 @@ export interface SyncProgress {
 }
 
 export type SyncOutcome =
-  | { done: true; added: number; markedGone: number }
-  | { done: false; kind: StopKind; httpStatus: number | null; added: number };
+  { done: true; added: number; markedGone: number } | { done: false; kind: StopKind; httpStatus: number | null; added: number };
 
 export interface EngineDeps {
   userId: string;
@@ -103,7 +94,7 @@ export async function runSync(mode: SyncMode, deps: EngineDeps): Promise<SyncOut
   let newHead: string[] = [];
   let uncertain = false;
   // true when a quick sync knows that the library has everything below its last page.
-  let caughtUp = false;
+  let caughtUp: boolean;
 
   // X does not accept the saved cursor: the full sync starts again from the top, once. Otherwise the run stops.
   const refused = async (kind: StopKind, httpStatus: number | null = null): Promise<SyncOutcome | null> => {

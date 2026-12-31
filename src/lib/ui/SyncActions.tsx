@@ -13,7 +13,11 @@ export function SyncActions({ line }: { line: SyncLine }) {
           Open X
         </button>
       )}
-      <button type="button" className={openX ? undefined : 'button--main'} onClick={() => toBackground({ type: 'sync/request', kind: 'resume' })}>
+      <button
+        type="button"
+        className={openX ? undefined : 'button--main'}
+        onClick={() => toBackground({ type: 'sync/request', kind: 'resume' })}
+      >
         Sync
       </button>
     </div>

@@ -14,7 +14,14 @@ const address = (name: string) => `https://pbs.twimg.com/media/${name}.jpg`;
 const withPictures = (...names: string[]): Partial<Post> => ({ media: names.map((name) => ({ ...makeMedia(), url: address(name) })) });
 const vector = () => new Float32Array(TEXT_MODEL.dims).fill(0.05);
 const copy = () => ({ type: 'image/webp', data: new Uint8Array([1, 2]).buffer, width: 400, height: 300 });
-const read = (n: number, name: string, over: Partial<ReadPicture> = {}): ReadPicture => ({ n, url: address(name), text: `Words of ${name}`, vector: null, copy: copy(), ...over });
+const read = (n: number, name: string, over: Partial<ReadPicture> = {}): ReadPicture => ({
+  n,
+  url: address(name),
+  text: `Words of ${name}`,
+  vector: null,
+  copy: copy(),
+  ...over,
+});
 
 it('gives the newest bookmark with pictures first', async () => {
   const db = openLibrary('9600');
@@ -36,7 +43,9 @@ it('saves the words, the vector and the small copy of each picture', async () =>
   // The third picture is gone from X: nothing is kept of it.
   expect(texts).toEqual([{ bookmarkId: '1', source: 'ocr:0', text: 'Words of A', rev: before + 1 }]);
   expect((await db.meta.get('textsRev'))!.value).toBe(before + 1);
-  expect((await db.vectors.toArray()).map(({ source, model, index }) => ({ source, model, index }))).toEqual([{ source: 'ocr:0', model: TEXT_MODEL.id, index: 'text' }]);
+  expect((await db.vectors.toArray()).map(({ source, model, index }) => ({ source, model, index }))).toEqual([
+    { source: 'ocr:0', model: TEXT_MODEL.id, index: 'text' },
+  ]);
   expect((await db.pictures.toArray()).map(({ n, url, width }) => ({ n, url, width }))).toEqual([
     { n: 0, url: address('A'), width: 400 },
     { n: 1, url: address('B'), width: 400 },
@@ -106,7 +115,13 @@ it('takes away what the model saw in a picture that changed or is gone', async (
   const db = openLibrary('9606');
   await savePage(db, pageOf([makeEntry(1, withPictures('A', 'B', 'C'))]), quick);
   await finishImageJob(db, (await nextImageJob(db))!, [read(0, 'A'), read(1, 'B'), read(2, 'C')]);
-  const seen = { model: PICTURE_MODEL.id, index: 'image' as const, textRev: 0, dims: PICTURE_MODEL.dims, data: new Float32Array(PICTURE_MODEL.dims) };
+  const seen = {
+    model: PICTURE_MODEL.id,
+    index: 'image' as const,
+    textRev: 0,
+    dims: PICTURE_MODEL.dims,
+    data: new Float32Array(PICTURE_MODEL.dims),
+  };
   await db.vectors.bulkPut([0, 1, 2].map((n) => ({ bookmarkId: '1', source: `ocr:${n}`, ...seen })));
   await savePage(db, pageOf([makeEntry(1, withPictures('A', 'New'))]), quick);
   await finishImageJob(db, (await nextImageJob(db))!, [read(0, 'A', { copy: null }), read(1, 'New')]);

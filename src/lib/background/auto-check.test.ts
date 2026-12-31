@@ -11,8 +11,12 @@ async function syncsOf(from: CheckFrom, minutes: number | null, xTabOpen = true)
   const check = createAutoCheck({
     lastSyncAt: async () => (minutes === null ? null : 0),
     hasXTab: async () => xTabOpen,
-    sync: async (opensTab, tabId) => { syncs.push({ opensTab, tabId, slept }); },
-    sleep: async (ms) => { slept += ms; },
+    sync: async (opensTab, tabId) => {
+      syncs.push({ opensTab, tabId, slept });
+    },
+    sleep: async (ms) => {
+      slept += ms;
+    },
     now: () => (minutes ?? 0) * MINUTE,
     random: () => 0,
   });

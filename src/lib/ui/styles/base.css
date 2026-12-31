@@ -15,7 +15,12 @@ body {
   background: var(--bg);
   color: var(--text);
   /* On the body, not on :root: the body of an extension page starts with a smaller font size of its own. */
-  font: var(--body)/1.45 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font:
+    var(--body)/1.45 system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    sans-serif;
 }
 
 h1,

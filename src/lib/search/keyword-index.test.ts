@@ -14,9 +14,16 @@ it('finds a bookmark by every word, with the last word as a start', () => {
 
 it('gives one hit for each bookmark and says where the words are', () => {
   const index = new KeywordIndex();
-  index.upsert([row('1', 'main', 'A photo of my desk'), row('1', 'ocr:0', 'whiteboard: postgres postgres'), row('2', 'link:0:3', 'An article on postgres')]);
+  index.upsert([
+    row('1', 'main', 'A photo of my desk'),
+    row('1', 'ocr:0', 'whiteboard: postgres postgres'),
+    row('2', 'link:0:3', 'An article on postgres'),
+  ]);
   const hits = index.search('postgres');
-  expect(hits.map((h) => [h.bookmarkId, h.reason]).sort()).toEqual([['1', 'text in the image'], ['2', 'in the linked page']]);
+  expect(hits.map((h) => [h.bookmarkId, h.reason]).sort()).toEqual([
+    ['1', 'text in the image'],
+    ['2', 'in the linked page'],
+  ]);
   expect(index.size).toBe(3);
 });
 
@@ -42,7 +49,10 @@ it('finds a word that touches an emoji or a symbol', () => {
   const index = new KeywordIndex();
   index.upsert([row('1', 'main', '🚀launch day for $TSLA, see `useEffect` and C++ ❤️')]);
   for (const query of ['launch', 'tsla', '$TSLA', 'useeffect', 'C++', '🚀', 'launch day', 'tsla see']) {
-    expect(index.search(query).map((h) => h.bookmarkId), query).toEqual(['1']);
+    expect(
+      index.search(query).map((h) => h.bookmarkId),
+      query,
+    ).toEqual(['1']);
   }
   expect(index.search('aunch')).toEqual([]);
 });
@@ -65,7 +75,9 @@ it('adds many texts in pieces, with a pause between the pieces', async () => {
   const index = new KeywordIndex();
   const rows = Array.from({ length: 1200 }, (_, i) => row(String(i), 'main', `text number${i}`));
   let pauses = 0;
-  await upsertInChunks(index, rows, async () => { pauses += 1; });
+  await upsertInChunks(index, rows, async () => {
+    pauses += 1;
+  });
   expect(pauses).toBe(2);
   expect(index.size).toBe(1200);
   expect(index.search('number1199').map((h) => h.bookmarkId)).toEqual(['1199']);
@@ -114,7 +126,20 @@ it('names the post and not its picture when both have the words', () => {
 
 it('says that the words are in the note, and names the post first', () => {
   const index = new KeywordIndex();
-  index.upsert([row('1', 'main', 'My desk'), row('1', 'note', 'raise the prices'), row('2', 'main', 'Lower prices'), row('2', 'note', 'prices prices')]);
-  expect(index.search('prices').map((hit) => [hit.bookmarkId, hit.reason]).sort()).toEqual([['1', 'in your note'], ['2', 'words match']]);
+  index.upsert([
+    row('1', 'main', 'My desk'),
+    row('1', 'note', 'raise the prices'),
+    row('2', 'main', 'Lower prices'),
+    row('2', 'note', 'prices prices'),
+  ]);
+  expect(
+    index
+      .search('prices')
+      .map((hit) => [hit.bookmarkId, hit.reason])
+      .sort(),
+  ).toEqual([
+    ['1', 'in your note'],
+    ['2', 'words match'],
+  ]);
   expect(index.search('prices', { postWords: false })).toEqual([]);
 });

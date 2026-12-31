@@ -165,7 +165,11 @@ export function connectIndex(userId: string, deps: IndexClientDeps = chromeIndex
   void open();
 
   // Sends one request and gives what `read` takes from its answer. null: no answer in time, or no connection.
-  function ask<Answer>(request: (id: number) => FromDashboard, waitMs: number, read: (answer: ToDashboard) => Answer | null): Promise<Answer | null> {
+  function ask<Answer>(
+    request: (id: number) => FromDashboard,
+    waitMs: number,
+    read: (answer: ToDashboard) => Answer | null,
+  ): Promise<Answer | null> {
     const open = port;
     if (open === null) return Promise.resolve(null);
     return new Promise((resolve) => {
@@ -189,8 +193,10 @@ export function connectIndex(userId: string, deps: IndexClientDeps = chromeIndex
 
   return {
     search: (query) =>
-      ask((id) => ({ type: 'search', id, query }), SEARCH_WAIT_MS, (answer) =>
-        answer.type === 'hits' ? { hits: answer.hits, pictures: answer.pictures ?? null } : null,
+      ask(
+        (id) => ({ type: 'search', id, query }),
+        SEARCH_WAIT_MS,
+        (answer) => (answer.type === 'hits' ? { hits: answer.hits, pictures: answer.pictures ?? null } : null),
       ),
     see(on) {
       wantsSight = on;
@@ -200,7 +206,11 @@ export function connectIndex(userId: string, deps: IndexClientDeps = chromeIndex
     tagUntagged: () => ask((id) => ({ type: 'tag-untagged', id, userId }), ORGANIZE_WAIT_MS, organized),
     split: (tagId) =>
       knows('split')
-        ? ask((id) => ({ type: 'split', id, userId, tagId }), ORGANIZE_WAIT_MS, (answer) => (answer.type === 'split' ? answer.answer : null))
+        ? ask(
+            (id) => ({ type: 'split', id, userId, tagId }),
+            ORGANIZE_WAIT_MS,
+            (answer) => (answer.type === 'split' ? answer.answer : null),
+          )
         : Promise.resolve(null),
     watch(onState) {
       watchers.add(onState);

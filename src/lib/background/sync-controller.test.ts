@@ -13,9 +13,24 @@ import { endpointItem, lastEndpointItem } from './endpoint';
 import { type ControllerDeps, FULL_EVERY_MS, createSyncController, lastSyncAt, openedTabItem } from './sync-controller';
 import { tabDeps } from './testing';
 
-const ENDPOINT: Endpoint = { queryId: 'Q1', operation: 'Bookmarks', variables: '{"count":20}', features: '{}', fieldToggles: '', bearer: 'Bearer T' };
+const ENDPOINT: Endpoint = {
+  queryId: 'Q1',
+  operation: 'Bookmarks',
+  variables: '{"count":20}',
+  features: '{}',
+  fieldToggles: '',
+  bearer: 'Bearer T',
+};
 
-function setup(over: { account?: Account | null; shown?: Record<number, Endpoint>; answering?: number[]; run?: typeof runSync; sleep?: ControllerDeps['sleep'] } = {}) {
+function setup(
+  over: {
+    account?: Account | null;
+    shown?: Record<number, Endpoint>;
+    answering?: number[];
+    run?: typeof runSync;
+    sleep?: ControllerDeps['sleep'];
+  } = {},
+) {
   const t = tabDeps(over.answering ?? [5], [{ id: 5, active: true }]);
   const asked: ToXTab[] = [];
   const kept = { started: 0, stopped: 0 };
@@ -24,20 +39,43 @@ function setup(over: { account?: Account | null; shown?: Record<number, Endpoint
   const account = over.account === undefined ? { userId: '42', handle: 'owner' } : over.account;
   const deps: ControllerDeps = {
     tabs: t.deps,
-    ask: async <T,>(tab: number, message: ToXTab) => {
+    ask: async <T>(tab: number, message: ToXTab) => {
       asked.push(message);
       const answer = message.type === 'x/account' ? account : message.type === 'x/endpoint' ? over.shown?.[tab] : null;
       return (answer ?? null) as T | null;
     },
-    sleep: over.sleep ?? (async (ms) => { clock += ms; }),
+    sleep:
+      over.sleep ??
+      (async (ms) => {
+        clock += ms;
+      }),
     now: () => clock,
     random: () => 0,
-    keepAlive: () => { kept.started++; return () => { kept.stopped++; }; },
+    keepAlive: () => {
+      kept.started++;
+      return () => {
+        kept.stopped++;
+      };
+    },
     run: over.run ?? (async () => ({ done: true, added: 0, markedGone: 0 })),
-    wakeIndex: (userId) => { woken.push(userId); },
+    wakeIndex: (userId) => {
+      woken.push(userId);
+    },
   };
   // ready() stores the endpoint, as if X's own request was seen.
-  return { controller: createSyncController(deps), deps, tabs: t, asked, kept, woken, clock: () => clock, setClock: (ms: number) => { clock = ms; }, ready: () => endpointItem.setValue(ENDPOINT) };
+  return {
+    controller: createSyncController(deps),
+    deps,
+    tabs: t,
+    asked,
+    kept,
+    woken,
+    clock: () => clock,
+    setClock: (ms: number) => {
+      clock = ms;
+    },
+    ready: () => endpointItem.setValue(ENDPOINT),
+  };
 }
 
 beforeEach(() => fakeBrowser.reset());
@@ -45,7 +83,15 @@ beforeEach(() => fakeBrowser.reset());
 it('runs one sync at a time', async () => {
   let release!: () => void;
   const done: SyncOutcome = { done: true, added: 0, markedGone: 0 };
-  const run = vi.fn<typeof runSync>().mockImplementationOnce(() => new Promise((resolve) => { release = () => resolve(done); })).mockResolvedValue(done);
+  const run = vi
+    .fn<typeof runSync>()
+    .mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          release = () => resolve(done);
+        }),
+    )
+    .mockResolvedValue(done);
   const t = setup({ run });
   await t.ready();
   const first = t.controller.request('quick');
@@ -60,7 +106,15 @@ it('runs one sync at a time', async () => {
 
 it('takes "auto" as a full sync on the first run and a week after the last one', async () => {
   const modes: string[] = [];
-  const run: typeof runSync = async (mode, deps) => { modes.push(mode); if (mode === 'full') { await startFullSync(deps.db, deps.now()); await savePage(deps.db, makeParsedPage([1]), { mode: 'full', cursorAfter: null, now: deps.now() }); await finishFullSync(deps.db, deps.now()); } return { done: true, added: 0, markedGone: 0 }; };
+  const run: typeof runSync = async (mode, deps) => {
+    modes.push(mode);
+    if (mode === 'full') {
+      await startFullSync(deps.db, deps.now());
+      await savePage(deps.db, makeParsedPage([1]), { mode: 'full', cursorAfter: null, now: deps.now() });
+      await finishFullSync(deps.db, deps.now());
+    }
+    return { done: true, added: 0, markedGone: 0 };
+  };
   const t = setup({ run, account: { userId: '4301', handle: 'owner' } });
   await t.ready();
   await t.controller.request('auto');
@@ -76,7 +130,13 @@ it('takes "auto" as a full sync on the first run and a week after the last one',
 
 it('takes "auto" as a full sync when the library does not know where the last one began', async () => {
   const modes: string[] = [];
-  const t = setup({ account: { userId: '4311', handle: 'owner' }, run: async (mode) => { modes.push(mode); return { done: true, added: 0, markedGone: 0 }; } });
+  const t = setup({
+    account: { userId: '4311', handle: 'owner' },
+    run: async (mode) => {
+      modes.push(mode);
+      return { done: true, added: 0, markedGone: 0 };
+    },
+  });
   const db = openLibrary('4311');
   await startFullSync(db, t.clock());
   await finishFullSync(db, t.clock());
@@ -93,7 +153,13 @@ it('takes "auto" as a full sync when one did not finish', async () => {
   await startFullSync(db, 1);
   await savePage(db, makeParsedPage([1], 'c1'), { mode: 'full', cursorAfter: 'c1', now: 2 });
   await db.sync.update('state', { lastFullAt: new Date(2026, 11, 25, 9, 0, 0).getTime() });
-  const t = setup({ account: { userId: '4302', handle: 'owner' }, run: async (mode) => { modes.push(mode); return { done: true, added: 0, markedGone: 0 }; } });
+  const t = setup({
+    account: { userId: '4302', handle: 'owner' },
+    run: async (mode) => {
+      modes.push(mode);
+      return { done: true, added: 0, markedGone: 0 };
+    },
+  });
   await t.ready();
   await t.controller.request('auto');
   expect(modes).toEqual(['full']);
@@ -111,14 +177,24 @@ it('reports "logged-out" and sends nothing to X', async () => {
 
 it('writes the account before the sync runs', async () => {
   let seen: Account | null = null;
-  const t = setup({ run: async () => { seen = await accountItem.getValue(); return { done: true, added: 0, markedGone: 0 }; } });
+  const t = setup({
+    run: async () => {
+      seen = await accountItem.getValue();
+      return { done: true, added: 0, markedGone: 0 };
+    },
+  });
   await t.ready();
   await t.controller.request('quick');
   expect(seen).toEqual({ userId: '42', handle: 'owner' });
 });
 
 it('opens a tab when none answers, and removes it after the sync, also after an error', async () => {
-  const t = setup({ answering: [99], run: async () => { throw new Error('boom'); } });
+  const t = setup({
+    answering: [99],
+    run: async () => {
+      throw new Error('boom');
+    },
+  });
   await t.ready();
   await t.controller.request('quick');
   expect(t.tabs.deps.create).toHaveBeenCalledTimes(1);
@@ -154,7 +230,12 @@ it('forgets the endpoint when X no longer knows it', async () => {
 });
 
 it('shows the result of a sync', async () => {
-  const t = setup({ run: async (_mode, deps) => { deps.onProgress({ status: 'running', mode: 'quick', pagesRead: 1, added: 3, retryAt: null }); return { done: true, added: 3, markedGone: 0 }; } });
+  const t = setup({
+    run: async (_mode, deps) => {
+      deps.onProgress({ status: 'running', mode: 'quick', pagesRead: 1, added: 3, retryAt: null });
+      return { done: true, added: 3, markedGone: 0 };
+    },
+  });
   await t.ready();
   await t.controller.request('quick');
   expect(await syncStatusItem.getValue()).toMatchObject({ status: 'idle', added: 3, pagesRead: 1, error: null });
@@ -169,10 +250,11 @@ it('clears a "running" status that a stopped service worker left', async () => {
 
 it('keeps the status of its own running sync at worker start', async () => {
   let release!: () => void;
-  const run: typeof runSync = (_mode, deps) => new Promise((resolve) => {
-    deps.onProgress({ status: 'running', mode: 'quick', pagesRead: 1, added: 2, retryAt: null });
-    release = () => resolve({ done: true, added: 2, markedGone: 0 });
-  });
+  const run: typeof runSync = (_mode, deps) =>
+    new Promise((resolve) => {
+      deps.onProgress({ status: 'running', mode: 'quick', pagesRead: 1, added: 2, retryAt: null });
+      release = () => resolve({ done: true, added: 2, markedGone: 0 });
+    });
   const t = setup({ run });
   await t.ready();
   const pending = t.controller.request('quick');
@@ -200,7 +282,12 @@ it('ends a wait when the user stops the sync', async () => {
 it('reports "no-endpoint" at once when the open tab shows none and a new tab does not open', async () => {
   const t = setup({ answering: [5] });
   let slept = 0;
-  const controller = createSyncController({ ...t.deps, sleep: async (ms) => { slept += ms; } });
+  const controller = createSyncController({
+    ...t.deps,
+    sleep: async (ms) => {
+      slept += ms;
+    },
+  });
   await controller.request('quick');
   expect((await syncStatusItem.getValue()).error).toEqual({ kind: 'no-endpoint', httpStatus: null });
   expect(t.tabs.removed).toEqual([99]);
@@ -290,14 +377,17 @@ it('takes the Sync button as a quick sync when no full sync is open or due', asy
 });
 
 it('keeps the handle it knows when the page does not show one yet, and reads it again before the sync ends', async () => {
-  const answers = [{ userId: '42', handle: '' }, { userId: '42', handle: 'late_owner' }];
+  const answers = [
+    { userId: '42', handle: '' },
+    { userId: '42', handle: 'late_owner' },
+  ];
   const t = setup();
   await t.ready();
   await accountItem.setValue({ userId: '42', handle: 'owner' });
   let during: Account | null = null;
   const controller = createSyncController({
     ...t.deps,
-    ask: async <T,>(_tab: number, message: ToXTab) => (message.type === 'x/account' ? answers.shift() ?? null : null) as T | null,
+    ask: async <T>(_tab: number, message: ToXTab) => (message.type === 'x/account' ? (answers.shift() ?? null) : null) as T | null,
     run: async () => {
       during = await accountItem.getValue();
       return { done: true, added: 0, markedGone: 0 };
@@ -314,7 +404,13 @@ it('keeps the handle it knows when the page does not show one yet, and reads it 
 
 it('notes the tab it opened, and a new worker removes a tab that an old worker left', async () => {
   let noted: number | null = null;
-  const t = setup({ answering: [99], run: async () => { noted = await openedTabItem.getValue(); return { done: true, added: 0, markedGone: 0 }; } });
+  const t = setup({
+    answering: [99],
+    run: async () => {
+      noted = await openedTabItem.getValue();
+      return { done: true, added: 0, markedGone: 0 };
+    },
+  });
   await t.ready();
   await t.controller.request('quick');
   expect(noted).toBe(99);
@@ -327,7 +423,10 @@ it('notes the tab it opened, and a new worker removes a tab that an old worker l
 });
 
 it('waits like between two pages before its first request in a tab it opened', async () => {
-  for (const [answering, expected] of [[[99], 600], [[5], 0]] as const) {
+  for (const [answering, expected] of [
+    [[99], 600],
+    [[5], 0],
+  ] as const) {
     fakeBrowser.reset();
     const t = setup({ answering: [...answering] });
     await t.ready();
@@ -335,8 +434,13 @@ it('waits like between two pages before its first request in a tab it opened', a
     let sleptBeforeRun = -1;
     const controller = createSyncController({
       ...t.deps,
-      sleep: async (ms) => { slept += ms; },
-      run: async () => { sleptBeforeRun = slept; return { done: true, added: 0, markedGone: 0 }; },
+      sleep: async (ms) => {
+        slept += ms;
+      },
+      run: async () => {
+        sleptBeforeRun = slept;
+        return { done: true, added: 0, markedGone: 0 };
+      },
     });
     await controller.request('quick');
     expect(sleptBeforeRun).toBe(expected);
@@ -459,9 +563,17 @@ it('a check that fails leaves the status as it was', async () => {
   const synced = { ...IDLE_STATUS, added: 4, pagesRead: 1, finishedAt: 7 };
   const failed = { ...synced, status: 'error' as const, error: { kind: 'network' as const, httpStatus: null } };
   // The last one is left from a service worker that Chrome stopped.
-  for (const [before, after] of [[synced, synced], [failed, failed], [{ ...synced, status: 'running' as const }, synced]]) {
+  for (const [before, after] of [
+    [synced, synced],
+    [failed, failed],
+    [{ ...synced, status: 'running' as const }, synced],
+  ]) {
     await syncStatusItem.setValue(before!);
-    const t = setup({ run: async () => { throw new Error('boom'); } });
+    const t = setup({
+      run: async () => {
+        throw new Error('boom');
+      },
+    });
     await t.ready();
     await t.controller.request('quick', 5, { opensTab: false });
     expect(await syncStatusItem.getValue()).toEqual(after);

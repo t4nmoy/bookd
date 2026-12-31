@@ -96,7 +96,7 @@ export function MediaGrid({ db, media, openKey, onOpen, reveal }: MediaGridProps
     gap: GAP,
     paddingStart: GRID_TOP,
     scrollPaddingStart: GRID_TOP,
-    // A new function tells the list library that the pictures have other heights.
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- a new function tells the list library that the pictures have other heights.
     getItemKey: useCallback((index: number) => mediaKey(media[index]!), [media, width]),
   });
 

@@ -14,7 +14,11 @@ function CopyText({ text }: { text: string }) {
     return () => clearTimeout(timer);
   }, [copied]);
   return (
-    <button type="button" className="button--quiet mediatools__copy" onClick={() => void navigator.clipboard.writeText(text).then(() => setCopied(true))}>
+    <button
+      type="button"
+      className="button--quiet mediatools__copy"
+      onClick={() => void navigator.clipboard.writeText(text).then(() => setCopied(true))}
+    >
       {copied ? <Check /> : <Copy />}
       <span aria-live="polite">{copied ? 'Copied' : 'Copy text'}</span>
     </button>

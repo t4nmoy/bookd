@@ -84,10 +84,15 @@ async function groupsOf(library: Library): Promise<Group[]> {
   }));
 }
 const tagsText = (group: Pick<Group, 'main' | 'extras'>) =>
-  group.main === '' ? 'no shared word' : [`"${group.main}"`, ...group.extras.map((extra) => `"${extra.word}" on ${extra.members.length}`)].join(' + ');
+  group.main === ''
+    ? 'no shared word'
+    : [`"${group.main}"`, ...group.extras.map((extra) => `"${extra.word}" on ${extra.members.length}`)].join(' + ');
 // The same text for the tags that a file of posts expects.
 const wantedText = (wanted: { main: string; extras: { word: string; count: number }[] }) =>
-  tagsText({ main: wanted.main, extras: wanted.extras.map((extra) => ({ word: extra.word, members: Array.from({ length: extra.count }, () => 0) })) });
+  tagsText({
+    main: wanted.main,
+    extras: wanted.extras.map((extra) => ({ word: extra.word, members: Array.from({ length: extra.count }, () => 0) })),
+  });
 // The group that is exactly these places of its library.
 const groupOf = (groups: Group[], places: number[]) => {
   const wanted = [...places].sort((a, b) => a - b).join();
@@ -104,11 +109,15 @@ say(`Model ${TEXT_MODEL.id}. Limits: ${JSON.stringify(TAG_LIMITS)}`);
 
 // The made-up posts of the search tool: the topic of each post is known.
 const tunePosts = TUNE_POSTS.map((post, n) => ({ ...post, n })).filter((post) => !post.long);
-const tune = libraryOf(await Promise.all(tunePosts.map(async (post) => ({ ...(await embed(post.text, tuneAuthor(post.n))), lang: post.lang }))));
+const tune = libraryOf(
+  await Promise.all(tunePosts.map(async (post) => ({ ...(await embed(post.text, tuneAuthor(post.n))), lang: post.lang }))),
+);
 const topicOf = (i: number) => (tunePosts[i]!.lang === 'en' ? tunePosts[i]!.topic : null);
 const topics = [...new Set(tunePosts.map((_, i) => topicOf(i)).filter((topic) => topic !== null))];
 
-say(`\n1. Groups of ${tunePosts.length} made-up posts in ${topics.length} topics (posts in other languages and small talk are in the library)`);
+say(
+  `\n1. Groups of ${tunePosts.length} made-up posts in ${topics.length} topics (posts in other languages and small talk are in the library)`,
+);
 const tuneGroups = await groupsOf(tune);
 for (const group of tuneGroups) {
   const counts = new Map<string, number>();
@@ -148,25 +157,30 @@ for (const size of [3, 5, 8]) {
 
 // The posts of the end-to-end tests.
 say(`\n3. The ${TAG_POSTS.length} posts of the end-to-end tests`);
-const e2ePosts = async (texts: string[]) => Promise.all(texts.map(async (text, n) => ({ ...(await embed(text, e2eAuthor(n))), lang: 'en' })));
+const e2ePosts = async (texts: string[]) =>
+  Promise.all(texts.map(async (text, n) => ({ ...(await embed(text, e2eAuthor(n))), lang: 'en' })));
 const e2e = libraryOf(await e2ePosts(TAG_POSTS));
 const placesOf = (topic: number) => TAG_TOPICS[topic]!.posts.map((post) => TAG_POSTS.indexOf(post));
 if (e2e.posts.length < TAG_LIMITS.minLibrary) fault(`the end-to-end tests have ${e2e.posts.length} posts, under the smallest library`);
 
 const e2eGroups = await groupsOf(e2e);
 for (const group of e2eGroups) say(`  a group of ${group.members.length}, tags: ${tagsText(group)}`);
-if (e2eGroups.length !== TAG_TOPICS.length) fault(`the posts of the end-to-end tests give ${e2eGroups.length} groups, not ${TAG_TOPICS.length}`);
+if (e2eGroups.length !== TAG_TOPICS.length)
+  fault(`the posts of the end-to-end tests give ${e2eGroups.length} groups, not ${TAG_TOPICS.length}`);
 const groupOfTopic = (t: number) => groupOf(e2eGroups, placesOf(t));
 TAG_TOPICS.forEach((topic, t) => {
   const group = groupOfTopic(t);
   if (!group) fault(`no group is exactly the ${placesOf(t).length} posts of "${topic.main}"`);
-  else if (tagsText(group) !== wantedText(topic)) fault(`the group of "${topic.main}" has the tags ${tagsText(group)}; the end-to-end tests expect ${wantedText(topic)}`);
+  else if (tagsText(group) !== wantedText(topic))
+    fault(`the group of "${topic.main}" has the tags ${tagsText(group)}; the end-to-end tests expect ${wantedText(topic)}`);
 });
 
 {
   const centers = TAG_TOPICS.map((topic, t) => centerFor(e2e, topic.main, placesOf(t))!);
   const inTopic = new Set(TAG_TOPICS.flatMap((_, t) => placesOf(t)));
-  const nearest = Math.max(...e2e.vectors.flatMap((vector, i) => (inTopic.has(i) ? [] : centers.map((center) => dot(vector, center.center)))));
+  const nearest = Math.max(
+    ...e2e.vectors.flatMap((vector, i) => (inTopic.has(i) ? [] : centers.map((center) => dot(vector, center.center)))),
+  );
   say(`  the post of no topic that is nearest to a group is at ${two(nearest)} from its center`);
   if (nearest > TAG_LIMITS.join - 2 * ROOM) fault(`a post of no topic is at ${two(nearest)} from a group of the end-to-end tests`);
 }
@@ -181,9 +195,16 @@ for (const [t, topic] of TAG_TOPICS.entries()) {
     const center = centerFor(library, topic.main, placesOf(t))!;
     const closeness = dot(library.vectors.at(-1)!, center.center);
     say(`    "${topic.main}": limit ${two(center.limit)}, the later post ${label} is at ${two(closeness)}`);
-    if (label === 'of the topic') say(`      its own posts are at ${placesOf(t).map((i) => two(dot(library.vectors[i]!, center.center))).join(', ')}`);
-    if (label === 'of the topic' && closeness < center.limit + ROOM) fault(`the later post of "${topic.main}" is at ${two(closeness)}, with a limit of ${two(center.limit)}`);
-    if (label !== 'of the topic' && closeness > center.limit - 2 * ROOM) fault(`the later post about another thing is at ${two(closeness)} from "${topic.main}"`);
+    if (label === 'of the topic')
+      say(
+        `      its own posts are at ${placesOf(t)
+          .map((i) => two(dot(library.vectors[i]!, center.center)))
+          .join(', ')}`,
+      );
+    if (label === 'of the topic' && closeness < center.limit + ROOM)
+      fault(`the later post of "${topic.main}" is at ${two(closeness)}, with a limit of ${two(center.limit)}`);
+    if (label !== 'of the topic' && closeness > center.limit - 2 * ROOM)
+      fault(`the later post about another thing is at ${two(closeness)} from "${topic.main}"`);
   }
 }
 
@@ -196,7 +217,8 @@ say('  "Tag the untagged" with a tag of the first three posts of a topic');
   e2e.posts.forEach((_, i) => {
     if (members.includes(i)) return;
     const closeness = dot(e2e.vectors[i]!, center.center);
-    if (Math.abs(closeness - center.limit) < ROOM / 2) fault(`a post is at ${two(closeness)} from the tag made by hand, too near its limit of ${two(center.limit)}`);
+    if (Math.abs(closeness - center.limit) < ROOM / 2)
+      fault(`a post is at ${two(closeness)} from the tag made by hand, too near its limit of ${two(center.limit)}`);
     if (tagsFor(e2e.vectors[i]!, [center], MOST_AUTO_TAGS).length > 0) got.push(i);
   });
   const ofTopic = got.filter((i) => placesOf(TAG_BY_HAND.topic).includes(i)).length;
@@ -236,17 +258,24 @@ say(`  Two words are one thing at ${two(TAG_LIMITS.sameThing)} or more. The clos
   for (const [kind, a, b] of pairs) {
     const closeness = dot(vectors.get(a)!, vectors.get(b)!);
     say(`    ${two(closeness)}  ${a} / ${b}  (${labels[kind]})`);
-    if (kind === 'one' && closeness < TAG_LIMITS.sameThing + ROOM) fault(`"${a}" and "${b}" are at ${two(closeness)}: too near the limit to count as one thing`);
-    if (kind === 'two' && closeness > TAG_LIMITS.sameThing - 2 * ROOM) fault(`"${a}" and "${b}" are at ${two(closeness)}: too near the limit to count as two things`);
+    if (kind === 'one' && closeness < TAG_LIMITS.sameThing + ROOM)
+      fault(`"${a}" and "${b}" are at ${two(closeness)}: too near the limit to count as one thing`);
+    if (kind === 'two' && closeness > TAG_LIMITS.sameThing - 2 * ROOM)
+      fault(`"${a}" and "${b}" are at ${two(closeness)}: too near the limit to count as two things`);
   }
 }
 
 // Prints how far each choice of the tags of a group is from its limit, and reports one that is too near. sameThing, noRoom: the hashtag words that give no tag.
 async function choicesOf(library: Library, group: Group): Promise<{ sameThing: string[]; noRoom: string[]; share: number }> {
   const vectors = await vectorsOf(group.words);
-  const ranked = group.words.map((word) => ({ word, closeness: dot(vectors.get(word)!, group.center) })).sort((a, b) => b.closeness - a.closeness);
-  say(`    "${group.main}": the words by their closeness to the group: ${ranked.map(({ word, closeness }) => `${word} ${two(closeness)}`).join(', ')}`);
-  if (ranked.length > 1 && ranked[0]!.closeness - ranked[1]!.closeness < ROOM) fault(`the main tag "${ranked[0]!.word}" is ${two(ranked[0]!.closeness - ranked[1]!.closeness)} before "${ranked[1]!.word}"`);
+  const ranked = group.words
+    .map((word) => ({ word, closeness: dot(vectors.get(word)!, group.center) }))
+    .sort((a, b) => b.closeness - a.closeness);
+  say(
+    `    "${group.main}": the words by their closeness to the group: ${ranked.map(({ word, closeness }) => `${word} ${two(closeness)}`).join(', ')}`,
+  );
+  if (ranked.length > 1 && ranked[0]!.closeness - ranked[1]!.closeness < ROOM)
+    fault(`the main tag "${ranked[0]!.word}" is ${two(ranked[0]!.closeness - ranked[1]!.closeness)} before "${ranked[1]!.word}"`);
   const saidBy = (word: string) => group.members.filter((i) => textKeys(library.posts[i]!.text).has(wordKey(word))).length;
   const hashtags = new Set(library.posts.flatMap((post) => hashtagKeys(post.text)));
   const tags = [group.main];
@@ -258,9 +287,14 @@ async function choicesOf(library: Library, group: Group): Promise<{ sameThing: s
     const nearest = Math.max(...tags.map((tag) => dot(vectors.get(word)!, vectors.get(tag)!)));
     const same = nearest >= TAG_LIMITS.sameThing;
     const full = tags.length > TAG_LIMITS.mostExtras;
-    const what = same ? 'it is the same thing' : full ? `it is one more than the ${TAG_LIMITS.mostExtras} further tags of a group` : 'it is a further tag';
+    const what = same
+      ? 'it is the same thing'
+      : full
+        ? `it is one more than the ${TAG_LIMITS.mostExtras} further tags of a group`
+        : 'it is a further tag';
     say(`      #${word}, in ${said} posts: at ${two(nearest)} from the nearest tag of the group, so ${what}`);
-    if (Math.abs(nearest - TAG_LIMITS.sameThing) < ROOM) fault(`the word "${word}" is at ${two(nearest)} from a tag of "${group.main}", too near the limit of ${two(TAG_LIMITS.sameThing)}`);
+    if (Math.abs(nearest - TAG_LIMITS.sameThing) < ROOM)
+      fault(`the word "${word}" is at ${two(nearest)} from a tag of "${group.main}", too near the limit of ${two(TAG_LIMITS.sameThing)}`);
     if (same) sameThing.push(word);
     else if (full) noRoom.push(word);
     else tags.push(word);
@@ -273,7 +307,10 @@ async function choicesOf(library: Library, group: Group): Promise<{ sameThing: s
 say(`  ${RULE_GROUPS.length} made-up groups that use each rule, in a library with the posts of table 1`);
 {
   const texts = RULE_GROUPS.flatMap((rule) => rule.posts);
-  const library = libraryOf([...tune.posts, ...(await Promise.all(texts.map(async (text, n) => ({ ...(await embed(text, tuneAuthor(500 + n))), lang: 'en' }))))]);
+  const library = libraryOf([
+    ...tune.posts,
+    ...(await Promise.all(texts.map(async (text, n) => ({ ...(await embed(text, tuneAuthor(500 + n))), lang: 'en' })))),
+  ]);
   const groups = await groupsOf(library);
   let from = tune.posts.length;
   for (const rule of RULE_GROUPS) {
@@ -291,9 +328,16 @@ say(`  ${RULE_GROUPS.length} made-up groups that use each rule, in a library wit
     const keeps = group.keepsWord ? 'keeps' : 'does not keep';
     say(`      the most typical word is "${group.words[0]}"; the tag ${keeps} its word`);
     if (group.keepsWord !== rule.keepsWord) fault(`the tag "${rule.main}" ${keeps} its word: ${percent(share)} of its posts say it`);
-    if (rule.mostTypical !== undefined && group.words[0] !== rule.mostTypical) fault(`the most typical word of "${rule.main}" is "${group.words[0]}", not "${rule.mostTypical}"`);
-    if (sameThing.join() !== (rule.sameThing ?? []).join()) fault(`in "${rule.main}", the words that are the same thing as a tag are [${sameThing.join(', ')}], not [${(rule.sameThing ?? []).join(', ')}]`);
-    if (noRoom.join() !== (rule.noRoom ?? []).join()) fault(`in "${rule.main}", the words with no room for a further tag are [${noRoom.join(', ')}], not [${(rule.noRoom ?? []).join(', ')}]`);
+    if (rule.mostTypical !== undefined && group.words[0] !== rule.mostTypical)
+      fault(`the most typical word of "${rule.main}" is "${group.words[0]}", not "${rule.mostTypical}"`);
+    if (sameThing.join() !== (rule.sameThing ?? []).join())
+      fault(
+        `in "${rule.main}", the words that are the same thing as a tag are [${sameThing.join(', ')}], not [${(rule.sameThing ?? []).join(', ')}]`,
+      );
+    if (noRoom.join() !== (rule.noRoom ?? []).join())
+      fault(
+        `in "${rule.main}", the words with no room for a further tag are [${noRoom.join(', ')}], not [${(rule.noRoom ?? []).join(', ')}]`,
+      );
   }
 }
 
@@ -303,9 +347,11 @@ for (const [t, topic] of TAG_TOPICS.entries()) {
   if (!group) continue;
   const { share } = await choicesOf(e2e, group);
   if (share < TAG_LIMITS.wordShare) fault(`only ${percent(share)} of the posts of "${topic.main}" say the word: the tag would not keep it`);
-  if (!textKeys(topic.later).has(wordKey(topic.main))) fault(`the later post of "${topic.main}" does not say the word, so it would get no tag by itself`);
+  if (!textKeys(topic.later).has(wordKey(topic.main)))
+    fault(`the later post of "${topic.main}" does not say the word, so it would get no tag by itself`);
   for (const extra of topic.extras) {
-    if (textKeys(topic.later).has(wordKey(extra.word))) fault(`the later post of "${topic.main}" says "${extra.word}": the end-to-end test expects that it does not get that tag`);
+    if (textKeys(topic.later).has(wordKey(extra.word)))
+      fault(`the later post of "${topic.main}" says "${extra.word}": the end-to-end test expects that it does not get that tag`);
   }
   const [first] = group.extras;
   if (first === undefined || topic.laterWithWord === undefined) continue;
@@ -314,11 +360,20 @@ for (const [t, topic] of TAG_TOPICS.entries()) {
   const further = centerFor(library, first.word, first.members)!;
   const main = centerFor(library, topic.main, group.members)!;
   const [plain, withWord] = [library.vectors.at(-2)!, library.vectors.at(-1)!];
-  say(`      "${first.word}": limit ${two(further.limit)}; the later post that says the word is at ${two(dot(withWord, further.center))}, and at ${two(dot(withWord, main.center))} from "${topic.main}" (limit ${two(main.limit)})`);
-  say(`      the later post that does not say it is at ${two(dot(plain, further.center))}: ${dot(plain, further.center) >= further.limit ? 'only the word keeps the tag away' : 'it is not close enough either'}`);
-  if (!textKeys(topic.laterWithWord).has(wordKey(first.word)) || !textKeys(topic.laterWithWord).has(wordKey(topic.main))) fault(`the second later post of "${topic.main}" does not say both words`);
-  if (dot(withWord, further.center) < further.limit + ROOM) fault(`the later post that says "${first.word}" is at ${two(dot(withWord, further.center))}, with a limit of ${two(further.limit)}`);
-  if (dot(withWord, main.center) < main.limit + ROOM) fault(`the later post that says "${first.word}" is at ${two(dot(withWord, main.center))} from "${topic.main}", with a limit of ${two(main.limit)}`);
+  say(
+    `      "${first.word}": limit ${two(further.limit)}; the later post that says the word is at ${two(dot(withWord, further.center))}, and at ${two(dot(withWord, main.center))} from "${topic.main}" (limit ${two(main.limit)})`,
+  );
+  say(
+    `      the later post that does not say it is at ${two(dot(plain, further.center))}: ${dot(plain, further.center) >= further.limit ? 'only the word keeps the tag away' : 'it is not close enough either'}`,
+  );
+  if (!textKeys(topic.laterWithWord).has(wordKey(first.word)) || !textKeys(topic.laterWithWord).has(wordKey(topic.main)))
+    fault(`the second later post of "${topic.main}" does not say both words`);
+  if (dot(withWord, further.center) < further.limit + ROOM)
+    fault(`the later post that says "${first.word}" is at ${two(dot(withWord, further.center))}, with a limit of ${two(further.limit)}`);
+  if (dot(withWord, main.center) < main.limit + ROOM)
+    fault(
+      `the later post that says "${first.word}" is at ${two(dot(withWord, main.center))} from "${topic.main}", with a limit of ${two(main.limit)}`,
+    );
 }
 
 if (check) for (const line of faults) console.error(line);

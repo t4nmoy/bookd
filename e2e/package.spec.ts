@@ -2,13 +2,20 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { EXTENSION_DIR, expect, test } from './fixtures';
 
-const files = () => fs.readdirSync(EXTENSION_DIR, { recursive: true, encoding: 'utf8' }).filter((name) => fs.statSync(path.join(EXTENSION_DIR, name)).isFile());
+const files = () =>
+  fs
+    .readdirSync(EXTENSION_DIR, { recursive: true, encoding: 'utf8' })
+    .filter((name) => fs.statSync(path.join(EXTENSION_DIR, name)).isFile());
 
 test('the package names no code on another host', () => {
   const remoteCode = /https?:\/\/[^\s"'`/]*(cdn|unpkg|esm\.sh|githubusercontent)[^\s"'`]*/g;
   const scripts = files().filter((name) => /\.(m?js|html)$/.test(name));
   expect(scripts.length).toBeGreaterThan(5);
-  expect(scripts.flatMap((name) => (fs.readFileSync(path.join(EXTENSION_DIR, name), 'utf8').match(remoteCode) ?? []).map((address) => `${name}: ${address}`))).toEqual([]);
+  expect(
+    scripts.flatMap((name) =>
+      (fs.readFileSync(path.join(EXTENSION_DIR, name), 'utf8').match(remoteCode) ?? []).map((address) => `${name}: ${address}`),
+    ),
+  ).toEqual([]);
 });
 
 test('the manifest names an icon of each size, and each is a PNG file of that size', () => {

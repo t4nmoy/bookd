@@ -36,7 +36,11 @@ export function firstRunSteps({ status, total, index, pending }: Progress): Step
   const loaded = status.finishedAt !== null && !isSyncing(status);
   const load: Step = loaded
     ? { label: 'Load bookmarks from X', detail: number(total), state: 'done' }
-    : { label: 'Load bookmarks from X', detail: total === 0 ? '' : `${number(total)} so far`, state: isSyncing(status) ? 'now' : 'stopped' };
+    : {
+        label: 'Load bookmarks from X',
+        detail: total === 0 ? '' : `${number(total)} so far`,
+        state: isSyncing(status) ? 'now' : 'stopped',
+      };
   const search: Step = { label: 'Get search by meaning (110 MB, once)', detail: '', state: 'next' };
   if (isDownloading(index)) {
     search.share = index!.download!;

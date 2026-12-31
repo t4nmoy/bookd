@@ -2,7 +2,17 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { Sparkles, Tag as TagIcon } from 'lucide-react';
 import { type CSSProperties, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
-import { type ListCounts, type ListView, countLists, isTagView, listIds, tagOfView, tagView, tagsOfView, viewAfterMerge } from '@/lib/db/list';
+import {
+  type ListCounts,
+  type ListView,
+  countLists,
+  isTagView,
+  listIds,
+  tagOfView,
+  tagView,
+  tagsOfView,
+  viewAfterMerge,
+} from '@/lib/db/list';
 import { proposalsPage } from '@/lib/db/proposals';
 import { loadSyncRow } from '@/lib/db/save-page';
 import { colorTags, listTags } from '@/lib/db/tags';
@@ -35,7 +45,16 @@ import { MediaPage } from './MediaPage';
 import { MediaViewer } from './MediaViewer';
 import { Notices } from './Notices';
 import { type Organize, OrganizeContext } from './organize';
-import { SAVE_PROBLEM, WORKING_TEXT, emptyListText, emptySearchText, listTitle, listsInWords, offText, organizeNotice } from './organize-text';
+import {
+  SAVE_PROBLEM,
+  WORKING_TEXT,
+  emptyListText,
+  emptySearchText,
+  listTitle,
+  listsInWords,
+  offText,
+  organizeNotice,
+} from './organize-text';
 import { ProposalsView } from './ProposalsView';
 import { SavedPictures } from './SavedPictures';
 import { SearchBox } from './SearchBox';
@@ -149,15 +168,26 @@ export function App({ connect }: AppProps = {}) {
   const open = useOpenBookmark(db, openId);
   const unfinished = useLiveQuery(async () => (db ? (await loadSyncRow(db)).fullCursor !== null : false), [db]);
   const { hits: keywordHits, ready } = useKeywordSearch(db, query, searchIn);
-  const meaning = useMeaningSearch(library?.account.userId ?? null, searchIn.meaning || searchIn.pictureMeaning ? query : '', searchIn.pictureMeaning, connect);
+  const meaning = useMeaningSearch(
+    library?.account.userId ?? null,
+    searchIn.meaning || searchIn.pictureMeaning ? query : '',
+    searchIn.pictureMeaning,
+    connect,
+  );
   const jobs = useLiveQuery(() => (db ? countTextJobs(db) : undefined), [db]);
   const picturesLeft = useLiveQuery(() => (db ? countImageJobs(db) : undefined), [db]);
-  const meaningHits = useMemo(() => meaningInList(listed ?? [], searchIn.meaning ? meaning.hits : null, searchIn), [listed, meaning.hits, searchIn]);
+  const meaningHits = useMemo(
+    () => meaningInList(listed ?? [], searchIn.meaning ? meaning.hits : null, searchIn),
+    [listed, meaning.hits, searchIn],
+  );
   const pictureHits = useMemo(
     () => bestInList(listed ?? [], searchIn.pictureMeaning ? meaning.pictureHits : null, PICTURE_LIMITS),
     [listed, meaning.pictureHits, searchIn],
   );
-  const hits = useMemo(() => (keywordHits === null ? null : mergeHits(keywordHits, meaningHits, pictureHits)), [keywordHits, meaningHits, pictureHits]);
+  const hits = useMemo(
+    () => (keywordHits === null ? null : mergeHits(keywordHits, meaningHits, pictureHits)),
+    [keywordHits, meaningHits, pictureHits],
+  );
   const ids = useMemo(() => (listed ? shownIds(listed, hits) : null), [listed, hits]);
   const hitsById = useMemo(() => (hits ? new Map(hits.map((hit) => [hit.bookmarkId, hit])) : null), [hits]);
   const allMedia = useLiveQuery(() => (db ? libraryMedia(db) : undefined), [db]);
@@ -173,7 +203,14 @@ export function App({ connect }: AppProps = {}) {
   const selection = useSelection(ids ?? NO_IDS, scope, openId);
   const { selected } = selection;
   const organize = useMemo<Organize | null>(
-    () => (db ? { tags: tags ?? [], openTagId, actions: libraryActions({ db, openTagId, ask: setDialog, onProblem: setProblem, onUndo: setUndo, startDownload }) } : null),
+    () =>
+      db
+        ? {
+            tags: tags ?? [],
+            openTagId,
+            actions: libraryActions({ db, openTagId, ask: setDialog, onProblem: setProblem, onUndo: setUndo, startDownload }),
+          }
+        : null,
     [db, tags, openTagId],
   );
   const closeDialog = useCallback(() => setDialog(null), []);
@@ -187,7 +224,9 @@ export function App({ connect }: AppProps = {}) {
   // null until all of it is read: a library that is not read yet looks like an empty one, and that is a first run.
   const allRead = library === null || (counts !== undefined && jobs !== undefined && unfinished !== undefined);
   const progress: Progress | null =
-    status && allRead ? { status, total: counts?.all ?? 0, unfinished: unfinished ?? false, index: meaning.state, pending: jobs?.pending ?? 0 } : null;
+    status && allRead
+      ? { status, total: counts?.all ?? 0, unfinished: unfinished ?? false, index: meaning.state, pending: jobs?.pending ?? 0 }
+      : null;
   const wasFirstRun = useRef(false);
   const firstRun = progress !== null && isFirstRun(progress, wasFirstRun.current);
   useEffect(() => {
@@ -439,9 +478,22 @@ export function App({ connect }: AppProps = {}) {
           shape={!strip ? 'full' : over !== null ? 'over' : 'strip'}
           onToggle={toggleSidebar}
         >
-          <SyncLine line={line} meaning={cardTells || tellsMeaning ? null : meaningLine} strip={strip && over === null} onAsk={setDialog} onShortcuts={() => setHelp(true)} />
+          <SyncLine
+            line={line}
+            meaning={cardTells || tellsMeaning ? null : meaningLine}
+            strip={strip && over === null}
+            onAsk={setDialog}
+            onShortcuts={() => setHelp(true)}
+          />
         </Sidebar>
-        {!strip && <Divider name="--sidebar" unit="px" label="Width of the sidebar" onSave={(sidebar) => void widthsItem.setValue({ ...widths, sidebar })} />}
+        {!strip && (
+          <Divider
+            name="--sidebar"
+            unit="px"
+            label="Width of the sidebar"
+            onSave={(sidebar) => void widthsItem.setValue({ ...widths, sidebar })}
+          />
+        )}
         <main className="main" inert={viewed !== null}>
           <div className="topbar">
             <div className="topbar__search">
@@ -519,7 +571,12 @@ export function App({ connect }: AppProps = {}) {
                 tools={
                   untaggedActions && (
                     <>
-                      <button type="button" className="button--quiet" disabled={working !== null} onClick={() => organizeUntagged('propose')}>
+                      <button
+                        type="button"
+                        className="button--quiet"
+                        disabled={working !== null}
+                        onClick={() => organizeUntagged('propose')}
+                      >
                         <Sparkles />
                         Suggest tags
                       </button>
@@ -564,11 +621,18 @@ export function App({ connect }: AppProps = {}) {
             </>
           )}
           {viewed === null && undoBar}
-          {ids !== null && selected.length > 0 && <SelectionBar selected={selected} total={ids.length} onAll={selection.all} onClear={selection.clear} />}
+          {ids !== null && selected.length > 0 && (
+            <SelectionBar selected={selected} total={ids.length} onAll={selection.all} onClear={selection.clear} />
+          )}
         </main>
         {!inGrid && (
           <>
-            <Divider name="--share" unit="share" label="Width of the list" onSave={(list) => void widthsItem.setValue({ ...widths, list })} />
+            <Divider
+              name="--share"
+              unit="share"
+              label="Width of the list"
+              onSave={(list) => void widthsItem.setValue({ ...widths, list })}
+            />
             {open ? (
               <SavedPictures db={db} bookmarkId={open.bookmark.id}>
                 {post}

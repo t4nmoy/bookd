@@ -49,7 +49,12 @@ function LiveRow({ db, id, item, measure, hit, selected, onOpen, pick, dragIds, 
       picture === undefined ? undefined : db.texts.get([id, pictureSource(picture)]),
     ]);
     if (!bookmark) return null;
-    return { bookmark, pictureText: words?.text, tagIds: tags.map((row) => row.tagId), autoTagIds: tags.flatMap((row) => (row.auto ? [row.tagId] : [])) };
+    return {
+      bookmark,
+      pictureText: words?.text,
+      tagIds: tags.map((row) => row.tagId),
+      autoTagIds: tags.flatMap((row) => (row.auto ? [row.tagId] : [])),
+    };
   }, [db, id, picture]);
   const ready = !!row;
   useEffect(() => {

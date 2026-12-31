@@ -75,7 +75,12 @@ it('gives each search its own answer', async () => {
     { type: 'search', id: 1, query: 'bread' },
     { type: 'search', id: 2, query: 'coffee' },
   ]);
-  t.ports[0]!.tell({ type: 'hits', id: 2, hits: [{ bookmarkId: '9', score: 0.8 }], pictures: [{ bookmarkId: '4', score: 0.3, picture: 0 }] });
+  t.ports[0]!.tell({
+    type: 'hits',
+    id: 2,
+    hits: [{ bookmarkId: '9', score: 0.8 }],
+    pictures: [{ bookmarkId: '4', score: 0.3, picture: 0 }],
+  });
   t.ports[0]!.tell({ type: 'hits', id: 1, hits: null });
   expect(await second).toEqual({ hits: [{ bookmarkId: '9', score: 0.8 }], pictures: [{ bookmarkId: '4', score: 0.3, picture: 0 }] });
   // The document of an older build says nothing about pictures.
@@ -223,7 +228,11 @@ it('asks which short tags a tag would give, and gives the answer', async () => {
   const split = t.client.split('tag-1');
   expect(t.ports[0]!.sent.at(-1)).toEqual({ type: 'split', id: 1, userId: '42', tagId: 'tag-1' });
   expect(t.timers.map((timer) => timer.ms)).toEqual([ORGANIZE_WAIT_MS]);
-  const answer = { main: { name: 'linux', word: 'linux' }, count: 6, extras: [{ name: 'infosec', word: 'infosec', bookmarkIds: ['1', '2', '3'] }] };
+  const answer = {
+    main: { name: 'linux', word: 'linux' },
+    count: 6,
+    extras: [{ name: 'infosec', word: 'infosec', bookmarkIds: ['1', '2', '3'] }],
+  };
   // The answer of another request is not the answer of this one.
   t.ports[0]!.tell({ type: 'organized', id: 1, answer: { count: 2, few: false } });
   t.ports[0]!.tell({ type: 'split', id: 1, answer });
@@ -265,5 +274,8 @@ it('tells each offscreen document that knows it whether the user searches in wha
   expect(told(1)).toEqual([{ type: 'sight', on: true }]);
   t.client.see(false);
   t.client.see(false);
-  expect(told(1)).toEqual([{ type: 'sight', on: true }, { type: 'sight', on: false }]);
+  expect(told(1)).toEqual([
+    { type: 'sight', on: true },
+    { type: 'sight', on: false },
+  ]);
 });

@@ -34,7 +34,13 @@ export function SelectionBar({ selected, total, onAll, onClear }: SelectionBarPr
           onPick={(tagId) => actions.addTag(selected, tagId)}
           onNew={(name) => actions.newTag(name, (tagId) => actions.addTag(selected, tagId))}
         />
-        <TagPickMenu label="Remove tag" hint="Remove a tag" icon={<TagX />} tags={tags} onPick={(tagId) => actions.removeTag(selected, tagId)} />
+        <TagPickMenu
+          label="Remove tag"
+          hint="Remove a tag"
+          icon={<TagX />}
+          tags={tags}
+          onPick={(tagId) => actions.removeTag(selected, tagId)}
+        />
         {openTagId !== null && (
           <TagPickMenu
             label="Move to"

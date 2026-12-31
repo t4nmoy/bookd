@@ -103,14 +103,29 @@ it('keeps the service worker awake until the second try', async () => {
 it("notices a new bookmark on X's older and newer page, once X confirmed it", () => {
   const noticed = (url: string, method = 'POST', statusCode = 200) => {
     const setTimer = vi.fn();
-    createNewBookmarkWatcher({ sync: vi.fn(), setTimer, clearTimer: vi.fn(), keepAlive: () => vi.fn() }).onAnswer({ url, method, statusCode, tabId: 7 });
+    createNewBookmarkWatcher({ sync: vi.fn(), setTimer, clearTimer: vi.fn(), keepAlive: () => vi.fn() }).onAnswer({
+      url,
+      method,
+      statusCode,
+      tabId: 7,
+    });
     return setTimer.mock.calls.length === 1;
   };
   expect(noticed(OLDER)).toBe(true);
   expect(noticed('https://api.x.com/graphql/C_1-a/BookmarkAdd')).toBe(true);
   expect(noticed('https://api.x.com/graphql/C1/BookmarkAdd', 'OPTIONS')).toBe(false);
   expect(noticed(OLDER, 'POST', 403)).toBe(false);
-  for (const url of ['https://x.com/i/api/graphql/B1/Bookmarks', 'https://x.com/i/api/graphql/D1/DeleteBookmark', 'https://api.x.com/graphql/D1/BookmarkDelete', 'https://api.x.com/graphql/F1/BookmarkAddToFolder', 'https://api.x.com/graphql/BookmarkAdd', 'https://api.x.com.evil.example/graphql/C1/BookmarkAdd', 'https://evil.example/graphql/C1/BookmarkAdd', 'http://api.x.com/graphql/C1/BookmarkAdd', 'not a url']) {
+  for (const url of [
+    'https://x.com/i/api/graphql/B1/Bookmarks',
+    'https://x.com/i/api/graphql/D1/DeleteBookmark',
+    'https://api.x.com/graphql/D1/BookmarkDelete',
+    'https://api.x.com/graphql/F1/BookmarkAddToFolder',
+    'https://api.x.com/graphql/BookmarkAdd',
+    'https://api.x.com.evil.example/graphql/C1/BookmarkAdd',
+    'https://evil.example/graphql/C1/BookmarkAdd',
+    'http://api.x.com/graphql/C1/BookmarkAdd',
+    'not a url',
+  ]) {
     expect(noticed(url), url).toBe(false);
   }
 });
