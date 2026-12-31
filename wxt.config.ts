@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
 import { defaultClientConditions } from 'vite';
@@ -18,14 +19,18 @@ const OCR_FILES = {
   LICENSE: 'tesseract.js-core/LICENSE',
 };
 
+// The libraries name a CDN for files that Bookd takes from its own package. The Chrome Web Store can reject a package for such an address.
+const withoutCdn = (code: string) => code.replaceAll('https://cdn.jsdelivr.net/npm/', '/');
+const noCdn = () => ({ name: 'bookd:no-cdn', renderChunk: (code: string) => ({ code: withoutCdn(code), map: null }) });
+
 export default defineConfig({
   srcDir: 'src',
   // The browser tests build into a folder of their own, so they never change the folder that a Chrome has loaded.
   outDir: process.env.BOOKD_OUT_DIR || '.output',
   modules: ['@wxt-dev/module-react'],
   manifest: {
-    name: 'Bookd',
-    description: 'Search and organise your X bookmarks. Everything stays on your machine.',
+    name: 'Bookd: Search and Organise X Bookmarks',
+    short_name: 'Bookd',
     minimum_chrome_version: MIN_CHROME,
     permissions: ['webRequest', 'storage', 'unlimitedStorage', 'offscreen', 'downloads'],
     // api.x.com is only for noticing a new bookmark. The extension sends no request there.
@@ -43,14 +48,17 @@ export default defineConfig({
         files.push({ absoluteSrc: fromTransformers.resolve(`onnxruntime-web/${name}`), relativeDest: `ort/${name}` });
       }
       for (const [name, from] of Object.entries(OCR_FILES)) {
-        files.push({ absoluteSrc: resolve('node_modules', from), relativeDest: `ocr/${name}` });
+        const absoluteSrc = resolve('node_modules', from);
+        const relativeDest = `ocr/${name}`;
+        files.push(name === 'worker.min.js' ? { contents: withoutCdn(readFileSync(absoluteSrc, 'utf8')), relativeDest } : { absoluteSrc, relativeDest });
       }
     },
   },
   vite: () => ({
     // For an older target the build rewrites light-dark(), and the theme menu has no effect.
     build: { target: `chrome${MIN_CHROME}` },
-    worker: { format: 'es' },
+    plugins: [noCdn()],
+    worker: { format: 'es', plugins: () => [noCdn()] },
     resolve: {
       // Without this condition the package holds the WASM file a second time, inside the script.
       conditions: ['onnxruntime-web-use-extern-wasm', ...defaultClientConditions],

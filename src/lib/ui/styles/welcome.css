@@ -1,0 +1,53 @@
+.app--bare .welcome {
+  display: grid;
+  gap: 20px;
+  padding: 24px 16px;
+}
+
+.welcome__title {
+  font-size: var(--heading);
+  font-weight: 600;
+}
+
+.welcome__facts {
+  display: grid;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.welcome__facts li {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr);
+  gap: 12px;
+}
+
+.welcome__facts .lucide {
+  width: 20px;
+  height: 20px;
+  color: var(--accent);
+}
+
+.welcome__facts h2 {
+  font-size: var(--body);
+  font-weight: 600;
+}
+
+.welcome__facts p,
+.welcome__end {
+  color: var(--muted);
+  font-size: var(--label);
+}
+
+.welcome__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: center;
+}
+
+.welcome__actions button {
+  min-height: 36px;
+  padding: 0 16px;
+}

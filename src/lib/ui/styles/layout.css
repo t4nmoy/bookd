@@ -91,7 +91,8 @@
 .app--bare {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  place-items: center;
+  /* safe: in a low window the page starts at its top. */
+  place-items: safe center;
   box-shadow: none;
 }
 

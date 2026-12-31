@@ -36,7 +36,7 @@ npm run e2e -- -g "part of the test name"       # by name
 The browser tests need two things once: `npm run e2e:browser` (Playwright's Chromium, into `.cache/ms-playwright`) and `npm run e2e:model` (the two models, 266 MB from Hugging Face, into `.cache/models/`). `tools/meaning-floor.ts` and `tools/tag-limits.ts` read the same copy of the text model.
 
 - Run the browser tests through `npm run e2e`. They load `.cache/e2e-build/chrome-mv3`, which only that command builds, so a bare `playwright test` runs an old build. It also looks for the browser in another folder.
-- `npm run build` is the only command that writes `.output/chrome-mv3`. A Chrome that has loaded that folder reads its files again at any time, so a test run must not change it. A build with a new database version moves that Chrome's library to the new version.
+- Only `npm run build` and `npm run zip` write `.output/chrome-mv3`. A Chrome that has loaded that folder reads its files again at any time, so a test run must not change it. A build with a new database version moves that Chrome's library to the new version.
 - After `npm run build`, reload the extension on `chrome://extensions`. The offscreen document of the build before stays alive while a dashboard is open, and a dashboard that is loaded again is of the new build.
 - `npm run compile` does not cover `e2e/` and `tools/`: `tsconfig.json` excludes them.
 - There is no linter and no formatter.
@@ -97,6 +97,8 @@ A quick sync stops at the first page with nothing new. A full sync reads everyth
 
 ## Rules that the code keeps
 
+- **Nothing before the user agrees.** `Welcome` (`lib/ui/Welcome.tsx`) stands in the place of `App` until then, and the service worker starts no sync and saves no endpoint (`ifAgreed` in `lib/consent.ts`). A new listener or a new way to start a sync needs the same gate. The Chrome Web Store asks for it.
+- **What Bookd does with data is told in three places:** the welcome page, `PRIVACY.md` and `docs/store/README.md` (the forms of the store). A new kind of data, host or permission changes all three.
 - **The session token `ct0`.** The content script reads it for one request and puts it in one header to x.com (`lib/x/fetch-page.ts`). Never store it, never return it, never send it to another host or to another part of the extension. The request uses `redirect: 'error'` for that reason.
 - **`webRequest`.** The listener must not ask for `'extraHeaders'`: the header list would then hold the cookie. Only the `authorization` value is read: the token of X's web client, the same for every user. It is stored with the endpoint. The listener for new bookmarks asks for no headers at all.
 - **No `x-client-transaction-id`.** The extension's own requests do not carry that header, and the extension must not compute it.
@@ -104,7 +106,8 @@ A quick sync stops at the first page with nothing new. A full sync reads everyth
 - **Hosts.** The extension asks x.com for bookmarks, `pbs.twimg.com` for the avatars and small pictures of the list and for the pictures whose text it reads, `pbs.twimg.com` and `video.twimg.com` for the media of an opened bookmark (`isXMediaAddress` in `lib/ui/format.ts`) and for the files that the user downloads, and `huggingface.co` with the file hosts that it redirects to for the models. Nothing else. The host permission for `api.x.com` is only for noticing a new bookmark: `ADD_BOOKMARK_PATTERNS` names that one request, and the extension never sends a request there.
 - **The picture comes from X at the size "medium"** (`fetch-picture.ts`), with no cookie and no referrer. The host permission for `pbs.twimg.com` is what keeps the `Origin` header with the extension's ID out of the request: do not remove it.
 - **A video that "Download all" loads names the extension to X:** there is no host permission for `video.twimg.com`. Do not add one without the owner: Chrome's text about the permissions then says "a number of websites" and no longer names the hosts.
-- **The manifest.** `cross_origin_embedder_policy` is `credentialless`: the model needs an isolated page for several threads, and `require-corp` would block X's media.
+- **No address of code on another host in the package.** The store can reject it, also when it is never used. `withoutCdn` in `wxt.config.ts` takes jsDelivr out of the libraries, and `e2e/package.spec.ts` looks for the rest.
+- **The manifest.** The summary and the version come from `package.json`, and the icons from `public/icon/`. `cross_origin_embedder_policy` is `credentialless`: the model needs an isolated page for several threads, and `require-corp` would block X's media.
 - **`removeBookmarks`** (`lib/db/edits.ts`) deletes a bookmark from eight stores and takes it out of the proposals. A new store that holds rows of a bookmark must be added there. X is not touched, and a sync that finds the post on X adds it again as a new bookmark.
 - **The offscreen document** holds the vectors in memory. After a removal the dashboard sends `forget` over the port.
 - No test asks the real X or the real Hugging Face. Keep it so.

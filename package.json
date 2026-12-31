@@ -2,7 +2,7 @@
   "name": "bookd",
   "version": "0.1.0",
   "private": true,
-  "description": "Search and organise your X bookmarks. Everything stays on your machine.",
+  "description": "Search and organise your X (Twitter) bookmarks by words, meaning and tags. Your library stays in your browser.",
   "license": "MIT",
   "type": "module",
   "scripts": {

@@ -3,12 +3,15 @@ import { createRoot } from 'react-dom/client';
 import { App } from '@/lib/ui/App';
 import { followTheme } from '@/lib/ui/settings';
 import { Tips } from '@/lib/ui/Tip';
+import { Welcome } from '@/lib/ui/Welcome';
 
 const start = () =>
   createRoot(document.getElementById('root')!).render(
     <StrictMode>
       <Tips>
-        <App />
+        <Welcome>
+          <App />
+        </Welcome>
       </Tips>
     </StrictMode>,
   );

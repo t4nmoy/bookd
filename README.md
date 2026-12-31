@@ -69,7 +69,7 @@ Bookd is a Chrome extension that copies your X (Twitter) bookmarks into a librar
 
 2. Open `chrome://extensions` and turn on **Developer mode**.
 3. Click **Load unpacked** and choose the folder `.output/chrome-mv3`. On a Mac, press <kbd>⌘</kbd> <kbd>Shift</kbd> <kbd>.</kbd> in the dialog to see hidden folders.
-4. Click **Bookd** in the extensions menu (the puzzle piece in the toolbar). The dashboard opens and the first sync starts.
+4. Click **Bookd** in the extensions menu (the puzzle piece in the toolbar). The dashboard opens and says what Bookd does with your data. When you agree, the first sync starts.
 
 > [!WARNING]
 > Your library belongs to this installation. If you remove the extension or move its folder, you start with an empty library, without your tags and notes. Bookd has no export yet.
@@ -115,9 +115,12 @@ One search box covers all of these. The button in the box, **Search in**, turns 
 
 ## Privacy and permissions
 
+- **Bookd asks first.** It reads nothing from X until you agree on its first page.
 - **Your library stays in your browser.** Posts, tags, notes and search data are in Chrome's own storage. No bookmark, search or note is sent anywhere.
 - **Bookd only reads from X.** It never posts, and never adds or removes a bookmark there.
 - **Your X login stays with X.** Bookd does not read your password or your login cookie. X wants a security token (the cookie `ct0`) with each request. Bookd reads it for that one request, sends it only to `x.com`, and never stores it.
+
+The [privacy policy](PRIVACY.md) has the details.
 
 Bookd sends requests to these hosts and to no others:
 
@@ -165,7 +168,7 @@ Bookd is built with [WXT](https://wxt.dev/), React, TypeScript, [Dexie](https://
 | Command | What it does |
 |---|---|
 | `npm run build` | Builds the extension into `.output/chrome-mv3` |
-| `npm run zip` | Builds it and packs it into a ZIP file |
+| `npm run zip` | Builds it and packs it into a ZIP file for the [Chrome Web Store](docs/store/README.md) |
 | `npm run compile` | Checks the types |
 | `npm test` | Runs the unit tests |
 | `npm run e2e` | Builds a separate copy and runs the browser tests, in about 8 minutes |
