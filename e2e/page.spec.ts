@@ -210,26 +210,30 @@ test('the hint of a button comes under it, and goes with the mouse or with a cli
   await expect(hint).toHaveCount(0);
 });
 
-test('an open post on a card has the same space above and below it, and the pictures of a row start at one line', async ({ fakeX, openDashboard }) => {
+test('a post on a card has the space of a row in it, the same space above and below it and a gap to the next, and the pictures of a row start at one line', async ({ fakeX, openDashboard }) => {
   fakeX.setPosts(12, ['two-photos']);
   const page = await openDashboard();
   await synced(page, 12);
   await suggest(page, 'dashboard density', 12);
   const top = async (part: string) => (await rowOf(page, 0).locator(part).boundingBox())!.y;
   expect(await top('.thumb')).toBe(await top('.avatar'));
+  const spaceIn = (part: Locator) => part.evaluate((box) => getComputedStyle(box).padding);
+  const inRow = await spaceIn(rowOf(page, 0));
 
   await page.getByRole('button', { name: /^Suggested tags/ }).click();
   await expect(page.locator('.proposal__sample')).toHaveCount(2);
-  const [above, below] = await page.locator('.proposal').evaluate((card) => {
+  expect(await spaceIn(page.locator('.proposal__sample').first())).toBe(inRow);
+  const [above, below, between] = await page.locator('.proposal').evaluate((card) => {
     const words = (selector: string, n = 0) => {
       const range = document.createRange();
       range.selectNodeContents(card.querySelectorAll(selector)[n]!);
       return range.getBoundingClientRect();
     };
-    const post = card.querySelector('.proposal__sample')!.getBoundingClientRect();
-    return [post.top - words('.proposal__name span').bottom, words('.proposal__which', 1).top - post.bottom];
+    const [post, next] = Array.from(card.querySelectorAll('.proposal__sample'), (box) => box.getBoundingClientRect());
+    return [post!.top - words('.proposal__name span').bottom, words('.proposal__which', 1).top - post!.bottom, next!.top - post!.bottom];
   });
   expect(Math.abs(above! - below!)).toBeLessThan(2);
+  expect(between).toBeGreaterThan(1);
 });
 
 test('a wide window gives its room to the list and the post, not to an empty border', async ({ fakeX, openDashboard }) => {

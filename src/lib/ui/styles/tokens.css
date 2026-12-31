@@ -40,6 +40,8 @@
   --page-max: 2560px;
   /* The right side of the list column: 16px for a scrollbar that lies over the page, and 8px between it and a picture. */
   --list-end: 24px;
+  /* Inside the box of a post, in a list and on a card. */
+  --row-space: 10px 8px;
 
   --radius: 6px;
   --radius-large: 10px;

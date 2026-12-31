@@ -168,8 +168,8 @@
 .proposal__samples {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  margin: 10px -8px 8px;
+  gap: 2px;
+  margin: 8px -8px 6px;
   padding: 0;
   list-style: none;
 }
@@ -178,7 +178,7 @@
   display: block;
   width: 100%;
   min-height: 0;
-  padding: 8px;
+  padding: var(--row-space);
   overflow: hidden;
   border: none;
   background: none;
