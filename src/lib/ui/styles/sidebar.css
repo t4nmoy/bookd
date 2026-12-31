@@ -36,9 +36,10 @@
 }
 
 .side__logo {
-  margin-right: 2px;
-  color: var(--accent);
-  fill: var(--accent);
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin-right: -2px;
 }
 
 .side__account {

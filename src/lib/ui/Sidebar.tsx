@@ -1,6 +1,7 @@
 import { Menu } from '@base-ui/react/menu';
 import { TextAlignStart, Bookmark, CircleSlash, Ellipsis, Images, PanelLeft, Plus, Sparkles, StickyNote, Tag as TagIcon } from 'lucide-react';
 import { type ReactNode, type Ref, useEffect, useRef, useState } from 'react';
+import logo from '@/assets/logo.svg';
 import { type ListCounts, type ListView, tagOfView, tagView } from '@/lib/db/list';
 import { sameName } from '@/lib/db/tags';
 import type { Tag } from '@/lib/model';
@@ -204,7 +205,7 @@ export function Sidebar({
   return (
     <aside className="side" data-shape={shape}>
       <header className="side__head">
-        <Bookmark className="side__logo" />
+        <img className="side__logo" src={logo} alt="" />
         <strong>Bookd</strong>
         {handle !== '' && <span className="side__account">{`@${handle}`}</span>}
         <Tip text={`${strip ? 'Open' : 'Collapse'} the sidebar  [`} side={strip ? 'right' : undefined}>

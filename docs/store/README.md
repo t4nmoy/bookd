@@ -36,7 +36,7 @@ The name and the summary come from the package (`wxt.config.ts` and `package.jso
 | Small promo tile | `promo-small.png` |
 | Marquee promo tile | `promo-marquee.png` |
 
-The posts and people in the screenshots are made up. `icon.svg` is the source of the icons.
+The posts and people in the screenshots are made up. [`src/assets/logo.svg`](../../src/assets/logo.svg) is the source of the icons and of the logo in the sidebar.
 
 **Description:**
 

@@ -488,6 +488,7 @@ test('the parts of the sidebar start in one line and end in one line', async ({ 
   await newTag(page, 'Bread');
   const edges = (parts: string[], edge: 'left' | 'right') =>
     page.evaluate(([parts, edge]) => parts.map((part) => Math.round(document.querySelector(part)!.getBoundingClientRect()[edge])), [parts, edge] as const);
+  await expect.poll(() => page.locator('.side__logo').evaluate((logo: HTMLImageElement) => logo.naturalWidth)).toBeGreaterThan(0);
   expect(new Set(await edges(['.side__logo', '.sidebar__item > .lucide', '.sidebar__heading h2', '.syncline__icon'], 'left')).size).toBe(1);
   expect(new Set(await edges(['.side__head strong', '.sidebar__label', '.sidebar__tag .sidebar__label', '.syncline__text'], 'left')).size).toBe(1);
   const icons = ['.side__head .button--icon .lucide', '.sidebar__heading .lucide', '.syncline .button--icon:last-of-type .lucide'];
