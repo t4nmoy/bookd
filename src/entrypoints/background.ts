@@ -10,12 +10,14 @@ import { ADD_BOOKMARK_PATTERNS, GRAPHQL_PATTERN } from '@/lib/x/names';
 
 export default defineBackground(() => {
   const wakeIndex = createIndexWaker(chromeOffscreenDeps());
-  const controller = createSyncController(chromeDeps((userId) => void wakeIndex(userId)));
-  const sync = (kind: SyncRequest, tabId?: number) => void ifAgreed(() => void controller.request(kind, tabId));
+  const syncDeps = chromeDeps((userId) => void wakeIndex(userId));
+  const controller = createSyncController(syncDeps);
+  const sync = (kind: SyncRequest) => void ifAgreed(() => void controller.request(kind));
   const watcher = createNewBookmarkWatcher({
-    onBurst: (tabId) => sync('quick', tabId),
+    sync: (tabId) => controller.request('quick', tabId),
     setTimer: (run, ms) => setTimeout(run, ms),
     clearTimer: (handle) => clearTimeout(handle as ReturnType<typeof setTimeout>),
+    keepAlive: syncDeps.keepAlive,
   });
 
   // 'extraHeaders' must stay out: it would add the cookie header to the list.
@@ -24,8 +26,8 @@ export default defineBackground(() => {
     { urls: [GRAPHQL_PATTERN] },
     ['requestHeaders'],
   );
-  // This one does not ask for the headers: the address is enough.
-  browser.webRequest.onSendHeaders.addListener(({ url, method, tabId }) => watcher.onRequest({ url, method, tabId }), { urls: ADD_BOOKMARK_PATTERNS });
+  // This one does not ask for the headers: the address and the status are enough.
+  browser.webRequest.onCompleted.addListener((details) => void ifAgreed(() => watcher.onAnswer(details)), { urls: ADD_BOOKMARK_PATTERNS });
 
   browser.runtime.onMessage.addListener((message: ToBackground, _sender, sendResponse) => {
     // A sync takes minutes, so the handler does not wait for it.

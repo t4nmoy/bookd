@@ -50,12 +50,12 @@ it('runs one sync at a time', async () => {
   await t.ready();
   const first = t.controller.request('quick');
   await vi.waitFor(() => expect(run).toHaveBeenCalledTimes(1));
-  expect(await t.controller.request('quick')).toBe(false);
-  expect(await t.controller.request('full')).toBe(false);
+  expect(await t.controller.request('quick')).toBeNull();
+  expect(await t.controller.request('full')).toBeNull();
   release();
-  expect(await first).toBe(true);
+  expect(await first).toMatchObject({ done: true });
   expect(run).toHaveBeenCalledTimes(1);
-  expect(await t.controller.request('quick')).toBe(true);
+  expect(await t.controller.request('quick')).toMatchObject({ done: true });
 });
 
 it('takes "auto" as a full sync on the first run and at the first request of a day', async () => {
@@ -176,7 +176,7 @@ it('ends a wait when the user stops the sync', async () => {
   const pending = t.controller.request('quick');
   await vi.waitFor(async () => expect((await syncStatusItem.getValue()).status).toBe('running'));
   t.controller.stop();
-  expect(await pending).toBe(true);
+  expect(await pending).toMatchObject({ done: false, kind: 'stopped' });
   expect((await syncStatusItem.getValue()).error).toEqual({ kind: 'stopped', httpStatus: null });
 });
 

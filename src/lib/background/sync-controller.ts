@@ -57,9 +57,9 @@ export function createSyncController(deps: ControllerDeps) {
   let stopRequested = false;
   let endWait: (() => void) | null = null;
 
-  // false at once when a sync is running; true when its own sync ended, also when it ended with an error.
-  async function request(kind: SyncRequest, preferTabId?: number): Promise<boolean> {
-    if (running) return false;
+  // null at once when a sync is running. Else how its own sync ended.
+  async function request(kind: SyncRequest, preferTabId?: number): Promise<SyncOutcome | null> {
+    if (running) return null;
     running = true;
     stopRequested = false;
     const stopped = new Promise<void>((resolve) => {
@@ -201,12 +201,12 @@ export function createSyncController(deps: ControllerDeps) {
         }
         await show({ status: 'error', retryAt: null, error: { kind: outcome.kind, httpStatus: outcome.httpStatus } });
       }
+      return outcome;
     } finally {
       stopKeepAlive();
       endWait = null;
       running = false;
     }
-    return true;
   }
 
   function stop(): void {

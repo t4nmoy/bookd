@@ -86,7 +86,7 @@ The extension has four parts. Each entrypoint in `src/entrypoints/` is thin wiri
 4. The dashboard watches `textsRev` and adds the new texts to its MiniSearch index (`lib/search/watch-texts.ts`).
 5. The service worker wakes the offscreen document after each saved page. `lib/indexer/runner.ts` takes the pending text jobs, newest bookmark first, and writes `vectors` rows. When no text waits, `lib/indexer/image-runner.ts` takes the image jobs.
 
-A quick sync stops at the first page with nothing new. A full sync reads everything, can continue from a saved cursor, and at its end marks what it did not see as `onX: 0` ("No longer on X"). A new bookmark on X starts a quick sync after 5 seconds: a POST of `CreateBookmark` to x.com (older page) or of `BookmarkAdd` to `api.x.com` (newer page), seen by a listener of its own (`lib/background/new-bookmark.ts`).
+A quick sync stops at the first page with nothing new. A full sync reads everything, can continue from a saved cursor, and at its end marks what it did not see as `onX: 0` ("No longer on X"). A new bookmark on X starts a quick sync 1.2 seconds after X confirmed it, and one more a minute later when the first one saved nothing: a POST of `CreateBookmark` to x.com (older page) or of `BookmarkAdd` to `api.x.com` (newer page), seen by a listener of its own (`lib/background/new-bookmark.ts`).
 
 ## Conventions
 
