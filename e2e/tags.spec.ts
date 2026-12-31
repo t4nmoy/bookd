@@ -506,6 +506,44 @@ test('the tag to merge into is found by typing, and its menu closes without the 
   await expect(countOf(page, 'Pasta')).toHaveText('0');
 });
 
+test.describe('with a screen reader', () => {
+  test.use({ screenReader: true });
+
+  test('a tag menu and the dialogs of a tag hide the page behind them', async ({ fakeX, openDashboard }) => {
+    fakeX.setPosts(3);
+    const page = await openDashboard();
+    // Chrome shows a hidden part again when the focus is still in it, and says so.
+    const shownAgain: string[] = [];
+    page.on('console', (message) => {
+      if (message.text().includes('Blocked aria-hidden')) shownAgain.push(message.text());
+    });
+    await synced(page, 3);
+    await rowsInPlace(page);
+    for (const name of ['Rye bread', 'Pasta']) await newTag(page, name);
+
+    const find = page.getByRole('combobox', { name: /^Find/ });
+    const openAndClose = async (button: Locator) => {
+      await button.click();
+      await expect(find).toBeFocused();
+      await page.keyboard.press('Escape');
+      await expect(find).toHaveCount(0);
+    };
+    const more = page.getByRole('button', { name: 'Manage the tag Rye bread' });
+    await rowOf(page, 0).hover();
+    await openAndClose(rowOf(page, 0).getByRole('button', { name: 'Tag this bookmark' }));
+    for (const item of ['Split into short tags', 'Delete', 'Merge into another tag']) {
+      await more.click();
+      await page.locator('.menu').evaluate((menu) => Promise.all(menu.getAnimations().map(({ finished }) => finished)));
+      await page.getByRole('menuitem', { name: item }).click();
+      await expect(page.locator('.dialog :focus')).toBeVisible();
+      if (item.startsWith('Merge')) await openAndClose(page.getByRole('combobox', { name: 'Merge into' }));
+      await page.keyboard.press('Escape');
+      await expect(more).toBeFocused();
+    }
+    expect(shownAgain).toEqual([]);
+  });
+});
+
 test('a note and the tags stay after a full sync and after the page loads again', async ({ fakeX, openDashboard }) => {
   fakeX.setPosts(6);
   const page = await openDashboard();

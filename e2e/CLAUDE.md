@@ -3,6 +3,7 @@
 `e2e/fixtures.ts` starts Playwright's Chromium with the built extension. The flag `--host-resolver-rules` sends every host name to `e2e/fake-x/server.ts`, which plays x.com, X's two media hosts and `huggingface.co` with made-up posts and the local copies of the models.
 
 - A test starts as a user who agreed on the welcome page. `test.use({ agreed: false })` starts as a new one.
+- `test.use({ screenReader: true })` starts Chrome as it works with a screen reader. Only then it warns about a hidden focus.
 - A request for a host that the stand-in does not play is listed in `fakeX.strangers`.
 - `fakeX.pictures` says which picture has words in it (`e2e/fake-x/words.png`), which one is a bar chart (`chart.png`) and which one X no longer has. Every other picture is one pixel, and the reader reads those too. Every video is a few bytes that no player can play.
 - Chrome's window for a folder cannot be used in a test. `stubFolder` in `e2e/media.spec.ts` puts a folder of the browser's own storage in its place.

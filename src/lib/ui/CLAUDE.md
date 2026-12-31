@@ -19,6 +19,7 @@
 - **A tag menu** (`TagMenu.tsx`) is a `Combobox` with its field inside the popup: the filter parts of `Menu` and `Select` are "Preview". `tagChoices` (`tag-choices.ts`) gives its lines and says where "Create" is, because Enter takes the first one. Above its button the menu keeps its full height, so that the field does not move while the list gets shorter. A menu that closes keeps the focus in its field for some milliseconds: a key pressed then is a key of the page (`takesText` in `use-shortcuts.ts`), and does not open the menu again.
 - **A dialog that asks for a tag has a `TagField`** (`TagMenu.tsx`), not a `<select>`: it is a tag menu with the width of its field. The whole layer of the menu lies above the dialog (`.tagfield__layer`). Without that, a click beside the open menu closes the dialog too.
 - **What the menu of a tag asks for comes when the menu is gone** (`ManageMenu` in `Sidebar.tsx`), the name field and the dialogs. A line can be pressed while the menu still opens: the menu then closes after the dialog is there, and takes the focus from it.
+- **The focus never stays in a part that gets hidden.** A dialog or a tag menu hides the page from a screen reader, and Chrome shows it again when the focus is still in it at the next frame ("Blocked aria-hidden" in the console). So a tag menu takes the focus at once (`initialFocus` in `TagMenu.tsx`), and the menu of a tag does not take it back when a dialog follows.
 
 ## The list, its rows and the actions on them
 

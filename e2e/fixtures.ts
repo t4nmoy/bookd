@@ -14,6 +14,8 @@ const REAL_MODEL_HOST = process.env.BOOKD_REAL_MODEL_HOST === '1' ? ', EXCLUDE h
 interface Fixtures {
   // false: Bookd starts with its welcome page, as for a new user.
   agreed: boolean;
+  // true: Chrome works as with a screen reader, and warns when the page hides the part that has the focus.
+  screenReader: boolean;
   fakeX: FakeX;
   context: BrowserContext;
   extensionId: string;
@@ -28,6 +30,7 @@ interface Fixtures {
 
 export const test = base.extend<Fixtures>({
   agreed: [true, { option: true }],
+  screenReader: [false, { option: true }],
 
   fakeX: async ({}, use) => {
     const cert = makeCert();
@@ -37,7 +40,7 @@ export const test = base.extend<Fixtures>({
     cert.remove();
   },
 
-  context: async ({ fakeX, agreed }, use) => {
+  context: async ({ fakeX, agreed, screenReader }, use) => {
     const profile = makeTmpDir('profile-');
     const context = await chromium.launchPersistentContext(profile, {
       // The tests need Playwright's own Chromium (npm run e2e:browser), not the Chrome of this machine.
@@ -49,6 +52,7 @@ export const test = base.extend<Fixtures>({
         // Every host name goes to the stand-in. So a request for a host that the extension must not ask is seen there.
         `--host-resolver-rules=MAP * 127.0.0.1:${(fakeX as RunningFakeX).port}${REAL_MODEL_HOST}`,
         '--ignore-certificate-errors',
+        ...(screenReader ? ['--force-renderer-accessibility'] : []),
       ],
     });
     if (context.serviceWorkers().length === 0) await context.waitForEvent('serviceworker', { timeout: 15_000 });

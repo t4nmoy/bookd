@@ -52,7 +52,7 @@ function ManageMenu({ tag, canMerge, trigger, onRename, onAsk }: ManageMenuProps
       </Tip>
       <Menu.Portal>
         <Menu.Positioner className="menu__place" align="start" sideOffset={4}>
-          <Menu.Popup className="menu" finalFocus={() => next.current !== 'rename'}>
+          <Menu.Popup className="menu" finalFocus={() => next.current === null}>
             {line('Rename', 'rename')}
             {canMerge && line('Merge into another tag', { kind: 'merge', tag })}
             {/* A name of one word has nothing to split. */}

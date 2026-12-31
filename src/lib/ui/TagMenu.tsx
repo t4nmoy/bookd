@@ -59,6 +59,7 @@ const isSame = (a: TagChoice, b: TagChoice) => a.tag?.id === b.tag?.id;
 function TagMenu({ label, trigger, layerClass, tags, checked, picked, onChoose, canMake, open, onOpenChange, finalFocus }: TagMenuProps) {
   const [typed, setTyped] = useState('');
   const popup = useRef<HTMLDivElement>(null);
+  const field = useRef<HTMLInputElement>(null);
   // The height of the menu with every tag in it.
   const [fullHeight, setFullHeight] = useState(0);
   const choices = useMemo(() => tagChoices(tags, typed, canMake), [tags, typed, canMake]);
@@ -74,10 +75,16 @@ function TagMenu({ label, trigger, layerClass, tags, checked, picked, onChoose, 
             style={{ '--full-height': `${fullHeight}px` } as CSSProperties}
             ref={popup}
             aria-label={label}
+            // Not left to the library: it waits a frame, and Chrome then shows the hidden page to a screen reader again.
+            initialFocus={(openedBy) => {
+              (openedBy === 'touch' ? popup : field).current?.focus({ preventScroll: true });
+              return false;
+            }}
             finalFocus={finalFocus}
           >
             <Combobox.Input
               className="tagmenu__field"
+              ref={field}
               aria-label={canMake ? 'Find or create a tag' : 'Find a tag'}
               placeholder={canMake ? 'Find or create a tag' : 'Find a tag'}
               maxLength={TAG_NAME_MAX}
