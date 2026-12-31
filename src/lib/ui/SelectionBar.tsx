@@ -25,33 +25,37 @@ export function SelectionBar({ selected, total, onAll, onClear }: SelectionBarPr
       <button type="button" className="button--quiet" disabled={selected.length === total} onClick={onAll}>
         Select all
       </button>
-      <TagPickMenu
-        label="Add tag"
-        icon={<TagIcon />}
-        tags={tags}
-        onPick={(tagId) => actions.addTag(selected, tagId)}
-        onNew={(name) => actions.newTag(name, (tagId) => actions.addTag(selected, tagId))}
-      />
-      <TagPickMenu label="Remove tag" icon={<TagX />} tags={tags} onPick={(tagId) => actions.removeTag(selected, tagId)} />
-      {openTagId !== null && (
+      <div className="selbar__actions">
         <TagPickMenu
-          label="Move to"
-          icon={<FolderInput />}
-          tags={tags.filter((tag) => tag.id !== openTagId)}
-          onPick={(tagId) => actions.moveTo(selected, tagId)}
-          onNew={(name) => actions.newTag(name, (tagId) => actions.moveTo(selected, tagId))}
+          label="Add tag"
+          hint="Add a tag"
+          icon={<TagIcon />}
+          tags={tags}
+          onPick={(tagId) => actions.addTag(selected, tagId)}
+          onNew={(name) => actions.newTag(name, (tagId) => actions.addTag(selected, tagId))}
         />
-      )}
-      <Tip text="Remove from library">
-        <button
-          type="button"
-          className="button--icon button--remove"
-          aria-label="Remove from library"
-          onClick={() => actions.ask({ kind: 'remove', bookmarkIds: selected })}
-        >
-          <Trash2 />
-        </button>
-      </Tip>
+        <TagPickMenu label="Remove tag" hint="Remove a tag" icon={<TagX />} tags={tags} onPick={(tagId) => actions.removeTag(selected, tagId)} />
+        {openTagId !== null && (
+          <TagPickMenu
+            label="Move to"
+            hint="Move to another tag"
+            icon={<FolderInput />}
+            tags={tags.filter((tag) => tag.id !== openTagId)}
+            onPick={(tagId) => actions.moveTo(selected, tagId)}
+            onNew={(name) => actions.newTag(name, (tagId) => actions.moveTo(selected, tagId))}
+          />
+        )}
+        <Tip text="Remove from library">
+          <button
+            type="button"
+            className="button--icon button--remove"
+            aria-label="Remove from library"
+            onClick={() => actions.ask({ kind: 'remove', bookmarkIds: selected })}
+          >
+            <Trash2 />
+          </button>
+        </Tip>
+      </div>
     </div>
   );
 }

@@ -35,6 +35,20 @@
   gap: 10px;
 }
 
+/* The name needs the whole line. */
+@container list (max-width: 340px) {
+  .proposal__head {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+  }
+
+  .proposal__name {
+    align-self: flex-start;
+    max-width: 100%;
+  }
+}
+
 .proposal__name,
 .proposal__extraname {
   min-width: 0;

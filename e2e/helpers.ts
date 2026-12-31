@@ -8,6 +8,9 @@ export async function synced(page: Page, count: number, timeout = 30_000) {
   await expect(page.getByRole('button', { name: `All bookmarks ${count}`, exact: true })).toBeVisible({ timeout });
 }
 
+// The card of the first load stands above the list, and the rows move up when it goes.
+export const rowsInPlace = (page: Page) => expect(page.locator('.first')).toHaveCount(0, { timeout: 30_000 });
+
 export async function syncEverything(page: Page) {
   await page.getByRole('button', { name: 'More', exact: true }).click();
   await page.getByRole('menuitem', { name: 'Sync everything' }).click();

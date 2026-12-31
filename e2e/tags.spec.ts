@@ -1,6 +1,6 @@
 import type { Locator, Page } from '@playwright/test';
 import { expect, test } from './fixtures';
-import { makeOldLibrary, newTag, panel, syncEverything, synced } from './helpers';
+import { makeOldLibrary, newTag, panel, rowsInPlace, syncEverything, synced } from './helpers';
 
 const nav = (page: Page) => page.getByRole('navigation');
 const rows = (page: Page) => page.locator('.row');
@@ -69,6 +69,7 @@ test('"Move to" and a drag take a bookmark from one tag to another', async ({ fa
   fakeX.setPosts(8);
   const page = await openDashboard();
   await synced(page, 8);
+  await rowsInPlace(page);
   await newTag(page, 'Bread');
   await newTag(page, 'Pasta');
   await tag(page, 0, 'Bread');
@@ -101,6 +102,7 @@ test('a drag shows a small sign that leaves the tag under the pointer free', asy
   fakeX.setPosts(4);
   const page = await openDashboard();
   await synced(page, 4);
+  await rowsInPlace(page);
   await newTag(page, 'Bread');
   await page.evaluate(() => {
     const signs: unknown[] = [];
@@ -203,6 +205,7 @@ test('a press on the tag button of a row that goes on to a tag of the menu and l
   fakeX.setPosts(4);
   const page = await openDashboard();
   await synced(page, 4);
+  await rowsInPlace(page);
   await newTag(page, 'Bread');
   const middle = async (part: Locator) => {
     const box = (await part.boundingBox())!;
@@ -328,6 +331,47 @@ test('the bar tags and removes the selected bookmarks', async ({ fakeX, openDash
   await expect.poll(async () => (await vectorIds()).length).toBe(5);
 });
 
+test('the bar of a selection is one line on a laptop, its actions stay together, and its ends stand in the lines of the list', async ({ fakeX, openDashboard }) => {
+  fakeX.setPosts(12);
+  const page = await openDashboard();
+  await synced(page, 12);
+  await newTag(page, 'Bread');
+  const bar = page.locator('.selbar');
+  const selectAll = async () => {
+    await rows(page).first().getByRole('checkbox').click();
+    await bar.getByRole('button', { name: 'Select all' }).click();
+    await expect(bar.getByText('12 selected')).toBeVisible();
+  };
+  await selectAll();
+  await bar.getByRole('button', { name: 'Add tag' }).click();
+  await page.getByRole('option', { name: 'Bread', exact: true }).click();
+  await page.keyboard.press('Escape');
+  await line(page, 'Bread').click();
+  await expect(title(page)).toHaveText('Bread');
+  await selectAll();
+  const heights = (parts: Locator) =>
+    parts.evaluateAll((parts) => new Set(parts.map((part) => part.getBoundingClientRect()).map(({ y, height }) => Math.round(y + height / 2))).size);
+  const actions = bar.getByRole('button', { name: /^(Add tag|Remove tag|Move to|Remove from library)$/ });
+  await expect(actions).toHaveCount(4);
+  for (const width of [900, 690, 400]) {
+    await page.setViewportSize({ width, height: 800 });
+    expect(await heights(actions)).toBe(1);
+  }
+  for (const width of [2560, 1440, 1000]) {
+    await page.setViewportSize({ width, height: 800 });
+    expect(await heights(bar.locator('button, .selbar__count'))).toBe(1);
+    const ends = await page.evaluate(() => {
+      const box = (part: string) => document.querySelector(part)!.getBoundingClientRect();
+      const [first, last] = [box('.selbar button:first-of-type .lucide'), box('.selbar .button--remove .lucide')];
+      return [first.left - box('.listhead__title').left, last.right - box('.find').right];
+    });
+    expect(ends).toEqual([0, 0]);
+  }
+  await page.mouse.move(0, 0);
+  await bar.getByRole('button', { name: 'Move to' }).hover();
+  await expect(page.locator('.tip')).toHaveText('Move to another tag');
+});
+
 test('the profile picture of a row turns into a checkbox, and the rows stay in their places', async ({ fakeX, openDashboard }) => {
   fakeX.setPosts(8);
   const page = await openDashboard();
@@ -336,7 +380,7 @@ test('the profile picture of a row turns into a checkbox, and the rows stay in t
   const check = (n: number) => rowOf(page, n).getByRole('checkbox');
   const opacity = (n: number) => check(n).evaluate((box) => getComputedStyle(box).opacity);
   const places = () => page.locator('.row').evaluateAll((rows) => rows.map((row) => row.getBoundingClientRect().top));
-  await expect(page.locator('.first')).toHaveCount(0, { timeout: 30_000 });
+  await rowsInPlace(page);
   const before = await places();
 
   await rowOf(page, 0).hover();

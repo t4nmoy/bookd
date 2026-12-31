@@ -1,6 +1,6 @@
 import type { Locator, Page } from '@playwright/test';
 import { LIBRARY_NAME, expect, test } from './fixtures';
-import { newTag, panel, suggest, syncEverything, synced } from './helpers';
+import { newTag, panel, rowsInPlace, suggest, syncEverything, synced } from './helpers';
 
 const rows = (page: Page) => page.locator('.row');
 const rowOf = (page: Page, n: number) => rows(page).filter({ hasText: `Made-up post ${n} about` });
@@ -254,8 +254,7 @@ test('the list starts at the same place with the same line in every view, also a
   fakeX.setPosts(12, ['two-photos', 'article', 'link']);
   const page = await openDashboard();
   await synced(page, 12);
-  // The card of the first load is above the list until every bookmark is read.
-  await expect(page.locator('.first')).toHaveCount(0, { timeout: 30_000 });
+  await rowsInPlace(page);
   const top = (list = '.list') => page.locator(list).evaluate((element) => `${element.getBoundingClientRect().y} ${getComputedStyle(element).borderTop}`);
   await page.setViewportSize({ width: 1920, height: 900 });
   const all = await top();
@@ -274,7 +273,7 @@ test('the list starts at the same place with the same line in every view, also a
   expect((await title()).y).toBe(y);
 });
 
-test('the search box has the same place and width in every view', async ({ fakeX, openDashboard }) => {
+test('the search box has the same place and width in every view, and the title has one size', async ({ fakeX, openDashboard }) => {
   fakeX.setPosts(12, ['two-photos', 'article', 'link']);
   const page = await openDashboard();
   await synced(page, 12);
@@ -283,7 +282,8 @@ test('the search box has the same place and width in every view', async ({ fakeX
     for (const width of [2560, 1440, 1000, 690, 500]) {
       await page.setViewportSize({ width, height: 900 });
       await expect(page.locator('.app')).toHaveAttribute('data-sidebar', width < 1000 ? 'strip' : 'open');
-      places[width] = await page.locator('.find').boundingBox();
+      const title = await page.locator('.listhead__title').evaluate((title) => getComputedStyle(title).fontSize);
+      places[width] = { box: await page.locator('.find').boundingBox(), title };
     }
     await page.setViewportSize({ width: 1440, height: 900 });
     return places;
@@ -292,6 +292,34 @@ test('the search box has the same place and width in every view', async ({ fakeX
   await page.locator('.sidebar__label', { hasText: 'Media' }).click();
   await expect(page.locator('.tile').first()).toBeVisible();
   expect(await inEveryWindow()).toEqual(beside);
+});
+
+test('the picture of a row ends where its text ends, between a least and a most height', async ({ fakeX, openDashboard }) => {
+  fakeX.setPosts(6, ['link', 'photo', 'article']);
+  const page = await openDashboard();
+  await synced(page, 6);
+  const measured = () =>
+    page.locator('.row:has(.thumb)').evaluateAll((all) =>
+      all.map((row) => {
+        const part = (query: string) => row.querySelector(query)!.getBoundingClientRect();
+        const end = [...row.querySelectorAll('.row__open, .row__foot')].at(-1)!.getBoundingClientRect().bottom;
+        return { text: Math.round(end - part('.row__main').top), picture: Math.round(part('.thumb').height), width: part('.thumb').width, row: Math.round(row.getBoundingClientRect().height) };
+      }),
+    );
+  const seen = new Set<string>();
+  // A found bookmark also shows the place of the match: its text is higher than the picture gets.
+  for (const [window, query, width, least, most] of [[690, '', 64, 64, 94], [1280, '', 72, 64, 94], [1720, '', 108, 76, 116], [2560, '', 148, 84, 116], [1280, 'description', 72, 64, 94]] as const) {
+    await page.setViewportSize({ width: window, height: 900 });
+    await box(page).fill(query);
+    await expect(page.locator('.row__why')).toHaveCount(query === '' ? 0 : 1);
+    await expect.poll(async () => (await measured())[0]?.width).toBe(width);
+    for (const { text, picture, row } of await measured()) {
+      expect(picture).toBe(Math.min(Math.max(text, least), most));
+      expect(row).toBe(Math.max(text, least) + 20);
+      seen.add(text < least ? 'short' : text > most ? 'high' : 'between');
+    }
+  }
+  expect([...seen].sort()).toEqual(['between', 'high', 'short']);
 });
 
 test('the list leaves room for a scrollbar, and the parts over it end in the same line', async ({ fakeX, openDashboard }) => {
@@ -308,6 +336,7 @@ test('the list leaves room for a scrollbar, and the parts over it end in the sam
   expect(await toEdge('.row')).toBe(16);
   expect(await toEdge('.thumb')).toBe(24);
   expect(await toEdge('.find')).toBe(24);
+  expect(await toEdge('.row__quick')).toBe(24);
   // The text of the last button ends in the line of the dates, not its box.
   await page.setViewportSize({ width: 1920, height: 900 });
   await page.locator('.sidebar__label', { hasText: 'Untagged' }).click();
@@ -382,6 +411,7 @@ test('"Undo" takes the last change of tags back, by the button and by the keys',
   fakeX.setPosts(4);
   const page = await openDashboard();
   await synced(page, 4);
+  await rowsInPlace(page);
   await newTag(page, 'Bread');
   await newTag(page, 'Pasta');
   await rowOf(page, 0).dragTo(tagLine(page, 'Bread'));
@@ -490,7 +520,8 @@ test('the parts of the sidebar start in one line and end in one line', async ({ 
     page.evaluate(([parts, edge]) => parts.map((part) => Math.round(document.querySelector(part)!.getBoundingClientRect()[edge])), [parts, edge] as const);
   await expect.poll(() => page.locator('.side__logo').evaluate((logo: HTMLImageElement) => logo.naturalWidth)).toBeGreaterThan(0);
   expect(new Set(await edges(['.side__logo', '.sidebar__item > .lucide', '.sidebar__heading h2', '.syncline__icon'], 'left')).size).toBe(1);
-  expect(new Set(await edges(['.side__head strong', '.sidebar__label', '.sidebar__tag .sidebar__label', '.syncline__text'], 'left')).size).toBe(1);
+  expect(await page.locator('.side__account').evaluate((name) => name.scrollWidth - name.clientWidth)).toBe(0);
+  expect(new Set(await edges(['.side__head strong', '.side__account', '.sidebar__label', '.sidebar__tag .sidebar__label', '.syncline__text'], 'left')).size).toBe(1);
   const icons = ['.side__head .button--icon .lucide', '.sidebar__heading .lucide', '.syncline .button--icon:last-of-type .lucide'];
   expect(new Set(await edges([...icons, '.sidebar__count', '.sidebar__tag .sidebar__count'], 'right')).size).toBe(1);
 });
@@ -524,8 +555,11 @@ test('a narrow list shows its whole title', async ({ fakeX, openDashboard }) => 
   await page.setViewportSize({ width: 1000, height: 800 });
   await syncEverything(page);
   await page.getByRole('button', { name: /^No longer on X/ }).click();
-  await expect(page.getByRole('button', { name: 'Remove all' })).toBeVisible();
-  expect(await cut('No longer on X')).toBe(0);
+  for (const width of [1000, 690]) {
+    await page.setViewportSize({ width, height: 800 });
+    await expect(page.getByRole('button', { name: 'Remove all' })).toBeVisible();
+    await expect.poll(() => cut('No longer on X')).toBe(0);
+  }
 });
 
 test('a narrow window leaves room for names, buttons and messages', async ({ fakeX, openDashboard }) => {
@@ -544,6 +578,7 @@ test('a narrow window leaves room for names, buttons and messages', async ({ fak
 
   await page.getByRole('button', { name: /^Suggested tags/ }).click();
   const card = page.locator('.proposal');
+  expect(await card.locator('.proposal__name span').evaluate((name) => name.scrollWidth - name.clientWidth)).toBe(0);
   const inside = (await edge(card, 'right')) - 12;
   expect(await edge(card.getByRole('button', { name: /^Drop/ }), 'right')).toBeLessThanOrEqual(inside);
 
@@ -592,7 +627,8 @@ test('the fields for the name of a tag have the look of the note', async ({ fake
   const page = await openDashboard();
   await synced(page, 3);
   await rowOf(page, 0).click();
-  const look = (part: Locator, names: string[]) => part.evaluate((element, names) => names.map((name) => getComputedStyle(element).getPropertyValue(name)), names);
+  const look = (part: Locator, names: string[]) =>
+    part.evaluate((element, names) => [getComputedStyle(element, '::placeholder').color, ...names.map((name) => getComputedStyle(element).getPropertyValue(name))], names);
   const FIELD = ['border-color', 'box-shadow', 'outline-style', 'background-color'];
   const note = page.getByRole('textbox', { name: 'Your note' });
   await note.focus();

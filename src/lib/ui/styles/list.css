@@ -47,15 +47,11 @@
   background: none;
   color: var(--text);
   font: inherit;
+  text-overflow: ellipsis;
 }
 
 .find input::-webkit-search-cancel-button {
   display: none;
-}
-
-.find input::placeholder {
-  color: var(--muted);
-  opacity: 1;
 }
 
 .find:focus-within kbd {
@@ -130,8 +126,6 @@
   min-width: 0;
   overflow: hidden;
   font-size: var(--title);
-  font-weight: 650;
-  letter-spacing: -0.015em;
   /* The height of a button, so that the title has one place with and without a button beside it. */
   line-height: 30px;
   text-overflow: ellipsis;
@@ -164,13 +158,17 @@
 }
 
 @container list (max-width: 300px) {
-  /* "Accept" and "Accept all" go under a title that leaves them no room. */
-  .listhead:has(.listhead__actions > :not(.button--quiet)) {
+  /* The buttons go under a title that leaves them no room. */
+  .listhead:has(.listhead__actions) {
     row-gap: 8px;
   }
 
-  .listhead:has(.listhead__actions > :not(.button--quiet)) .listhead__name {
+  .listhead:has(.listhead__actions) .listhead__name {
     flex-basis: auto;
+  }
+
+  .listhead__actions > .button--quiet:first-child {
+    margin-left: -11px;
   }
 }
 
@@ -444,7 +442,7 @@
 .row__quick {
   position: absolute;
   top: 6px;
-  right: 6px;
+  right: 8px;
   display: flex;
   border-radius: var(--radius);
   background: var(--raised);
@@ -475,18 +473,22 @@
   }
 }
 
+/* As high as the text beside it. The most is a row with all its lines and a line of tags. */
 .thumb {
   position: relative;
   flex: none;
-  width: 64px;
-  height: 64px;
+  width: 72px;
+  min-height: 64px;
+  max-height: 94px;
   overflow: hidden;
   border-radius: var(--radius);
   background: var(--line);
 }
 
+/* Out of the flow: its own height must not make the row higher. */
 .thumb img {
-  display: block;
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -530,21 +532,29 @@
   fill: currentColor;
 }
 
+/* The name needs the room more. */
+@container list (max-width: 340px) {
+  .thumb {
+    width: 64px;
+  }
+}
+
 @container list (min-width: 520px) {
   .row {
     --lines: 3;
   }
 
   .thumb {
-    width: 92px;
-    height: 76px;
+    width: 108px;
+    min-height: 76px;
+    max-height: 116px;
   }
 }
 
 @container list (min-width: 720px) {
   .thumb {
-    width: 124px;
-    height: 84px;
+    width: 148px;
+    min-height: 84px;
   }
 }
 
@@ -553,9 +563,18 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 2px;
-  padding: 8px;
+  /* The icons at both ends stand in the lines of the list, not their boxes. */
+  padding: 8px calc(var(--list-end) - 6px) 8px 10px;
   border-top: 1px solid var(--line);
   background: var(--raised);
+}
+
+/* One part, so that the trash never goes to a second line alone. */
+.selbar__actions {
+  display: flex;
+  flex: auto;
+  align-items: center;
+  gap: 2px;
 }
 
 .selbar__count {
@@ -571,6 +590,21 @@
 
 .selbar .button--remove {
   margin-left: auto;
+}
+
+/* With "Move to" and a selection of four digits the words need this much. */
+@container list (max-width: 589px) {
+  .selbar .menu__name {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .selbar__actions .button--quiet {
+    padding: 0 5px;
+  }
 }
 
 /* Over the end of the list, so that the list does not move. */

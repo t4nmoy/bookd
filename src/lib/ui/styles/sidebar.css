@@ -42,18 +42,19 @@
   margin-right: -2px;
 }
 
-.side__account {
+.side__name {
+  display: grid;
+  flex: 1;
   min-width: 0;
-  margin-left: auto;
+  line-height: 17px;
+}
+
+.side__account {
   overflow: hidden;
   color: var(--muted);
   font-size: var(--small);
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-.side__head strong + .button--icon {
-  margin-left: auto;
 }
 
 .sidebar {
@@ -288,7 +289,7 @@
   padding: 14px 8px;
 }
 
-.side[data-shape='strip'] :is(.side__logo, .side__head strong, .side__account, .syncline__icon, .syncline__meaning) {
+.side[data-shape='strip'] :is(.side__logo, .side__name, .syncline__icon, .syncline__meaning) {
   display: none;
 }
 

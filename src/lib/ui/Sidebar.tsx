@@ -206,8 +206,10 @@ export function Sidebar({
     <aside className="side" data-shape={shape}>
       <header className="side__head">
         <img className="side__logo" src={logo} alt="" />
-        <strong>Bookd</strong>
-        {handle !== '' && <span className="side__account">{`@${handle}`}</span>}
+        <div className="side__name">
+          <strong>Bookd</strong>
+          {handle !== '' && <span className="side__account">{`@${handle}`}</span>}
+        </div>
         <Tip text={`${strip ? 'Open' : 'Collapse'} the sidebar  [`} side={strip ? 'right' : undefined}>
           <button
             type="button"

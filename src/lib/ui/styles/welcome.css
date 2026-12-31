@@ -6,7 +6,6 @@
 
 .welcome__title {
   font-size: var(--heading);
-  font-weight: 600;
 }
 
 .welcome__facts {

@@ -1,5 +1,13 @@
+/* A length and not a formula: in the title itself, cqw would be the width of its own head. */
+@property --title-size {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 18px;
+}
+
 /* The width of the list. The search box has it on every page. */
 .app,
+.topbar,
 .topbar__search {
   --list: clamp(max(var(--list-min), var(--room) * 0.25), var(--room) * var(--share), min(var(--room) * 0.6, var(--room) - var(--post-min)));
 }
@@ -161,6 +169,16 @@
   .app[data-layout='media'] .main {
     grid-column: 2 / -1;
     border-right: none;
+  }
+
+  /* The title of "Media" has the size that the title of a list has in this window. */
+  .app[data-layout='media'] .topbar {
+    --room: 100cqw;
+    --title-size: clamp(var(--title), (var(--list) - 600px) * 100, var(--heading));
+  }
+
+  .app[data-layout='media'] .topbar .listhead__title {
+    font-size: var(--title-size);
   }
 
   .app[data-layout='media'] .topbar__search {

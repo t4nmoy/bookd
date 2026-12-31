@@ -24,8 +24,19 @@ p {
   margin: 0;
 }
 
+h1,
+.dialog__title {
+  font-weight: 650;
+  letter-spacing: -0.015em;
+}
+
 strong {
   font-weight: 600;
+}
+
+::placeholder {
+  color: var(--muted);
+  opacity: 1;
 }
 
 a {

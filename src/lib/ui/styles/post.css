@@ -207,11 +207,6 @@
   field-sizing: content;
 }
 
-.note textarea::placeholder {
-  color: var(--muted);
-  opacity: 1;
-}
-
 .note textarea:focus {
   border-color: var(--accent);
   outline: none;

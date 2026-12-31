@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures';
-import { newTag, panel, picturesRead, synced } from './helpers';
+import { newTag, panel, picturesRead, rowsInPlace, synced } from './helpers';
 
 declare const chrome: any;
 
@@ -98,6 +98,7 @@ test('the media of any chosen tag show, and choosing moves neither the menu nor 
   fakeX.setPosts(6, ['two-photos', 'plain', 'video']);
   const page = await openDashboard();
   await synced(page, 6);
+  await rowsInPlace(page);
   for (const [row, tag] of ['Bread', 'Pasta'].entries()) {
     await newTag(page, tag);
     await page.locator('.row').nth(row * 2).dragTo(page.locator('.sidebar__tag', { hasText: tag }));
@@ -130,9 +131,9 @@ test('the title and the filters stand beside the search box in every window of a
   const page = await openDashboard();
   await page.setViewportSize({ width: 1280, height: 700 });
   await synced(page, 6);
+  await rowsInPlace(page);
   await newTag(page, 'Postgres performance tuning');
   await page.locator('.row').first().dragTo(page.locator('.sidebar__tag', { hasText: 'Postgres' }));
-  await expect(page.locator('.first')).toHaveCount(0, { timeout: 30_000 });
   const box = async (part: string) => (await page.locator(part).first().boundingBox())!;
   const middle = async (part: string) => box(part).then(({ y, height }) => y + height / 2);
   const under = (await box('.list')).y;
