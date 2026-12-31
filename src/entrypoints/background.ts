@@ -6,7 +6,7 @@ import { openDashboard } from '@/lib/background/open-dashboard';
 import { createSyncController } from '@/lib/background/sync-controller';
 import { ifAgreed } from '@/lib/consent';
 import type { SyncRequest, ToBackground } from '@/lib/sync/messages';
-import { ADD_BOOKMARK_PATTERNS, GRAPHQL_PATTERN } from '@/lib/x/names';
+import { ADD_BOOKMARK_PATTERNS, BOOKMARKS_PATTERN } from '@/lib/x/names';
 
 export default defineBackground(() => {
   const wakeIndex = createIndexWaker(chromeOffscreenDeps());
@@ -23,7 +23,7 @@ export default defineBackground(() => {
   // 'extraHeaders' must stay out: it would add the cookie header to the list.
   browser.webRequest.onSendHeaders.addListener(
     (details) => void ifAgreed(() => void rememberEndpoint({ url: details.url, authorization: authorizationOf(details.requestHeaders) })),
-    { urls: [GRAPHQL_PATTERN] },
+    { urls: [BOOKMARKS_PATTERN] },
     ['requestHeaders'],
   );
   // This one does not ask for the headers: the address and the status are enough.

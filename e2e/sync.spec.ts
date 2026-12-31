@@ -1,4 +1,5 @@
 import type { BrowserContext, Page } from '@playwright/test';
+import { BOOKMARKS_PATTERN } from '../src/lib/x/names';
 import { expect, test } from './fixtures';
 import { line, panel, syncEverything, synced } from './helpers';
 
@@ -124,6 +125,24 @@ test('the extension sends only GET Bookmarks to X', async ({ fakeX, openDashboar
   await expect.poll(() => fakeX.ownBookmarks().length, { timeout: 30_000 }).toBeGreaterThanOrEqual(6);
   const own = fakeX.log.filter((r) => r.own);
   expect(own.every((r) => r.method === 'GET' && r.operation === 'Bookmarks')).toBe(true);
+});
+
+test("the pattern of the listener lets only X's Bookmarks request through", async ({ context, openFakeX }) => {
+  const worker = context.serviceWorkers()[0]!;
+  await worker.evaluate((pattern) => {
+    const seen: Record<string, string[]> = { byPattern: [], all: [] };
+    Object.assign(globalThis, { seen });
+    const listen = (name: string, address: string) =>
+      chrome.webRequest.onSendHeaders.addListener(({ url }: { url: string }) => void seen[name]!.push(new URL(url).pathname.split('/').at(-1)!), { urls: [address] });
+    listen('byPattern', pattern);
+    listen('all', 'https://x.com/i/api/graphql/*');
+  }, BOOKMARKS_PATTERN);
+  const seenBy = (name: string) => worker.evaluate((key) => [...new Set((globalThis as any).seen[key])].sort(), name);
+  const x = await openFakeX();
+  await x.getByRole('button', { name: 'Bookmark a post', exact: true }).click();
+  await x.getByRole('button', { name: 'Remove the bookmark' }).click();
+  await expect.poll(() => seenBy('all')).toEqual(['Bookmarks', 'CreateBookmark', 'DeleteBookmark']);
+  expect(await seenBy('byPattern')).toEqual(['Bookmarks']);
 });
 
 test('the toolbar button can find the open dashboard tab', async ({ fakeX, openDashboard, context }) => {
