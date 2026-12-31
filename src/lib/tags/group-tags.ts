@@ -2,7 +2,7 @@
 import type { TagLimits } from './limits.ts';
 import { textKeys, typicalWords, wordKey } from './names.ts';
 import type { Candidate } from './propose.ts';
-import { centreOf, dot } from './vectors.ts';
+import { centerOf, dot } from './vectors.ts';
 import type { WordVectors } from './words.ts';
 
 export interface GroupTags {
@@ -23,7 +23,7 @@ export function chooseTags(
   keys: Set<string>[],
   hashtags: ReadonlySet<string>,
   vectors: Map<string, Float32Array>,
-  centre: Float32Array,
+  center: Float32Array,
   limits: SplitLimits,
 ): GroupTags {
   if (words.length === 0) return { main: '', mainSaid: false, extras: [] };
@@ -32,7 +32,7 @@ export function chooseTags(
   let main = words[0]!;
   let nearest = Number.NEGATIVE_INFINITY;
   for (const word of words) {
-    const closeness = dot(vectors.get(word)!, centre);
+    const closeness = dot(vectors.get(word)!, center);
     if (closeness > nearest) {
       nearest = closeness;
       main = word;
@@ -78,7 +78,7 @@ export async function tagsOfGroups(
       keys,
       hashtags,
       vectors,
-      centreOf(group.map((member) => candidates[member]!.vector)),
+      centerOf(group.map((member) => candidates[member]!.vector)),
       limits,
     ),
   );

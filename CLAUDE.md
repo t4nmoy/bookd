@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-Bookd is a Chrome extension (Manifest V3) that searches and organises a user's X (Twitter) bookmarks. Everything runs on the user's machine: the bookmarks live in IndexedDB, and the text model runs in the browser. The stack is WXT, React, TypeScript, Dexie, MiniSearch, Transformers.js, tesseract.js for the text in pictures, Base UI for menus and dialogs, and Lucide for icons.
+Bookd is a Chrome extension (Manifest V3) that searches and organizes a user's X (Twitter) bookmarks. Everything runs on the user's machine: the bookmarks live in IndexedDB, and the text model runs in the browser. The stack is WXT, React, TypeScript, Dexie, MiniSearch, Transformers.js, tesseract.js for the text in pictures, Base UI for menus and dialogs, and Lucide for icons.
 
 The code says "proposal"; the page says "suggested tag". A proposal has short tags: one for its whole group, and further ones for the bookmarks that say a word. Some types already name parts that do not exist yet (`JobType` `'link' | 'duplicates'`, the `foldedUnder` field of a bookmark, the `MatchReason` `'in the linked page'`). Only `text` and `image` jobs are made and read.
 
@@ -49,7 +49,7 @@ Each folder below has a `CLAUDE.md` of its own. It loads when you open a file of
 | Folder | Its file is about |
 |---|---|
 | `src/lib/ui/` | The parts of the page, styles and themes, menus and dialogs, rows and their selection, names and hints, keys, the pages "Media" and "Suggested tags", tests of the page |
-| `src/lib/db/` | Stores, transactions, queries with many IDs, "With notes", the colours of tags, undo |
+| `src/lib/db/` | Stores, transactions, queries with many IDs, "With notes", the colors of tags, undo |
 | `src/lib/tags/` | Proposals, automatic tags, a split, and their limits |
 | `src/lib/search/` | Search by words and by meaning, their limits and merge, the place of a match |
 | `src/lib/images/` | The text in pictures |
@@ -93,6 +93,7 @@ A quick sync stops at the first page with nothing new. A full sync reads everyth
 - **Dependencies are passed in.** A module of `lib/` exports a factory that takes a `deps` object: timers, `sleep`, `now`, `random`, tabs, the worker. The entrypoints give the real Chrome APIs, and the unit tests give fakes. Keep new logic testable in the same way.
 - **Tests sit next to the code** as `*.test.ts(x)`. Shared helpers are in `testing.ts` files and `testing/` folders, for example `lib/x/testing/make-x-page.ts`, which makes X answers with made-up posts.
 - **Files that Node loads outside Vite.** `lib/embed/model.ts`, `lib/embed/chunk.ts`, `lib/search/floor.ts`, `lib/db/main-text.ts` and every file in `lib/tags/` are imported by `tools/` and `e2e/` with plain `node`. They import nothing, or types only; the files in `lib/tags/` import each other with relative paths that end in `.ts`. Each has a comment at its top that says so.
+- **American English** in every text: the page, the documents, the comments, the names in the code and the made-up posts ("organize", "color", "center", "canceled").
 - `@/` is `src/`. `defineBackground` and `defineContentScript` are WXT auto-imports.
 
 ## Rules that the code keeps

@@ -19,7 +19,7 @@ function sumOf(vectors: Float32Array[]): Float32Array {
 }
 
 // The direction in the middle of the vectors.
-export function centreOf(vectors: Float32Array[]): Float32Array {
+export function centerOf(vectors: Float32Array[]): Float32Array {
   return unit(sumOf(vectors));
 }
 
@@ -28,6 +28,6 @@ export function averageOf(vectors: Float32Array[]): Float32Array {
 }
 
 // What a vector has that the average does not. Texts of one model share a large part, which says nothing about a subject.
-export function centred(vector: Float32Array, average: Float32Array): Float32Array {
+export function centered(vector: Float32Array, average: Float32Array): Float32Array {
   return unit(vector.map((x, i) => x - average[i]!));
 }

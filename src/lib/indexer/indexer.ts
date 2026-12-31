@@ -12,7 +12,7 @@ import { wordVectors } from '@/lib/tags/words';
 import { countImageJobs } from './image-jobs';
 import { drainImageJobs } from './image-runner';
 import { countTextJobs, requeueOtherModels } from './jobs';
-import { type FromDashboard, type IndexState, type MeaningHit, type OrganiseAnswer, PROTOCOL, type SightState, type SplitAnswer, type ToDashboard } from './messages';
+import { type FromDashboard, type IndexState, type MeaningHit, type OrganizeAnswer, PROTOCOL, type SightState, type SplitAnswer, type ToDashboard } from './messages';
 import { lookAtPictures } from './picture-sight';
 import { PROBE_TEXT, drainTextJobs } from './runner';
 import { proposeTags, splitPreview, tagNew, tagUntagged } from './tagging';
@@ -119,7 +119,7 @@ export function createIndexer(deps: IndexerDeps): Indexer {
   }
 
   // A run by the user's request counts as the first run too: Bookd must not replace its proposals by itself later.
-  async function propose(db: LibraryDb, index: VectorIndex): Promise<OrganiseAnswer> {
+  async function propose(db: LibraryDb, index: VectorIndex): Promise<OrganizeAnswer> {
     const answer = await proposeTags(db, index, { pause: deps.pause, words });
     if (!answer.few) await db.meta.put({ key: PROPOSED_KEY, value: deps.now() });
     return answer;
@@ -360,8 +360,8 @@ export function createIndexer(deps: IndexerDeps): Indexer {
     send({ type: 'hits', id, hits, pictures });
   }
 
-  async function organise(send: (message: ToDashboard) => void, id: number, userId: string, kind: 'propose' | 'tag-untagged'): Promise<void> {
-    let answer: OrganiseAnswer | null = null;
+  async function organize(send: (message: ToDashboard) => void, id: number, userId: string, kind: 'propose' | 'tag-untagged'): Promise<void> {
+    let answer: OrganizeAnswer | null = null;
     try {
       // A dashboard that just said hello: its library is on its way.
       await switching;
@@ -376,7 +376,7 @@ export function createIndexer(deps: IndexerDeps): Indexer {
     } catch (error) {
       console.error('Bookd could not work on the tags.', error);
     }
-    send({ type: 'organised', id, answer });
+    send({ type: 'organized', id, answer });
   }
 
   async function split(send: (message: ToDashboard) => void, id: number, userId: string, tagId: string): Promise<void> {
@@ -422,7 +422,7 @@ export function createIndexer(deps: IndexerDeps): Indexer {
           } else if (message.type === 'split') {
             void split(send, message.id, message.userId, message.tagId);
           } else if (message.type === 'propose' || message.type === 'tag-untagged') {
-            void organise(send, message.id, message.userId, message.type);
+            void organize(send, message.id, message.userId, message.type);
           }
           // No work for another kind: a dashboard of a later build can send a request that this document does not know.
         },

@@ -4,7 +4,7 @@ import { StrictMode } from 'react';
 import { beforeEach, expect, it, vi } from 'vitest';
 import { fakeBrowser } from 'wxt/testing/fake-browser';
 import { type LibraryDb, openLibrary } from '@/lib/db/library';
-import type { MeaningHit, OrganiseAnswer } from '@/lib/indexer/messages';
+import type { MeaningHit, OrganizeAnswer } from '@/lib/indexer/messages';
 import { proposalsPage, saveProposals } from '@/lib/db/proposals';
 import { savePage, startFullSync } from '@/lib/db/save-page';
 import { addAutoTags, addTag, deleteTag, ensureTag } from '@/lib/db/tags';
@@ -17,7 +17,7 @@ import { tagIdsOf } from '@/lib/testing/tag-ids';
 import { App } from './App';
 import { carry } from './drag';
 import type { IndexClient } from './index-client';
-import { SAVE_PROBLEM } from './organise-text';
+import { SAVE_PROBLEM } from './organize-text';
 import { type SearchIn, searchInItem, sidebarItem, widthsItem } from './settings';
 import { fakeTransfer, giveTheListRoom } from './testing';
 
@@ -544,19 +544,19 @@ async function taggingInUntagged(userId: string) {
   const rows = [...document.querySelectorAll<HTMLElement>('.row')];
   within(row).getByRole('button', { name: 'Tag this bookmark' }).focus();
   await t.user.keyboard('{Enter}');
-  const tick = async (name: string) => t.user.click(await screen.findByRole('option', { name }));
+  const toggle = async (name: string) => t.user.click(await screen.findByRole('option', { name }));
   // The head counts the bookmarks that are untagged now.
   const untagged = (count: string) => vi.waitFor(() => expect(document.querySelector('.listhead__count')?.textContent).toBe(count));
-  return { ...t, row, next: rows[rows.indexOf(row) + 1]!, tick, untagged };
+  return { ...t, row, next: rows[rows.indexOf(row) + 1]!, toggle, untagged };
 }
 
 it('keeps a row in its list while its tag menu is open', async () => {
   const t = await taggingInUntagged('750');
   const pasta = (await ensureTag(t.db, 'Pasta'))!.id;
-  await t.tick('Bread');
+  await t.toggle('Bread');
   await t.untagged('2');
   expect(t.row.isConnected).toBe(true);
-  await t.tick('Pasta');
+  await t.toggle('Pasta');
   await vi.waitFor(async () => expect((await tagIdsOf(t.db, '2')).sort()).toEqual([t.bread, pasta].sort()));
   await t.user.keyboard('{Escape}');
   await vi.waitFor(() => expect(t.row.isConnected).toBe(false));
@@ -565,7 +565,7 @@ it('keeps a row in its list while its tag menu is open', async () => {
 
 it('gives the focus to the next row when a row leaves the list with its tag menu', async () => {
   const t = await taggingInUntagged('751');
-  await t.tick('Bread');
+  await t.toggle('Bread');
   await t.untagged('2');
   await t.user.keyboard('{Escape}');
   await vi.waitFor(() => expect(t.row.isConnected).toBe(false));
@@ -821,9 +821,9 @@ it('accepts all proposals after the question', async () => {
 // An offscreen document that does the work on tags when the test says so.
 function tagWork() {
   const asked: string[] = [];
-  let end: (answer: OrganiseAnswer | null) => void = () => {};
+  let end: (answer: OrganizeAnswer | null) => void = () => {};
   const run = (kind: string) =>
-    new Promise<OrganiseAnswer | null>((resolve) => {
+    new Promise<OrganizeAnswer | null>((resolve) => {
       asked.push(kind);
       end = resolve;
     });
@@ -841,7 +841,7 @@ function tagWork() {
     close: () => {},
   };
   const connect = () => client;
-  return { connect, asked, answer: (value: OrganiseAnswer | null) => act(async () => end(value)) };
+  return { connect, asked, answer: (value: OrganizeAnswer | null) => act(async () => end(value)) };
 }
 
 // Bookmarks 1 to 6 with no tag, and the list "Untagged" open.
@@ -878,7 +878,7 @@ it('the head of "Untagged" has "Suggest tags", and its proposals open', async ()
 it('says when a run of proposals found nothing, is not possible, or failed', async () => {
   const t = await inUntagged('781');
   await vi.waitFor(() => expect(t.button('Suggest tags')).not.toBeNull());
-  const answers: [OrganiseAnswer | null, string][] = [
+  const answers: [OrganizeAnswer | null, string][] = [
     [{ count: 0, few: false }, 'Bookd found no new group of bookmarks that belong together.'],
     [{ count: 0, few: 'library' }, 'Bookd needs 50 bookmarks or more for this.'],
     [{ count: 0, few: 'unread' }, 'Bookd has not read enough of your bookmarks yet. Try again when it has read them.'],

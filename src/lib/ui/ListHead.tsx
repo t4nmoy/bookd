@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { countText } from './organise-text';
+import { countText } from './organize-text';
 
 interface ListHeadProps {
   title: ReactNode;

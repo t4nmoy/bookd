@@ -8,7 +8,7 @@ it('keeps plain text in one part', () => {
   expect(textParts('Bread is good.', [])).toEqual([{ text: 'Bread is good.', href: null }]);
 });
 
-it('links a web address, and leaves the full stop after it', () => {
+it('links a web address, and leaves the period after it', () => {
   expect(textParts('Read https://example.com/a?b=1. Then rest.', [])).toEqual([
     { text: 'Read ', href: null },
     { text: 'https://example.com/a?b=1', href: 'https://example.com/a?b=1' },

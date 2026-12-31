@@ -8,7 +8,7 @@ import { NAME_SAMPLES, type Namer, builtInNamer } from './name-model';
 async function nameOne(db: LibraryDb, model: Namer, id: string): Promise<void> {
   const proposal = await db.proposals.get(id);
   if (proposal?.state !== 'open' || proposal.nameFrom !== 'words') return;
-  // The first bookmarks of a proposal are the nearest to the centre of its group.
+  // The first bookmarks of a proposal are the nearest to the center of its group.
   const bookmarks = await db.bookmarks.bulkGet(proposal.bookmarkIds.slice(0, NAME_SAMPLES));
   const texts = bookmarks.flatMap((bookmark) => (bookmark ? [sampleText(bookmark)] : [])).filter((text) => text !== '');
   if (texts.length === 0) return;

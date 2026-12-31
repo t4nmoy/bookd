@@ -15,20 +15,20 @@ async function chooseTheme(page: Page, name: string) {
   await expect(page.getByRole('button', { name: 'More', exact: true })).toBeFocused();
 }
 
-// 1 is a colour that nobody sees on the part under it.
+// 1 is a color that nobody sees on the part under it.
 async function contrast(part: Locator, property: 'border-left-color' | 'background-color', under: Locator): Promise<number> {
   const read = async (at: Locator, name: string) => (await at.evaluate((e, name) => getComputedStyle(e).getPropertyValue(name), name)).match(/[\d.]+/g)!.map(Number);
   const below = await read(under, 'background-color');
   const [r, g, b, alpha = 1] = await read(part, property);
   const over = [r, g, b].map((n, at) => n! * alpha + below[at]! * (1 - alpha));
   const [dark, light] = [over, below]
-    .map((colour) => colour.slice(0, 3).map((n) => (n / 255 <= 0.04045 ? n / 255 / 12.92 : ((n / 255 + 0.055) / 1.055) ** 2.4)))
+    .map((color) => color.slice(0, 3).map((n) => (n / 255 <= 0.04045 ? n / 255 / 12.92 : ((n / 255 + 0.055) / 1.055) ** 2.4)))
     .map(([r, g, b]) => 0.2126 * r + 0.7152 * g + 0.0722 * b)
     .sort((a, b) => a - b);
   return (light + 0.05) / (dark + 0.05);
 }
 
-test('the theme menu changes the colours of the page, and the choice stays', async ({ fakeX, openDashboard }) => {
+test('the theme menu changes the colors of the page, and the choice stays', async ({ fakeX, openDashboard }) => {
   fakeX.setPosts(3);
   const page = await openDashboard();
   await synced(page, 3);

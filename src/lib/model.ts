@@ -107,7 +107,7 @@ export interface Tag {
   name: string;
   // The word that Bookd made the tag from. Bookd adds such a tag by itself only to a bookmark that says the word.
   word?: string;
-  // The number of its ribbon colour: 0 to TAG_COLORS - 1.
+  // The number of its ribbon color: 0 to TAG_COLORS - 1.
   color?: number;
 }
 
@@ -142,7 +142,7 @@ export interface Proposal {
   name: string;
   // 'words': a typical word of the group. 'model': Chrome's built-in model wrote it. 'user': the user wrote it.
   nameFrom: 'words' | 'model' | 'user';
-  // The bookmark nearest to the centre of the group first.
+  // The bookmark nearest to the center of the group first.
   bookmarkIds: string[];
   // The word of that tag, when nearly every bookmark of the proposal says it.
   word?: string;

@@ -5,7 +5,7 @@ import { Avatar } from './Avatar';
 import { hostOf, isWebAddress, isXMediaAddress, postAddress, postDate } from './format';
 import { MediaBlock, type MediaContext } from './MediaBlock';
 import { Note } from './Note';
-import { tagToLeave, useOrganise } from './organise';
+import { tagToLeave, useOrganize } from './organize';
 import { textParts } from './rich-text';
 import { TagChip } from './TagChip';
 import { TagCheckMenu, TagPickMenu } from './TagMenu';
@@ -123,7 +123,7 @@ const NO_TAGS: string[] = [];
 const NO_TEXTS: ReadonlyMap<string, string> = new Map();
 
 export function BookmarkPanel({ bookmark, tagIds, autoTagIds = NO_TAGS, pictureTexts = NO_TEXTS, withMedia = true, onClose, tagsOpen, onTagsOpen }: BookmarkPanelProps) {
-  const { tags, openTagId, actions } = useOrganise();
+  const { tags, openTagId, actions } = useOrganize();
   const own = useMemo(() => new Set(tagIds), [tagIds]);
   const automatic = useMemo(() => new Set(autoTagIds), [autoTagIds]);
   const from = tagToLeave(own, openTagId);

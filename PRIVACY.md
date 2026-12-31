@@ -1,8 +1,8 @@
 # Privacy policy of Bookd
 
-Last changed: 31 December 2026
+Last changed: December 31, 2026
 
-Bookd is a Chrome extension that copies your X (Twitter) bookmarks into a library in your browser, so that you can search and organise them. The developer of Bookd receives no data from it: there is no Bookd server, no account and no analytics.
+Bookd is a Chrome extension that copies your X (Twitter) bookmarks into a library in your browser, so that you can search and organize them. The developer of Bookd receives no data from it: there is no Bookd server, no account and no analytics.
 
 Bookd asks for your agreement on its first page. Before you agree, it reads nothing from X and stores nothing.
 
@@ -44,7 +44,7 @@ Bookd keeps your library until you do one of these.
 
 ## Limited Use
 
-Bookd's use of the information that it receives through Chrome's extension APIs follows the [Chrome Web Store User Data Policy](https://developer.chrome.com/docs/webstore/program-policies/policies), including the Limited Use requirements. Bookd uses the data only for its single purpose, which is to search and organise your X bookmarks. No person reads it.
+Bookd's use of the information that it receives through Chrome's extension APIs follows the [Chrome Web Store User Data Policy](https://developer.chrome.com/docs/webstore/program-policies/policies), including the Limited Use requirements. Bookd uses the data only for its single purpose, which is to search and organize your X bookmarks. No person reads it.
 
 ## Changes
 

@@ -2,7 +2,7 @@ import { Check, Copy, Download } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { fileOf } from '@/lib/media/media-files';
 import type { PostMedia } from '@/lib/media/media-of';
-import { useOrganise } from './organise';
+import { useOrganize } from './organize';
 
 const COPIED_MS = 2000;
 
@@ -22,7 +22,7 @@ function CopyText({ text }: { text: string }) {
 }
 
 function DownloadButton({ label, media }: { label: string; media: PostMedia[] }) {
-  const { actions } = useOrganise();
+  const { actions } = useOrganize();
   const [busy, setBusy] = useState(false);
   return (
     <button

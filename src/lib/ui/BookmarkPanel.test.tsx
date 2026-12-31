@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, expect, it, vi } from 'vitest';
 import { makeBookmark, makeLink, makeMedia, makePost } from '@/lib/testing/make-post';
 import { BookmarkPanel } from './BookmarkPanel';
-import { fakeOrganise } from './testing';
+import { fakeOrganize } from './testing';
 
 const PICTURE = 'https://pbs.twimg.com/media/made-up.jpg';
 const show = (over: Parameters<typeof makeBookmark>[1]) => render(<BookmarkPanel bookmark={makeBookmark(1, over)} tagIds={[]} onClose={() => {}} tagsOpen={false} onTagsOpen={() => {}} />).container;
@@ -167,7 +167,7 @@ const panel = (n: number, tagIds: string[], note = '') => <BookmarkPanel bookmar
 const noteField = () => screen.getByRole<HTMLTextAreaElement>('textbox', { name: 'Your note' });
 
 it('shows the tags by name, and takes one off with its button', async () => {
-  const t = fakeOrganise();
+  const t = fakeOrganize();
   const view = render(t.wrap(panel(1, ['t2', 't1'])));
   expect([...view.container.querySelectorAll('.tag')].map((tag) => tag.textContent)).toEqual(['Bread', 'Pasta']);
   await userEvent.click(screen.getByRole('button', { name: 'Remove the tag Pasta' }));
@@ -176,7 +176,7 @@ it('shows the tags by name, and takes one off with its button', async () => {
 
 it('marks an automatic tag', async () => {
   const view = render(
-    fakeOrganise().wrap(<BookmarkPanel bookmark={makeBookmark(1)} tagIds={['t1', 't2']} autoTagIds={['t2']} onClose={() => {}} tagsOpen={false} onTagsOpen={() => {}} />),
+    fakeOrganize().wrap(<BookmarkPanel bookmark={makeBookmark(1)} tagIds={['t1', 't2']} autoTagIds={['t2']} onClose={() => {}} tagsOpen={false} onTagsOpen={() => {}} />),
   );
   const [bread, pasta] = [...view.container.querySelectorAll<HTMLElement>('.tag')];
   expect(bread!.className).toBe('tag');
@@ -189,7 +189,7 @@ it('marks an automatic tag', async () => {
 });
 
 it('adds a tag from the panel', async () => {
-  const t = fakeOrganise();
+  const t = fakeOrganize();
   render(t.wrap(panel(1, [])));
   await userEvent.click(screen.getByRole('button', { name: 'Add tag' }));
   await userEvent.click(await screen.findByRole('option', { name: 'Bread' }));
@@ -202,7 +202,7 @@ it('adds a tag from the panel', async () => {
 });
 
 it.each([null, 't1'])('offers "Move to" for a bookmark with one tag, with the open list %s', async (openTagId) => {
-  const t = fakeOrganise({ openTagId });
+  const t = fakeOrganize({ openTagId });
   const view = render(t.wrap(panel(1, [])));
   expect(screen.queryByRole('button', { name: 'Move to' })).toBeNull();
   view.rerender(t.wrap(panel(1, ['t1'])));
@@ -212,7 +212,7 @@ it.each([null, 't1'])('offers "Move to" for a bookmark with one tag, with the op
 });
 
 it('shows the note and saves a change of it', async () => {
-  const t = fakeOrganise();
+  const t = fakeOrganize();
   render(t.wrap(panel(1, [], 'Use this')));
   expect(noteField().value).toBe('Use this');
   await userEvent.type(noteField(), ' for the redesign.');
@@ -221,7 +221,7 @@ it('shows the note and saves a change of it', async () => {
 });
 
 it('saves the note of the bookmark that was open, when another one opens', async () => {
-  const t = fakeOrganise();
+  const t = fakeOrganize();
   const view = render(t.wrap(panel(1, [])));
   await userEvent.type(noteField(), 'mine');
   view.rerender(t.wrap(panel(2, [], 'the note of 2')));
@@ -230,7 +230,7 @@ it('saves the note of the bookmark that was open, when another one opens', async
 });
 
 it('asks before it removes the bookmark', async () => {
-  const t = fakeOrganise();
+  const t = fakeOrganize();
   render(t.wrap(panel(1, [])));
   await userEvent.click(screen.getByRole('button', { name: 'Remove from library' }));
   expect(t.actions.ask).toHaveBeenCalledWith({ kind: 'remove', bookmarkIds: ['1'] });
@@ -257,7 +257,7 @@ it('copies the text of the picture that shows, and has no button for a picture w
 });
 
 it('downloads one picture or all files of the post, and no video that is only a stream', async () => {
-  const { actions, wrap } = fakeOrganise();
+  const { actions, wrap } = fakeOrganize();
   const media = [makeMedia('photo', 'a'), { ...makeMedia('video'), bestVideo: { url: 'https://video.twimg.com/1.mp4', bytes: 1 } }, makeMedia('video')];
   render(wrap(<BookmarkPanel bookmark={makeBookmark(1, { media })} tagIds={[]} onClose={() => {}} tagsOpen={false} onTagsOpen={() => {}} />));
   const places = () => actions.download.mock.calls.map(([files]) => files.map(({ n }) => n));

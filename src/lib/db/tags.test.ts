@@ -408,7 +408,7 @@ it('a split that fails leaves the tag as it was', async () => {
   expect(await tagged(db)).toEqual([`1:${long}`, `2:${long}`]);
 });
 
-it('a tag that an older version made gets a colour, and the others keep theirs', async () => {
+it('a tag that an older version made gets a color, and the others keep theirs', async () => {
   const db = openLibrary('8801');
   const kept = await ensureTag(db, 'Bread');
   await db.tags.bulkPut([{ id: 'old-1', name: 'Pasta' }, { id: 'old-2', name: 'Apples' }]);

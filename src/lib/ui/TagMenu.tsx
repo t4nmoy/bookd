@@ -20,7 +20,7 @@ interface TriggerProps {
 
 interface TagMenuProps extends TriggerProps {
   tags: Tag[];
-  // With it, the menu shows ticks and stays open after a choice.
+  // With it, the menu shows check marks and stays open after a choice.
   checked?: ReadonlySet<string>;
   onChoose(choice: TagChoice): void;
   canMake: boolean;
@@ -40,7 +40,7 @@ function TagMenu({ label, icon, after, iconOnly = false, hint, className = '', d
   // The height of the menu with every tag in it.
   const [fullHeight, setFullHeight] = useState(0);
   const choices = useMemo(() => tagChoices(tags, typed, canMake), [tags, typed, canMake]);
-  const ticked = useMemo(() => (checked ? tags.filter((tag) => checked.has(tag.id)).map((tag): TagChoice => ({ tag, name: tag.name })) : []), [tags, checked]);
+  const chosen = useMemo(() => (checked ? tags.filter((tag) => checked.has(tag.id)).map((tag): TagChoice => ({ tag, name: tag.name })) : []), [tags, checked]);
   const parts = (
     <>
       <Tip text={iconOnly ? label : hint}>
@@ -114,7 +114,7 @@ function TagMenu({ label, icon, after, iconOnly = false, hint, className = '', d
     onChoose(choice);
   };
   const opened = (next: boolean, details: { reason: string; cancel(): void }) => {
-    // A letter typed while the menu closes would open it again, and a choice would close a menu with ticks.
+    // A letter typed while the menu closes would open it again, and a choice would close a menu with check marks.
     if (next ? details.reason === 'input-change' : checked && details.reason === 'item-press') {
       details.cancel();
       return;
@@ -133,9 +133,9 @@ function TagMenu({ label, icon, after, iconOnly = false, hint, className = '', d
     <Combobox.Root<TagChoice, true>
       {...shared}
       multiple
-      value={ticked}
+      value={chosen}
       onValueChange={(next, { reason }) =>
-        choose(next.find((choice) => !ticked.some((old) => isSame(old, choice))) ?? ticked.find((old) => !next.some((choice) => isSame(old, choice))), reason)
+        choose(next.find((choice) => !chosen.some((old) => isSame(old, choice))) ?? chosen.find((old) => !next.some((choice) => isSame(old, choice))), reason)
       }
       onOpenChange={opened}
     >

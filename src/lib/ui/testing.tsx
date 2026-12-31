@@ -2,14 +2,14 @@ import type { ReactNode } from 'react';
 import { vi } from 'vitest';
 import type { PostMedia } from '@/lib/media/media-of';
 import type { Tag } from '@/lib/model';
-import { type Organise, OrganiseContext } from './organise';
+import { type Organize, OrganizeContext } from './organize';
 import { Tips } from './Tip';
 
 export const BREAD: Tag = { id: 't1', name: 'Bread' };
 export const PASTA: Tag = { id: 't2', name: 'Pasta' };
 
 // What a row, the panel and the selection bar get from the app, with actions that only record their calls.
-export function fakeOrganise(over: Partial<Pick<Organise, 'tags' | 'openTagId'>> = {}) {
+export function fakeOrganize(over: Partial<Pick<Organize, 'tags' | 'openTagId'>> = {}) {
   const actions = {
     newTag: vi.fn(),
     renameTag: vi.fn(),
@@ -26,11 +26,11 @@ export function fakeOrganise(over: Partial<Pick<Organise, 'tags' | 'openTagId'>>
     download: vi.fn(async (_media: PostMedia[]) => {}),
     ask: vi.fn(),
   };
-  const value: Organise = { tags: [BREAD, PASTA], openTagId: null, ...over, actions };
+  const value: Organize = { tags: [BREAD, PASTA], openTagId: null, ...over, actions };
   const wrap = (ui: ReactNode) => (
-    <OrganiseContext.Provider value={value}>
+    <OrganizeContext.Provider value={value}>
       <Tips>{ui}</Tips>
-    </OrganiseContext.Provider>
+    </OrganizeContext.Provider>
   );
   return { actions, wrap };
 }

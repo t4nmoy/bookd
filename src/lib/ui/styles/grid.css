@@ -49,7 +49,7 @@
   object-fit: cover;
 }
 
-/* The edge of a picture that has the colour of the page. It lies over the picture. */
+/* The edge of a picture that has the color of the page. It lies over the picture. */
 .tile::after {
   position: absolute;
   inset: 0;

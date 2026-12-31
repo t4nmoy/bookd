@@ -1,5 +1,5 @@
 // Node also loads this file outside Vite (tools/), so its imports are relative and end in .ts.
-import { averageOf, centred } from './vectors.ts';
+import { averageOf, centered } from './vectors.ts';
 
 // Words of many subjects. Their average is the part that the vector of every single word has, whatever the word means.
 export const EVERYDAY_WORDS: readonly string[] = `time music food house river money school car game health art city weather book phone dog
@@ -29,7 +29,7 @@ export function wordVectors(embed: (word: string) => Promise<Float32Array>): Wor
       average = averageOf(everyday);
     }
     const vectors = new Map<string, Float32Array>();
-    for (const word of words) vectors.set(word, centred(await vectorOf(word), average));
+    for (const word of words) vectors.set(word, centered(await vectorOf(word), average));
     return vectors;
   };
 }

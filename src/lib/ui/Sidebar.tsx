@@ -7,7 +7,7 @@ import type { Tag } from '@/lib/model';
 import type { DialogAsk } from './actions';
 import { carried, carries } from './drag';
 import { NameField, useInPlace } from './NameField';
-import { NAME_TAKEN, TAG_EXISTS } from './organise-text';
+import { NAME_TAKEN, TAG_EXISTS } from './organize-text';
 import { Ribbon } from './Ribbon';
 import { Tip } from './Tip';
 

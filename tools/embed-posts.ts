@@ -7,7 +7,7 @@ import { contentText, meaningText } from '../src/lib/db/main-text.ts';
 import { chunkText } from '../src/lib/embed/chunk.ts';
 import { TEXT_MODEL } from '../src/lib/embed/model.ts';
 import type { Post } from '../src/lib/model.ts';
-import { centreOf } from '../src/lib/tags/vectors.ts';
+import { centerOf } from '../src/lib/tags/vectors.ts';
 
 export interface EmbeddedPost {
   // The middle of the chunks of the text, as VectorIndex.mains() gives it.
@@ -83,7 +83,7 @@ export async function loadEmbedder(): Promise<(text: string, author: [name: stri
       for (const chunk of chunkText(embedded, countTokens)) {
         chunks.push(Float32Array.from((await extractor(chunk, { pooling: TEXT_MODEL.pooling, normalize: true })).data as Float32Array));
       }
-      keep(embedded, [...centreOf(chunks)]);
+      keep(embedded, [...centerOf(chunks)]);
     }
     return { vector: Float32Array.from(kept[embedded]!), text: contentText(post) };
   };

@@ -1,6 +1,6 @@
 import { type ListView, isTagView, tagOfView, tagsOfView } from '@/lib/db/list';
 import { sameName } from '@/lib/db/tags';
-import type { OrganiseAnswer, SplitAnswer } from '@/lib/indexer/messages';
+import type { OrganizeAnswer, SplitAnswer } from '@/lib/indexer/messages';
 import type { Tag } from '@/lib/model';
 import { TAG_LIMITS } from '@/lib/tags/limits';
 import type { SearchIn } from './settings';
@@ -109,7 +109,7 @@ export const WORKING_TEXT = {
 };
 
 // What a run did. null: nothing to say, because the proposals open.
-export function organiseNotice(kind: 'propose' | 'tag', answer: OrganiseAnswer | null): string | null {
+export function organizeNotice(kind: 'propose' | 'tag', answer: OrganizeAnswer | null): string | null {
   if (answer === null) return 'Bookd could not do this now. Try again in a moment.';
   if (answer.few === 'library') return `Bookd needs ${number(TAG_LIMITS.minLibrary)} bookmarks or more for this.`;
   if (answer.few === 'unread') return 'Bookd has not read enough of your bookmarks yet. Try again when it has read them.';

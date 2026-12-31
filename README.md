@@ -4,7 +4,7 @@
 [![Manifest V3](https://img.shields.io/badge/Manifest-V3-4285F4)](https://developer.chrome.com/docs/extensions/develop/migrate/what-is-mv3)
 [![TypeScript 5.9](https://img.shields.io/badge/TypeScript-5.9-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 
-Search and organise your X bookmarks. Everything stays on your machine.
+Search and organize your X bookmarks. Everything stays on your machine.
 
 Bookd is a Chrome extension that copies your X (Twitter) bookmarks into a library in your browser. Find a post by its words, by its meaning, or by the text in its pictures. Group your posts with tags that Bookd suggests from your own bookmarks. The models run in your browser, so there is no account, no server and no analytics.
 
@@ -27,7 +27,7 @@ Bookd is a Chrome extension that copies your X (Twitter) bookmarks into a librar
 - [Limitations](#limitations)
 - [Roadmap](#roadmap)
 - [Contributing](#contributing)
-- [Acknowledgements](#acknowledgements)
+- [Acknowledgments](#acknowledgments)
 - [License](#license)
 
 ## Features
@@ -229,7 +229,7 @@ Before you open a pull request:
 
 Ask first about a new permission, a new host or a new package.
 
-## Acknowledgements
+## Acknowledgments
 
 - [bge-base-en-v1.5](https://huggingface.co/BAAI/bge-base-en-v1.5) by BAAI, for search by meaning and for tags
 - [CLIP](https://github.com/openai/CLIP) by OpenAI, for what pictures show

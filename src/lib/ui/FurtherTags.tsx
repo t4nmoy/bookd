@@ -1,8 +1,8 @@
 import { X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import type { Proposal } from '@/lib/model';
-import { useOrganise } from './organise';
-import { countText, saidByText } from './organise-text';
+import { useOrganize } from './organize';
+import { countText, saidByText } from './organize-text';
 import { SuggestedName } from './SuggestedName';
 import { Tip } from './Tip';
 
@@ -14,7 +14,7 @@ interface FurtherTagsProps {
 
 // The tags that go only on a part of the proposal.
 export function FurtherTags({ proposal, onLeft }: FurtherTagsProps) {
-  const { actions } = useOrganise();
+  const { actions } = useOrganize();
   const [leaving, setLeaving] = useState<string | null>(null);
   const extras = proposal.extras ?? [];
   const waits = leaving === null || extras.some((extra) => extra.word === leaving);

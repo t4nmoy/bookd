@@ -34,7 +34,7 @@ const noLongerOnX = (db: LibraryDb) =>
 
 export const withNote = (db: LibraryDb) => db.bookmarks.where('note').above('');
 
-// Read forwards and turned here: in a Chrome without getAllRecords, a backwards read takes one step of a cursor for each bookmark.
+// Read forward and turned here: in a Chrome without getAllRecords, a backward read takes one step of a cursor for each bookmark.
 const newestFirst = async (keys: Promise<string[]>) => (await keys).reverse();
 
 // The list reads keys only. It loads no bookmark.

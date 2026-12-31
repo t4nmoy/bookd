@@ -16,5 +16,5 @@ const start = () =>
     </StrictMode>,
   );
 
-// The theme comes first, so that the page does not start in the wrong colours.
+// The theme comes first, so that the page does not start in the wrong colors.
 void followTheme().then(start, start);

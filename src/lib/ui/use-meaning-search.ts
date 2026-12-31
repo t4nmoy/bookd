@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { IndexState, MeaningHit, OrganiseAnswer, SplitAnswer } from '@/lib/indexer/messages';
+import type { IndexState, MeaningHit, OrganizeAnswer, SplitAnswer } from '@/lib/indexer/messages';
 import { worthAsking } from '@/lib/search/floor';
 import { type IndexClient, type MeaningAnswer, connectIndex } from './index-client';
 
@@ -18,8 +18,8 @@ export interface MeaningSearch {
   // The user removed these bookmarks from the library.
   forget(bookmarkIds: string[]): void;
   // The two requests for tags to the offscreen document. null: no answer.
-  propose(): Promise<OrganiseAnswer | null>;
-  tagUntagged(): Promise<OrganiseAnswer | null>;
+  propose(): Promise<OrganizeAnswer | null>;
+  tagUntagged(): Promise<OrganizeAnswer | null>;
   // The short tags that the bookmarks of a tag would get. null: no answer.
   split(tagId: string): Promise<SplitAnswer | null>;
 }

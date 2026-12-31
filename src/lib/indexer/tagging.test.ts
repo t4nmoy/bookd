@@ -427,7 +427,7 @@ it('a split reads the hashtags of the other bookmarks of the library too', async
 
 it('a split has no tag for bookmarks that share no word, or that are not read', async () => {
   // The texts of 1 to 3 share no word that carries meaning.
-  const own = { 1: { text: 'Tomato plants on the balcony' }, 2: { text: 'A fox in the garden shed' }, 3: { text: 'Ferry cancelled by the storm' } };
+  const own = { 1: { text: 'Tomato plants on the balcony' }, 2: { text: 'A fox in the garden shed' }, 3: { text: 'Ferry canceled by the storm' } };
   const { db, index } = await library('1011', 63, [], own, [61, 62, 63]);
   const mixed = (await ensureTag(db, 'things to read'))!;
   await addTag(db, ids(1, 2, 3), mixed.id);

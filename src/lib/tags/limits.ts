@@ -6,11 +6,11 @@ export interface TagLimits {
   minLibrary: number;
   // Two bookmarks this close start a group.
   start: number;
-  // Two groups whose centres are this close become one.
+  // Two groups whose centers are this close become one.
   merge: number;
-  // A bookmark is in the group of its nearest centre when it is this close to it.
+  // A bookmark is in the group of its nearest center when it is this close to it.
   join: number;
-  // How many times the groups are merged and the bookmarks go to their nearest centre.
+  // How many times the groups are merged and the bookmarks go to their nearest center.
   rounds: number;
   minGroup: number;
   mostProposals: number;
@@ -18,7 +18,7 @@ export interface TagLimits {
   mostGrouped: number;
   // A text with fewer words that carry meaning has no subject that the model can read.
   minWords: number;
-  // An automatic tag needs this closeness to the centre of the tag, also for a tag whose own bookmarks are far apart.
+  // An automatic tag needs this closeness to the center of the tag, also for a tag whose own bookmarks are far apart.
   floor: number;
   // And the closeness that the tag's own bookmarks have, without this share of the lowest ones.
   ownShare: number;

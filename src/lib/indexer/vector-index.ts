@@ -2,7 +2,7 @@ import type { LibraryDb } from '@/lib/db/library';
 import { PICTURE_MODEL, TEXT_MODEL } from '@/lib/embed/model';
 import { pictureOf, pictureSource } from '@/lib/images/picture-text';
 import { MAX_PICTURES } from '@/lib/images/pictures-of';
-import { centreOf } from '@/lib/tags/vectors';
+import { centerOf } from '@/lib/tags/vectors';
 import type { MeaningHit } from './messages';
 
 // The vectors of one library in memory. A search is a plain scan: every vector has length 1, so the score is the dot product.
@@ -49,7 +49,7 @@ export class VectorIndex {
       if (source !== 'main') continue;
       const chunks: Float32Array[] = [];
       for (let start = 0; start + dims <= data.length; start += dims) chunks.push(data.subarray(start, start + dims));
-      if (chunks.length > 0) mains.set(bookmarkId, chunks.length === 1 ? chunks[0]! : centreOf(chunks));
+      if (chunks.length > 0) mains.set(bookmarkId, chunks.length === 1 ? chunks[0]! : centerOf(chunks));
     }
     return mains;
   }

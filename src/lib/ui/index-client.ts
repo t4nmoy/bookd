@@ -5,7 +5,7 @@ import {
   type IndexState,
   KNOWN_SINCE,
   type MeaningHit,
-  type OrganiseAnswer,
+  type OrganizeAnswer,
   type SplitAnswer,
   type ToDashboard,
 } from '@/lib/indexer/messages';
@@ -31,7 +31,7 @@ export const RECONNECT_WAITS_MS = [1_000, 2_000, 5_000, 15_000];
 // An answer takes well under a second. A search with no answer after this time ends, so that the page does not wait for ever.
 export const SEARCH_WAIT_MS = 5_000;
 // A run of proposals compares every untagged bookmark with every other one.
-export const ORGANISE_WAIT_MS = 120_000;
+export const ORGANIZE_WAIT_MS = 120_000;
 
 // null: this way of search has no answer now.
 export interface MeaningAnswer {
@@ -50,9 +50,9 @@ export interface IndexClient {
   // The user removed these bookmarks from the library.
   forget(bookmarkIds: string[]): void;
   // Groups the untagged bookmarks and saves the groups as proposals. null: it could not be done now.
-  propose(): Promise<OrganiseAnswer | null>;
+  propose(): Promise<OrganizeAnswer | null>;
   // "Tag the untagged". null: it could not be done now.
-  tagUntagged(): Promise<OrganiseAnswer | null>;
+  tagUntagged(): Promise<OrganizeAnswer | null>;
   // The short tags that the bookmarks of a tag would get. Nothing is written. null: it could not be done now, or the offscreen document is of an older build.
   split(tagId: string): Promise<SplitAnswer | null>;
   close(): void;
@@ -185,7 +185,7 @@ export function connectIndex(userId: string, deps: IndexClientDeps = chromeIndex
       }
     });
   }
-  const organised = (answer: ToDashboard) => (answer.type === 'organised' ? answer.answer : null);
+  const organized = (answer: ToDashboard) => (answer.type === 'organized' ? answer.answer : null);
 
   return {
     search: (query) =>
@@ -196,11 +196,11 @@ export function connectIndex(userId: string, deps: IndexClientDeps = chromeIndex
       wantsSight = on;
       tellSight();
     },
-    propose: () => ask((id) => ({ type: 'propose', id, userId }), ORGANISE_WAIT_MS, organised),
-    tagUntagged: () => ask((id) => ({ type: 'tag-untagged', id, userId }), ORGANISE_WAIT_MS, organised),
+    propose: () => ask((id) => ({ type: 'propose', id, userId }), ORGANIZE_WAIT_MS, organized),
+    tagUntagged: () => ask((id) => ({ type: 'tag-untagged', id, userId }), ORGANIZE_WAIT_MS, organized),
     split: (tagId) =>
       knows('split')
-        ? ask((id) => ({ type: 'split', id, userId, tagId }), ORGANISE_WAIT_MS, (answer) => (answer.type === 'split' ? answer.answer : null))
+        ? ask((id) => ({ type: 'split', id, userId, tagId }), ORGANIZE_WAIT_MS, (answer) => (answer.type === 'split' ? answer.answer : null))
         : Promise.resolve(null),
     watch(onState) {
       watchers.add(onState);

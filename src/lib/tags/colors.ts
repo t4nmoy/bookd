@@ -1,4 +1,4 @@
-// How many colours styles/tokens.css has: [data-color].
+// How many colors styles/tokens.css has: [data-color].
 export const TAG_COLORS = 10;
 
 export function freeColor(tags: { color?: number }[]): number {

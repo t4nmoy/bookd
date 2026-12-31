@@ -4,8 +4,8 @@ import type { LibraryDb } from '@/lib/db/library';
 import type { Proposal } from '@/lib/model';
 import { FurtherTags } from './FurtherTags';
 import { sampleText } from './format';
-import { useOrganise } from './organise';
-import { countText, outsideText, proposalsText } from './organise-text';
+import { useOrganize } from './organize';
+import { countText, outsideText, proposalsText } from './organize-text';
 import { ProposalPage } from './ProposalPage';
 import { SuggestedName } from './SuggestedName';
 import type { Reveal } from './use-reveal';
@@ -22,10 +22,10 @@ interface ProposalCardProps {
 }
 
 function ProposalCard({ db, proposal, openId, onOpen, onAll, onLeave }: ProposalCardProps) {
-  const { actions } = useOrganise();
+  const { actions } = useOrganize();
   const card = useRef<HTMLElement>(null);
   const { name, bookmarkIds } = proposal;
-  // The nearest to the centre of the group and the farthest: the user sees how wide the group is before "Accept".
+  // The nearest to the center of the group and the farthest: the user sees how wide the group is before "Accept".
   const first = bookmarkIds[0];
   const last = bookmarkIds.length > 1 ? bookmarkIds.at(-1) : undefined;
   const shown = [first, last].flatMap((id) => id ?? []).join();
@@ -100,7 +100,7 @@ interface ProposalsViewProps {
 }
 
 export function ProposalsView({ db, proposals, outside, onOpen, pageId, onPage, openId, reveal }: ProposalsViewProps) {
-  const { actions } = useOrganise();
+  const { actions } = useOrganize();
   const list = useRef<HTMLDivElement>(null);
   // The proposal whose button the user pressed, with its place in the list. Its button, which has the focus, goes away with it.
   const [leaving, setLeaving] = useState<{ id: string; at: number } | null>(null);

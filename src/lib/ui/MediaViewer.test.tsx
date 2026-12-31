@@ -5,13 +5,13 @@ import { mediaOf } from '@/lib/media/media-of';
 import type { Media } from '@/lib/model';
 import { makeBookmark, makeMedia } from '@/lib/testing/make-post';
 import { MediaViewer } from './MediaViewer';
-import { fakeOrganise } from './testing';
+import { fakeOrganize } from './testing';
 
 const picture = (name: string, alt = ''): Media => ({ ...makeMedia('photo', alt), url: `https://pbs.twimg.com/media/${name}.jpg` });
 
 function viewer(items: Media[], at: number, over: Partial<Parameters<typeof MediaViewer>[0]> = {}) {
   const all = mediaOf(makeBookmark(1, { media: items }));
-  const { actions, wrap } = fakeOrganise();
+  const { actions, wrap } = fakeOrganize();
   const steps = { onPrevious: vi.fn(), onNext: vi.fn() };
   const view = render(
     wrap(

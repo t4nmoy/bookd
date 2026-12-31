@@ -8,7 +8,7 @@ import type { SearchHit } from '@/lib/search/merge';
 import { Avatar } from './Avatar';
 import { carry, showCarried } from './drag';
 import { hostOf, shortDate } from './format';
-import { useOrganise } from './organise';
+import { useOrganize } from './organize';
 import { thumbOf } from './pictures';
 import { TagChip } from './TagChip';
 import { TagControls } from './TagControls';
@@ -110,7 +110,7 @@ interface BookmarkRowProps {
 const NO_TAGS: string[] = [];
 
 export function BookmarkRow({ bookmark, tagIds, autoTagIds = NO_TAGS, hit, pictureText, selected, onOpen, pick, dragIds, parts, showNote = false }: BookmarkRowProps) {
-  const { tags, actions } = useOrganise();
+  const { tags, actions } = useOrganize();
   const [dragging, setDragging] = useState(false);
   // The drag event comes from the row, wherever the press was. So the press tells a button or the checkbox from the rest.
   const pressedAControl = useRef(false);

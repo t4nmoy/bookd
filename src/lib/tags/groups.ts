@@ -1,6 +1,6 @@
 // Node also loads this file outside Vite (tools/), so its imports are relative and end in .ts.
 import type { TagLimits } from './limits.ts';
-import { centreOf, dot } from './vectors.ts';
+import { centerOf, dot } from './vectors.ts';
 
 export type GroupLimits = Pick<TagLimits, 'start' | 'merge' | 'join' | 'rounds' | 'minGroup'>;
 
@@ -22,12 +22,12 @@ function seedGroups(near: number[][], minGroup: number): number[][] {
   return groups;
 }
 
-// Two groups whose centres are at `merge` or more become one, the first such pair first, until no pair is left.
+// Two groups whose centers are at `merge` or more become one, the first such pair first, until no pair is left.
 function mergeGroups(groups: number[][], vectors: Float32Array[], merge: number): number[][] {
   const members = groups.map((group) => [...group]);
-  const centres = members.map((group) => centreOf(group.map((i) => vectors[i]!)));
+  const centers = members.map((group) => centerOf(group.map((i) => vectors[i]!)));
   const alive = members.map(() => true);
-  const close = members.map((_, a) => members.map((__, b) => (b > a ? dot(centres[a]!, centres[b]!) : 0)));
+  const close = members.map((_, a) => members.map((__, b) => (b > a ? dot(centers[a]!, centers[b]!) : 0)));
   for (;;) {
     let pair: [number, number] | null = null;
     for (let a = 0; a < members.length && pair === null; a += 1) {
@@ -43,10 +43,10 @@ function mergeGroups(groups: number[][], vectors: Float32Array[], merge: number)
     const [a, b] = pair;
     members[a]!.push(...members[b]!);
     alive[b] = false;
-    centres[a] = centreOf(members[a]!.map((i) => vectors[i]!));
+    centers[a] = centerOf(members[a]!.map((i) => vectors[i]!));
     for (let other = 0; other < members.length; other += 1) {
       if (!alive[other] || other === a) continue;
-      const value = dot(centres[a]!, centres[other]!);
+      const value = dot(centers[a]!, centers[other]!);
       if (other < a) close[other]![a] = value;
       else close[a]![other] = value;
     }
@@ -68,15 +68,15 @@ function nearAfter(vectors: Float32Array[], a: number, start: number): number[] 
   return found;
 }
 
-// The centre that is nearest to the vector, when it is at `join` or more: its place in `centres`, else -1.
-function nearestCentre(vector: Float32Array, centres: Float32Array[], join: number): number {
+// The center that is nearest to the vector, when it is at `join` or more: its place in `centers`, else -1.
+function nearestCenter(vector: Float32Array, centers: Float32Array[], join: number): number {
   const size = vector.length;
   let best = -1;
   let at = -1;
-  for (let group = 0; group < centres.length; group += 1) {
-    const centre = centres[group]!;
+  for (let group = 0; group < centers.length; group += 1) {
+    const center = centers[group]!;
     let sum = 0;
-    for (let i = 0; i < size; i += 1) sum += vector[i]! * centre[i]!;
+    for (let i = 0; i < size; i += 1) sum += vector[i]! * center[i]!;
     if (sum > best) {
       best = sum;
       at = group;
@@ -86,7 +86,7 @@ function nearestCentre(vector: Float32Array, centres: Float32Array[], join: numb
 }
 
 // vectors: with the average of the library taken away, of length 1.
-// Gives lists of indexes: the largest group first; in a group, the vector nearest to its centre first.
+// Gives lists of indexes: the largest group first; in a group, the vector nearest to its center first.
 export async function groupVectors(vectors: Float32Array[], limits: GroupLimits, pause: () => Promise<void>): Promise<number[][]> {
   const count = vectors.length;
   let products = 0;
@@ -110,20 +110,20 @@ export async function groupVectors(vectors: Float32Array[], limits: GroupLimits,
   let groups = seedGroups(near, limits.minGroup);
   for (let round = 0; round < limits.rounds && groups.length > 0; round += 1) {
     groups = mergeGroups(groups, vectors, limits.merge);
-    const centres = groups.map((group) => centreOf(group.map((i) => vectors[i]!)));
+    const centers = groups.map((group) => centerOf(group.map((i) => vectors[i]!)));
     const next: number[][] = groups.map(() => []);
     for (let i = 0; i < count; i += 1) {
-      const at = nearestCentre(vectors[i]!, centres, limits.join);
+      const at = nearestCenter(vectors[i]!, centers, limits.join);
       if (at >= 0) next[at]!.push(i);
-      await worked(centres.length);
+      await worked(centers.length);
     }
     groups = next.filter((group) => group.length >= limits.minGroup);
   }
 
   return groups
     .map((group) => {
-      const centre = centreOf(group.map((i) => vectors[i]!));
-      const closeness = new Map(group.map((i) => [i, dot(vectors[i]!, centre)]));
+      const center = centerOf(group.map((i) => vectors[i]!));
+      const closeness = new Map(group.map((i) => [i, dot(vectors[i]!, center)]));
       return [...group].sort((a, b) => closeness.get(b)! - closeness.get(a)! || a - b);
     })
     .sort((a, b) => b.length - a.length);

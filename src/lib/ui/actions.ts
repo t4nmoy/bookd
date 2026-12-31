@@ -10,7 +10,7 @@ import { filesOf } from '@/lib/media/media-files';
 import { type PostMedia, withVideoFiles } from '@/lib/media/media-of';
 import type { Proposal, Tag } from '@/lib/model';
 import { DOWNLOAD_PROBLEM, NOTHING_LEFT } from './media-text';
-import { NAME_TAKEN, SAVE_PROBLEM, UNDO_PROPOSAL_TEXT, UNDO_TEXT } from './organise-text';
+import { NAME_TAKEN, SAVE_PROBLEM, UNDO_PROPOSAL_TEXT, UNDO_TEXT } from './organize-text';
 import type { MediaKind } from './use-list-media';
 
 // A question that the page asks the user before a change.

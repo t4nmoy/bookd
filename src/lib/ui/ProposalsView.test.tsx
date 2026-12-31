@@ -6,7 +6,7 @@ import { type LibraryDb, openLibrary } from '@/lib/db/library';
 import type { Proposal } from '@/lib/model';
 import { makeBookmark } from '@/lib/testing/make-post';
 import { ProposalsView } from './ProposalsView';
-import { fakeOrganise, giveTheListRoom } from './testing';
+import { fakeOrganize, giveTheListRoom } from './testing';
 
 const BREAD: Proposal = { id: 'a', name: 'sourdough starter', nameFrom: 'words', bookmarkIds: ['1', '2', '3'], state: 'open' };
 const PASTA: Proposal = { id: 'b', name: 'Group 2', nameFrom: 'words', bookmarkIds: ['4', '5'], state: 'open' };
@@ -34,7 +34,7 @@ async function show(userId: string, outside = 7, proposals = [BREAD, PASTA]) {
   giveTheListRoom(104);
   const db: LibraryDb = openLibrary(userId);
   await db.bookmarks.bulkPut([1, 2, 3, 4, 5].map((n) => makeBookmark(n, { text: `Words of bookmark ${n}` })));
-  const t = fakeOrganise();
+  const t = fakeOrganize();
   const onOpen = vi.fn();
   const view = render(t.wrap(<View db={db} proposals={proposals} outside={outside} onOpen={onOpen} />));
   const card = (name: string) => within(screen.getByRole('region', { name: `Suggested tag ${name}` }));
@@ -51,7 +51,7 @@ it('shows each proposal with its size, its most typical bookmark and its least t
   expect(screen.getByText('2 suggestions')).toBeTruthy();
   expect(t.card('sourdough starter').getByText('3 bookmarks')).toBeTruthy();
   expect(t.card('Group 2').getByText('2 bookmarks')).toBeTruthy();
-  // The first bookmark of a proposal is the nearest to the centre of its group, and the last one is the farthest.
+  // The first bookmark of a proposal is the nearest to the center of its group, and the last one is the farthest.
   await vi.waitFor(() => expect(t.samples('sourdough starter')).toEqual(['Most typical @author1 Words of bookmark 1', 'Least typical @author0 Words of bookmark 3']));
   await vi.waitFor(() => expect(t.samples('Group 2')).toEqual(['Most typical @author1 Words of bookmark 4', 'Least typical @author2 Words of bookmark 5']));
 });

@@ -25,7 +25,7 @@ it('makes no group of fewer than the smallest size', async () => {
 });
 
 it('two groups about the same thing become one', async () => {
-  // Two seeds along axis 0 that lean to two sides: they are under `start` to each other, and their centres are over `merge`.
+  // Two seeds along axis 0 that lean to two sides: they are under `start` to each other, and their centers are over `merge`.
   const left = [near(0, 1, 0.35), near(0, 1, 0.36), near(0, 1, 0.37)];
   const right = [near(0, 2, 0.35), near(0, 2, 0.36), near(0, 2, 0.37)];
   const strict = { ...LIMITS, start: 0.95, merge: 0.85, join: 0.9 };
@@ -37,8 +37,8 @@ it('two groups about the same thing become one', async () => {
   ]);
 });
 
-it('a vector goes to the group of the nearest centre', async () => {
-  // The first seed takes vector 7, which is close to it. Vector 7 is closer to the centre of the second group.
+it('a vector goes to the group of the nearest center', async () => {
+  // The first seed takes vector 7, which is close to it. Vector 7 is closer to the center of the second group.
   const first = [near(0), near(0, 2, 1), near(0, 2, 1), near(0, 2, 1)];
   const second = [near(1), near(1, 3, 0.05), near(1, 4, 0.05)];
   const between = unit(Float32Array.from([0.62, 0.78, 0, 0, 0, 0]));
@@ -54,7 +54,7 @@ it('a vector goes to the group of the nearest centre', async () => {
   ]);
 });
 
-it('the largest group is first, and in a group the nearest to the centre', async () => {
+it('the largest group is first, and in a group the nearest to the center', async () => {
   const small = [near(1), near(1, 2, 0.1), near(1, 3, 0.1)];
   const large = [near(0, 2, 0.3), near(0), near(0, 3, 0.2), near(0, 4, 0.1)];
   const groups = await groupVectors([...small, ...large], LIMITS, noPause);
@@ -77,7 +77,7 @@ it('gives no group for no vector', async () => {
   expect(await groupVectors([], LIMITS, noPause)).toEqual([]);
 });
 
-it('the centre of a merged group decides the next merge', async () => {
+it('the center of a merged group decides the next merge', async () => {
   // p and q are 50° apart: over `merge`. r is 50° off their plane: under `merge` from p and from q, over it from the middle of the two.
   const turn = (degrees: number) => (degrees * Math.PI) / 180;
   const p = Float32Array.from([Math.cos(turn(25)), Math.sin(turn(25)), 0, 0, 0, 0]);

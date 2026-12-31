@@ -1,6 +1,6 @@
 import { Pencil } from 'lucide-react';
 import { NameField, useInPlace } from './NameField';
-import { useOrganise } from './organise';
+import { useOrganize } from './organize';
 
 interface SuggestedNameProps {
   proposalId: string;
@@ -13,7 +13,7 @@ interface SuggestedNameProps {
 
 // The name of a suggested tag. A click makes it a field.
 export function SuggestedName({ proposalId, name, word, className }: SuggestedNameProps) {
-  const { actions } = useOrganise();
+  const { actions } = useOrganize();
   const { turn, opener, start, stop } = useInPlace();
   if (turn > 0) {
     return <NameField label={`New name of the suggested tag ${name}`} initial={name} onSave={(next) => actions.renameProposal(proposalId, next, word)} onClose={stop} />;

@@ -2,7 +2,7 @@ import { AlertDialog } from '@base-ui/react/alert-dialog';
 import { useEffect, useRef, useState } from 'react';
 import type { SplitAnswer } from '@/lib/indexer/messages';
 import type { Tag } from '@/lib/model';
-import { canSplit, splitLines } from './organise-text';
+import { canSplit, splitLines } from './organize-text';
 
 interface SplitDialogProps {
   tag: Tag;

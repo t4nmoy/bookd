@@ -1,5 +1,5 @@
 import { FolderInput, Tag as TagIcon, TagX, Trash2, X } from 'lucide-react';
-import { useOrganise } from './organise';
+import { useOrganize } from './organize';
 import { TagPickMenu } from './TagMenu';
 import { Tip } from './Tip';
 
@@ -13,7 +13,7 @@ interface SelectionBarProps {
 }
 
 export function SelectionBar({ selected, total, onAll, onClear }: SelectionBarProps) {
-  const { tags, openTagId, actions } = useOrganise();
+  const { tags, openTagId, actions } = useOrganize();
   return (
     <div className="selbar" role="group" aria-label="The selected bookmarks">
       <Tip text="Clear the selection">

@@ -6,7 +6,7 @@ import type { SearchHit } from '@/lib/search/merge';
 import { makeBookmark, makeLink, makeMedia } from '@/lib/testing/make-post';
 import { BookmarkRow } from './BookmarkRow';
 import { carried } from './drag';
-import { BREAD, PASTA, fakeOrganise, fakeTransfer } from './testing';
+import { BREAD, PASTA, fakeOrganize, fakeTransfer } from './testing';
 
 const plain = { bookmark: makeBookmark(1), tagIds: [], hit: null, selected: false, onOpen: () => {} };
 
@@ -73,12 +73,12 @@ const row = (tagIds: string[]) => <BookmarkRow bookmark={makeBookmark(1)} tagIds
 const menuItems = () => screen.getAllByRole('option').map((item) => item.textContent);
 
 it('shows the tags of the bookmark by name', () => {
-  const view = render(fakeOrganise().wrap(row(['t2', 't1', 'a-tag-that-is-gone'])));
+  const view = render(fakeOrganize().wrap(row(['t2', 't1', 'a-tag-that-is-gone'])));
   expect([...view.container.querySelectorAll('.tag')].map((tag) => tag.textContent)).toEqual(['Bread', 'Pasta']);
 });
 
 it('the tag button adds a tag and takes one off, and opens nothing', async () => {
-  const t = fakeOrganise();
+  const t = fakeOrganize();
   const onOpen = vi.fn();
   render(t.wrap(<BookmarkRow bookmark={makeBookmark(1)} tagIds={['t1']} hit={null} selected={false} onOpen={onOpen} />));
   await userEvent.click(screen.getByRole('button', { name: 'Tag this bookmark' }));
@@ -91,7 +91,7 @@ it('the tag button adds a tag and takes one off, and opens nothing', async () =>
 
 it('"Move to" shows when it is clear which tag the bookmark leaves', () => {
   const shows = (openTagId: string | null, tagIds: string[]) => {
-    const view = render(fakeOrganise({ openTagId }).wrap(row(tagIds)));
+    const view = render(fakeOrganize({ openTagId }).wrap(row(tagIds)));
     const found = screen.queryByRole('button', { name: 'Move to' }) !== null;
     view.unmount();
     return found;
@@ -103,7 +103,7 @@ it('"Move to" shows when it is clear which tag the bookmark leaves', () => {
 });
 
 it('"Move to" takes the only tag of the bookmark off, and does not offer it', async () => {
-  const t = fakeOrganise();
+  const t = fakeOrganize();
   render(t.wrap(row(['t1'])));
   await userEvent.click(screen.getByRole('button', { name: 'Move to' }));
   await screen.findByRole('option', { name: 'Pasta' });
@@ -113,7 +113,7 @@ it('"Move to" takes the only tag of the bookmark off, and does not offer it', as
 });
 
 it('a new tag from the menus goes on the bookmark', async () => {
-  const t = fakeOrganise({ openTagId: 't1' });
+  const t = fakeOrganize({ openTagId: 't1' });
   render(t.wrap(row(['t1'])));
   const makeFrom = async (button: string) => {
     await userEvent.click(screen.getByRole('button', { name: button }));
@@ -196,7 +196,7 @@ it('a drag shows how many bookmarks it carries, and not the row', async () => {
 });
 
 it('starts no drag from a button or from the checkbox of the row', () => {
-  const view = render(fakeOrganise().wrap(<BookmarkRow {...plain} pick={{ checked: false, any: false, onCheck: () => {} }} />));
+  const view = render(fakeOrganize().wrap(<BookmarkRow {...plain} pick={{ checked: false, any: false, onCheck: () => {} }} />));
   const row = view.container.querySelector<HTMLElement>('.row')!;
   // The browser starts a drag at the row, wherever in the row the press was.
   const dragFrom = (part: Element) => {
@@ -213,7 +213,7 @@ it('starts no drag from a button or from the checkbox of the row', () => {
 });
 
 it('an automatic tag is marked and has an ✕ that takes it off', async () => {
-  const t = fakeOrganise();
+  const t = fakeOrganize();
   const onOpen = vi.fn();
   const view = render(t.wrap(<BookmarkRow {...plain} tagIds={[BREAD.id, PASTA.id]} autoTagIds={[BREAD.id]} onOpen={onOpen} />));
   const [bread, pasta] = [...view.container.querySelectorAll<HTMLElement>('.tag')];

@@ -7,7 +7,7 @@ import { makeBookmark, makeMedia } from '@/lib/testing/make-post';
 import { tagIdsOf } from '@/lib/testing/tag-ids';
 import { type Undo, libraryActions } from './actions';
 import { DOWNLOAD_PROBLEM, NOTHING_LEFT } from './media-text';
-import { NAME_TAKEN, SAVE_PROBLEM } from './organise-text';
+import { NAME_TAKEN, SAVE_PROBLEM } from './organize-text';
 
 async function setup(userId: string, openTag: 'A' | null = null) {
   const db: LibraryDb = openLibrary(userId);

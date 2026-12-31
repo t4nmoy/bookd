@@ -10,7 +10,7 @@ const LIMITS = { wordsTried: 8, mostExtras: 2, minTagged: 3, sameThing: 0.45, wo
 // Six bookmarks. All say "linux"; 1, 3 and 4 say "infosec"; 0 and 2 say "cron".
 const KEYS = keysOf('linux cron', 'linux infosec', 'linux cron', 'linux infosec', 'linux infosec', 'linux');
 const GROUP = [4, 1, 3, 0, 2, 5];
-const CENTRE = v(1, 0, 0);
+const CENTER = v(1, 0, 0);
 const VECTORS = new Map([
   ['linux', v(1, 0.2, 0)],
   ['infosec', v(0.2, 1, 0)],
@@ -18,13 +18,13 @@ const VECTORS = new Map([
 ]);
 const choose = (
   words: string[],
-  over: { keys?: Set<string>[]; hashtags?: string[]; vectors?: Map<string, Float32Array>; centre?: Float32Array; group?: number[]; limits?: typeof LIMITS } = {},
+  over: { keys?: Set<string>[]; hashtags?: string[]; vectors?: Map<string, Float32Array>; center?: Float32Array; group?: number[]; limits?: typeof LIMITS } = {},
 ): GroupTags =>
-  chooseTags(over.group ?? GROUP, words, over.keys ?? KEYS, new Set(over.hashtags ?? ['linux', 'infosec', 'cron']), over.vectors ?? VECTORS, over.centre ?? CENTRE, over.limits ?? LIMITS);
+  chooseTags(over.group ?? GROUP, words, over.keys ?? KEYS, new Set(over.hashtags ?? ['linux', 'infosec', 'cron']), over.vectors ?? VECTORS, over.center ?? CENTER, over.limits ?? LIMITS);
 
-it('the main tag is the word nearest to the centre of the group, not the most typical one', () => {
+it('the main tag is the word nearest to the center of the group, not the most typical one', () => {
   expect(choose(['infosec', 'linux']).main).toBe('linux');
-  expect(choose(['infosec', 'linux'], { centre: v(0, 1, 0) }).main).toBe('infosec');
+  expect(choose(['infosec', 'linux'], { center: v(0, 1, 0) }).main).toBe('infosec');
 });
 
 it('a tie for the main tag goes to the more typical word', () => {
@@ -79,10 +79,10 @@ it('a group has two further tags at most, the most typical first', () => {
     ['c', v(0, 0, 1, 0)],
     ['d', v(0, 0, 0, 1)],
   ]);
-  const got = choose(['b', 'a', 'c', 'd'], { keys, group: [0, 1, 2], vectors, centre: v(1, 0, 0, 0), hashtags: ['a', 'b', 'c', 'd'] });
+  const got = choose(['b', 'a', 'c', 'd'], { keys, group: [0, 1, 2], vectors, center: v(1, 0, 0, 0), hashtags: ['a', 'b', 'c', 'd'] });
   expect(got.main).toBe('a');
   expect(got.extras.map((extra) => extra.word)).toEqual(['b', 'c']);
-  const one = choose(['b', 'a', 'c', 'd'], { keys, group: [0, 1, 2], vectors, centre: v(1, 0, 0, 0), hashtags: ['a', 'b', 'c', 'd'], limits: { ...LIMITS, mostExtras: 1 } });
+  const one = choose(['b', 'a', 'c', 'd'], { keys, group: [0, 1, 2], vectors, center: v(1, 0, 0, 0), hashtags: ['a', 'b', 'c', 'd'], limits: { ...LIMITS, mostExtras: 1 } });
   expect(one.extras.map((extra) => extra.word)).toEqual(['b']);
 });
 

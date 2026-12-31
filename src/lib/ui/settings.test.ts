@@ -7,7 +7,7 @@ afterEach(() => document.documentElement.removeAttribute('style'));
 
 const scheme = () => document.documentElement.style.colorScheme;
 
-it('a chosen theme sets the colour scheme of the page, and "system" allows both', () => {
+it('a chosen theme sets the color scheme of the page, and "system" allows both', () => {
   applyTheme('dark');
   expect(scheme()).toBe('dark');
   applyTheme('light');

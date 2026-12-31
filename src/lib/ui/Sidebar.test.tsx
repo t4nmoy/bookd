@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { expect, it, vi } from 'vitest';
 import { type ListCounts, type ListView, tagView } from '@/lib/db/list';
 import { carry } from './drag';
-import { NAME_TAKEN } from './organise-text';
+import { NAME_TAKEN } from './organize-text';
 import { type Showing, Sidebar } from './Sidebar';
 import { fakeTransfer } from './testing';
 

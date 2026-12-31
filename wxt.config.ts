@@ -29,7 +29,7 @@ export default defineConfig({
   outDir: process.env.BOOKD_OUT_DIR || '.output',
   modules: ['@wxt-dev/module-react'],
   manifest: {
-    name: 'Bookd: Search and Organise X Bookmarks',
+    name: 'Bookd: Search and Organize X Bookmarks',
     short_name: 'Bookd',
     minimum_chrome_version: MIN_CHROME,
     permissions: ['webRequest', 'storage', 'unlimitedStorage', 'offscreen', 'downloads'],

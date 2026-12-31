@@ -13,7 +13,7 @@ import { DownloadDialog } from './DownloadDialog';
 import type { DownloadJob } from './DownloadLine';
 import { MergeDialog } from './MergeDialog';
 import { SplitDialog } from './SplitDialog';
-import { ACCEPT_ALL_LINES, SAVE_PROBLEM, acceptAllTitle, deleteTagLines, removeLines, removeTitle } from './organise-text';
+import { ACCEPT_ALL_LINES, SAVE_PROBLEM, acceptAllTitle, deleteTagLines, removeLines, removeTitle } from './organize-text';
 
 // Does the write of a dialog. The write closes the dialog itself; a write that fails closes it here.
 type Run = (write: () => Promise<void>) => void;

@@ -33,8 +33,8 @@ import { MediaHead } from './MediaHead';
 import { MediaPage } from './MediaPage';
 import { MediaViewer } from './MediaViewer';
 import { Notices } from './Notices';
-import { type Organise, OrganiseContext } from './organise';
-import { SAVE_PROBLEM, WORKING_TEXT, emptyListText, emptySearchText, listTitle, listsInWords, offText, organiseNotice } from './organise-text';
+import { type Organize, OrganizeContext } from './organize';
+import { SAVE_PROBLEM, WORKING_TEXT, emptyListText, emptySearchText, listTitle, listsInWords, offText, organizeNotice } from './organize-text';
 import { ProposalsView } from './ProposalsView';
 import { SavedPictures } from './SavedPictures';
 import { SearchBox } from './SearchBox';
@@ -138,7 +138,7 @@ export function App({ connect }: AppProps = {}) {
   const shownView = settledView(view, counts, tags);
   const openTagId = tagOfView(shownView);
   const read = useLiveQuery(async () => (db ? { db, view: shownView, ids: await listIds(db, shownView) } : undefined), [db, shownView]);
-  // "Media" keeps its pictures until those of the next tags are read: its menu stays open, and each tick would empty the page for a moment.
+  // "Media" keeps its pictures until those of the next tags are read: its menu stays open, and each choice would empty the page for a moment.
   const mediaOnPage = useRef<ListView | null>(null);
   const pageView = inGrid && read !== undefined && read.view === mediaOnPage.current ? read.view : shownView;
   // undefined until the list of the open view is read: the list that was open before must not show under the new title.
@@ -172,16 +172,16 @@ export function App({ connect }: AppProps = {}) {
   const scope = `${proposalsOpen ? `proposals:${proposal?.id ?? ''}` : pageView}|${query.trim()}|${inGrid ? mediaFilter.kind : ''}`;
   const selection = useSelection(ids ?? NO_IDS, scope, openId);
   const { selected } = selection;
-  const organise = useMemo<Organise | null>(
+  const organize = useMemo<Organize | null>(
     () => (db ? { tags: tags ?? [], openTagId, actions: libraryActions({ db, openTagId, ask: setDialog, onProblem: setProblem, onUndo: setUndo, startDownload }) } : null),
     [db, tags, openTagId],
   );
   const closeDialog = useCallback(() => setDialog(null), []);
 
-  const uncoloured = tags?.some((tag) => tag.color === undefined) ?? false;
+  const uncolored = tags?.some((tag) => tag.color === undefined) ?? false;
   useEffect(() => {
-    if (db && uncoloured) void colorTags(db);
-  }, [db, uncoloured]);
+    if (db && uncolored) void colorTags(db);
+  }, [db, uncolored]);
 
   const line = useSyncLine(status, counts?.all ?? 0, unfinished ?? false);
   // null until all of it is read: a library that is not read yet looks like an empty one, and that is a first run.
@@ -283,13 +283,13 @@ export function App({ connect }: AppProps = {}) {
   };
   const setView = (next: ListView) => (inGrid ? setMediaFilter({ ...mediaFilter, view: next }) : goToList(next));
   const { propose, tagUntagged } = meaning;
-  const organiseUntagged = useCallback(
+  const organizeUntagged = useCallback(
     (kind: 'propose' | 'tag') => {
       setWorking(kind);
       setNotice(WORKING_TEXT[kind]);
       void (kind === 'propose' ? propose() : tagUntagged()).then((answer) => {
         setWorking(null);
-        setNotice(organiseNotice(kind, answer));
+        setNotice(organizeNotice(kind, answer));
         if (kind === 'propose' && answer !== null && answer.count > 0) showProposals();
       });
     },
@@ -320,7 +320,7 @@ export function App({ connect }: AppProps = {}) {
   }, []);
 
   if (status === undefined || library === undefined || sidebar === undefined || widths === undefined || progress === null) return null;
-  if (library === null || db === null || organise === null) {
+  if (library === null || db === null || organize === null) {
     return (
       <div className="app app--bare">
         <main className="main">
@@ -392,7 +392,7 @@ export function App({ connect }: AppProps = {}) {
     ...(widths.list !== null && { '--share': widths.list }),
   } as CSSProperties;
   return (
-    <OrganiseContext.Provider value={organise}>
+    <OrganizeContext.Provider value={organize}>
       <div
         className="app"
         style={widthStyle}
@@ -408,7 +408,7 @@ export function App({ connect }: AppProps = {}) {
         {over === 'open' && <div className="app__shade" onClick={() => setOver(null)} />}
         <Sidebar
           counts={counts}
-          tags={organise.tags}
+          tags={organize.tags}
           view={shownView}
           onView={(next) => {
             goToList(next);
@@ -422,11 +422,11 @@ export function App({ connect }: AppProps = {}) {
           }}
           media={mediaCount}
           onAsk={setDialog}
-          onNewTag={organise.actions.newTag}
-          onRename={organise.actions.renameTag}
+          onNewTag={organize.actions.newTag}
+          onRename={organize.actions.renameTag}
           onDrop={(tagId, bookmarkIds) => {
             setOver(null);
-            organise.actions.moveTo(bookmarkIds, tagId);
+            organize.actions.moveTo(bookmarkIds, tagId);
           }}
           proposals={proposed?.proposals.length ?? 0}
           handle={library.account.handle}
@@ -461,14 +461,14 @@ export function App({ connect }: AppProps = {}) {
                 media={shownMedia}
                 kind={mediaFilter.kind}
                 onKind={(kind) => setMediaFilter({ ...mediaFilter, kind })}
-                tags={organise.tags}
-                chosen={tagsOfView(shownView, organise.tags)}
+                tags={organize.tags}
+                chosen={tagsOfView(shownView, organize.tags)}
                 onTags={(tagIds) => setView(tagView(...tagIds))}
                 onDownload={
                   downloading
                     ? undefined
                     : () => {
-                        const title = listsInWords(pageView, organise.tags);
+                        const title = listsInWords(pageView, organize.tags);
                         const from = searching ? `From the results of your search in ${title}.` : `From ${title}.`;
                         setDialog({ kind: 'download', media: media?.all ?? [], from, shown: mediaFilter.kind });
                       }
@@ -507,18 +507,18 @@ export function App({ connect }: AppProps = {}) {
           ) : (
             <>
               <ListHead
-                title={listTitle(shownView, organise.tags)}
+                title={listTitle(shownView, organize.tags)}
                 count={showList ? ids.length : null}
                 searching={searching}
                 tools={
                   untaggedActions && (
                     <>
-                      <button type="button" className="button--quiet" disabled={working !== null} onClick={() => organiseUntagged('propose')}>
+                      <button type="button" className="button--quiet" disabled={working !== null} onClick={() => organizeUntagged('propose')}>
                         <Sparkles />
                         Suggest tags
                       </button>
                       {canLearn && (
-                        <button type="button" className="button--quiet" disabled={working !== null} onClick={() => organiseUntagged('tag')}>
+                        <button type="button" className="button--quiet" disabled={working !== null} onClick={() => organizeUntagged('tag')}>
                           <TagIcon />
                           Tag the untagged
                         </button>
@@ -593,7 +593,7 @@ export function App({ connect }: AppProps = {}) {
         <LibraryDialogs
           db={db}
           ask={dialog}
-          tags={organise.tags}
+          tags={organize.tags}
           counts={counts}
           onClose={closeDialog}
           onProblem={setProblem}
@@ -615,6 +615,6 @@ export function App({ connect }: AppProps = {}) {
           }}
         />
       </div>
-    </OrganiseContext.Provider>
+    </OrganizeContext.Provider>
   );
 }

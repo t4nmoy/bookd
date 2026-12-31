@@ -41,7 +41,7 @@ The posts and people in the screenshots are made up. `icon.svg` is the source of
 **Description:**
 
 ```text
-Bookd turns your X (Twitter) bookmarks into a library that you can search and organise. It runs in your browser: no account, no server, no analytics.
+Bookd turns your X (Twitter) bookmarks into a library that you can search and organize. It runs in your browser: no account, no server, no analytics.
 
 FIND A POST AGAIN
 • Search by words, or by meaning: "cheap flights" finds a post about low-cost airlines.
@@ -78,7 +78,7 @@ Bookd is open source (MIT). It is an independent project and is not affiliated w
 **Single purpose:**
 
 ```text
-Bookd lets users search and organise their own X (Twitter) bookmarks. It copies the bookmarks of the logged-in X account into a library in the browser, where the user searches them, tags them, adds notes, and views or saves their pictures and videos.
+Bookd lets users search and organize their own X (Twitter) bookmarks. It copies the bookmarks of the logged-in X account into a library in the browser, where the user searches them, tags them, adds notes, and views or saves their pictures and videos.
 ```
 
 **Permission justifications:**
@@ -127,7 +127,7 @@ If the form asks for a reason:
 All JavaScript and WebAssembly is in the package, including ONNX Runtime and Tesseract. The files from Hugging Face are model weights, a tokenizer and settings in JSON: data that the packaged code reads.
 ```
 
-**Data usage.** Tick these four:
+**Data usage.** Check these four:
 
 | Data | Reason |
 |---|---|
@@ -136,7 +136,7 @@ All JavaScript and WebAssembly is in the package, including ONNX Runtime and Tes
 | User activity | Bookd notices when the user adds a bookmark on X |
 | Website content | The posts, pictures and links of the bookmarks |
 
-Then tick all three statements: no sale of data, no use for another purpose, no use for credit or lending.
+Then check all three statements: no sale of data, no use for another purpose, no use for credit or lending.
 
 **Privacy policy URL:** `https://github.com/t4nmoy/bookd/blob/master/PRIVACY.md`
 

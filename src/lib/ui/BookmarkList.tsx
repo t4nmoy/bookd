@@ -112,7 +112,7 @@ interface BookmarkListProps {
 }
 
 // The row after `id` in `held` that is also in the list now, or else the row before it.
-function neighbour(held: string[], now: ReadonlySet<string>, id: string): string | undefined {
+function neighbor(held: string[], now: ReadonlySet<string>, id: string): string | undefined {
   const at = held.indexOf(id);
   for (let i = at + 1; i < held.length; i++) if (now.has(held[i]!)) return held[i];
   for (let i = at - 1; i >= 0; i--) if (now.has(held[i]!)) return held[i];
@@ -153,7 +153,7 @@ export function BookmarkList({ db, ids, hits, empty, openId, onOpen, selection, 
     hold,
     focusAfter: (bookmarkId) => {
       if (held === null || now === null || now.has(bookmarkId)) return undefined;
-      const next = neighbour(held, now, bookmarkId);
+      const next = neighbor(held, now, bookmarkId);
       return () => {
         const items = [...(scroller.current?.querySelectorAll<HTMLElement>('.list__item') ?? [])];
         return items.find((item) => item.dataset.bookmark === next)?.querySelector<HTMLElement>('.row__open') ?? false;

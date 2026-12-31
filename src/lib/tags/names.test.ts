@@ -14,7 +14,7 @@ it('a word that the other texts have too is less typical', () => {
 });
 
 it('gives the three most typical words at most, and fewer when asked', () => {
-  const texts = ['red green blue pink', 'red green blue pink', 'grey', 'white'];
+  const texts = ['red green blue pink', 'red green blue pink', 'gray', 'white'];
   expect(typicalWords(texts, [[0, 1]])).toEqual([['blue', 'green', 'pink']]);
   expect(typicalWords(texts, [[0, 1]], 1)).toEqual([['blue']]);
 });

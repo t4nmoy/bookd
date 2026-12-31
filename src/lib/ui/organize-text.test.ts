@@ -11,14 +11,14 @@ import {
   listTitle,
   listsInWords,
   offText,
-  organiseNotice,
+  organizeNotice,
   outsideText,
   proposalsText,
   removeLines,
   removeTitle,
   saidByText,
   splitLines,
-} from './organise-text';
+} from './organize-text';
 
 it('counts a list and a search', () => {
   expect(countText(1, false)).toBe('1 bookmark');
@@ -102,15 +102,15 @@ it('says what a run of proposals and of "Tag the untagged" did', () => {
   expect(WORKING_TEXT.propose).toBe('Bookd looks for groups in your untagged bookmarks…');
   expect(WORKING_TEXT.tag).toBe('Bookd looks for bookmarks that fit your tags…');
   // The proposals speak for themselves: their page opens.
-  expect(organiseNotice('propose', { count: 3, few: false })).toBeNull();
-  expect(organiseNotice('propose', { count: 0, few: false })).toBe('Bookd found no new group of bookmarks that belong together.');
-  expect(organiseNotice('tag', { count: 0, few: false })).toBe('No untagged bookmark is close enough to one of your tags.');
-  expect(organiseNotice('tag', { count: 1, few: false })).toBe('1 bookmark got a tag.');
-  expect(organiseNotice('tag', { count: 1240, few: false })).toBe('1,240 bookmarks got a tag.');
+  expect(organizeNotice('propose', { count: 3, few: false })).toBeNull();
+  expect(organizeNotice('propose', { count: 0, few: false })).toBe('Bookd found no new group of bookmarks that belong together.');
+  expect(organizeNotice('tag', { count: 0, few: false })).toBe('No untagged bookmark is close enough to one of your tags.');
+  expect(organizeNotice('tag', { count: 1, few: false })).toBe('1 bookmark got a tag.');
+  expect(organizeNotice('tag', { count: 1240, few: false })).toBe('1,240 bookmarks got a tag.');
   for (const kind of ['propose', 'tag'] as const) {
-    expect(organiseNotice(kind, { count: 0, few: 'library' })).toBe('Bookd needs 50 bookmarks or more for this.');
-    expect(organiseNotice(kind, { count: 0, few: 'unread' })).toBe('Bookd has not read enough of your bookmarks yet. Try again when it has read them.');
-    expect(organiseNotice(kind, null)).toBe('Bookd could not do this now. Try again in a moment.');
+    expect(organizeNotice(kind, { count: 0, few: 'library' })).toBe('Bookd needs 50 bookmarks or more for this.');
+    expect(organizeNotice(kind, { count: 0, few: 'unread' })).toBe('Bookd has not read enough of your bookmarks yet. Try again when it has read them.');
+    expect(organizeNotice(kind, null)).toBe('Bookd could not do this now. Try again in a moment.');
   }
 });
 

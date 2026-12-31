@@ -27,7 +27,7 @@
   --picture-shade: rgb(0 0 0 / 0.72);
   --picture-button: rgb(15 20 25 / 0.6);
   --picture-edge: light-dark(rgb(0 0 0 / 0.08), rgb(255 255 255 / 0.1));
-  /* Around a field with the focus, with a border of the same colour. */
+  /* Around a field with the focus, with a border of the same color. */
   --focus-ring: 0 0 0 1px var(--accent);
 
   --small: 13px;

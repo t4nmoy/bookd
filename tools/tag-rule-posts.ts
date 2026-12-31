@@ -27,7 +27,7 @@ const CHESS: RuleGroup = {
   sameThing: ['strategy'],
   noRoom: ['openings'],
   posts: [
-    'Club night at the chess club: six boards, one clock that still works, and a queue for the good set. #tactics',
+    'Club night at the chess club: six boards, one clock that still works, and a line for the good set. #tactics',
     'Our chess club ran a puzzle rush before the league match. I missed a knight fork straight away. #tactics',
     'Lost a won position at the chess club again. The pin on the e-file was there the whole time. #tactics #endgame',
     'The juniors at our chess club solve ten forks and skewers before every session. It shows in their results. #tactics #strategy',

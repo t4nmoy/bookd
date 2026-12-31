@@ -242,7 +242,7 @@
   font-size: var(--small);
 }
 
-/* Its width does not follow the texts, which change with a tick. */
+/* Its width does not follow the texts, which change with a choice. */
 .menu--ways {
   width: min(300px, var(--available-width));
 }

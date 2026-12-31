@@ -141,20 +141,20 @@ test('"Move to" works in "All bookmarks" for a bookmark with one tag, and the ta
 
   await row.getByRole('button', { name: 'Tag this bookmark' }).click();
   const menu = page.getByRole('dialog');
-  const tick = (name: string) => page.getByRole('option', { name, exact: true }).click();
+  const toggle = (name: string) => page.getByRole('option', { name, exact: true }).click();
   const place = async () => {
     const { x, y } = (await menu.boundingBox())!;
     return { x: Math.round(x), y: Math.round(y) };
   };
   await expect(menu).toBeVisible();
   const before = await place();
-  await tick('Bread');
+  await toggle('Bread');
   await expect(row.locator('.tag')).toHaveText(['Bread']);
   expect(await place()).toEqual(before);
-  await tick('Pasta');
+  await toggle('Pasta');
   await expect(row.locator('.tag')).toHaveText(['Bread', 'Pasta']);
   expect(await place()).toEqual(before);
-  await tick('Pasta');
+  await toggle('Pasta');
   await expect(row.locator('.tag')).toHaveText(['Bread']);
   await page.keyboard.press('Escape');
 

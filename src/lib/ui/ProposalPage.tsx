@@ -6,7 +6,7 @@ import { BookmarkList } from './BookmarkList';
 import type { RowParts } from './BookmarkRow';
 import { FurtherTags } from './FurtherTags';
 import { ListHead } from './ListHead';
-import { useOrganise } from './organise';
+import { useOrganize } from './organize';
 import { SuggestedName } from './SuggestedName';
 import { Tip } from './Tip';
 import type { Reveal } from './use-reveal';
@@ -29,7 +29,7 @@ interface Gone {
 
 // Every bookmark of one proposal, in the place of the cards.
 export function ProposalPage({ db, proposal, openId, onOpen, onBack, reveal }: ProposalPageProps) {
-  const { actions } = useOrganise();
+  const { actions } = useOrganize();
   const page = useRef<HTMLElement>(null);
   const [gone, setGone] = useState<Gone | null>(null);
   const { id: proposalId, name, bookmarkIds } = proposal;

@@ -65,12 +65,12 @@ it('picks nothing for keys on its closed button', async () => {
   expect(onPick).not.toHaveBeenCalled();
 });
 
-it('ticks the tags of the bookmark, stays open, and is ready for the next word', async () => {
+it('checks the tags of the bookmark, stays open, and is ready for the next word', async () => {
   const onToggle = vi.fn();
   render(<TagCheckMenu label="Tag this bookmark" tags={TAGS} checked={new Set(['t1'])} onToggle={onToggle} onNew={() => {}} />);
   const field = await open('Tag this bookmark');
-  const ticked = () => screen.getAllByRole('option').map((item) => item.getAttribute('aria-selected'));
-  expect(ticked()).toEqual(['true', 'false']);
+  const chosen = () => screen.getAllByRole('option').map((item) => item.getAttribute('aria-selected'));
+  expect(chosen()).toEqual(['true', 'false']);
   await userEvent.keyboard('pas{Enter}');
   expect(onToggle).toHaveBeenLastCalledWith('t2', true);
   expect(field.value).toBe('');
@@ -80,7 +80,7 @@ it('ticks the tags of the bookmark, stays open, and is ready for the next word',
   expect(items()).toEqual(['Bread', 'Pasta']);
 });
 
-it('ticks tags and makes none when the caller takes none', async () => {
+it('checks tags and makes none when the caller takes none', async () => {
   render(<TagCheckMenu label="All tags" tags={TAGS} checked={new Set()} onToggle={() => {}} />);
   await open('All tags');
   await userEvent.keyboard('Rice');

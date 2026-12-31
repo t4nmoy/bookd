@@ -1,6 +1,6 @@
 import { expect, it, vi } from 'vitest';
 import { type FromDashboard, type IndexState, PROTOCOL, type ToDashboard } from '@/lib/indexer/messages';
-import { type IndexClientDeps, ORGANISE_WAIT_MS, SEARCH_WAIT_MS, connectIndex } from './index-client';
+import { type IndexClientDeps, ORGANIZE_WAIT_MS, SEARCH_WAIT_MS, connectIndex } from './index-client';
 
 interface Timer {
   run(): void;
@@ -177,8 +177,8 @@ it('asks for proposals and for "Tag the untagged" with the account, and gives ea
     { type: 'propose', id: 1, userId: '42' },
     { type: 'tag-untagged', id: 2, userId: '42' },
   ]);
-  t.ports[0]!.tell({ type: 'organised', id: 2, answer: { count: 5, few: false } });
-  t.ports[0]!.tell({ type: 'organised', id: 1, answer: null });
+  t.ports[0]!.tell({ type: 'organized', id: 2, answer: { count: 5, few: false } });
+  t.ports[0]!.tell({ type: 'organized', id: 1, answer: null });
   expect(await tagged).toEqual({ count: 5, few: false });
   expect(await proposed).toBeNull();
 });
@@ -194,15 +194,15 @@ it('an answer to a search does not end a run of proposals', async () => {
   t.ports[0]!.tell({ type: 'hits', id: 1, hits: [] });
   expect(await found).toEqual({ hits: [], pictures: null });
   expect(ended).toBe(false);
-  t.ports[0]!.tell({ type: 'organised', id: 2, answer: { count: 0, few: 'library' } });
+  t.ports[0]!.tell({ type: 'organized', id: 2, answer: { count: 0, few: 'library' } });
   expect(await proposed).toEqual({ count: 0, few: 'library' });
 });
 
 it('waits two minutes for the work on tags, and gives null after that', async () => {
   const t = await connected();
   const proposed = t.client.propose();
-  expect(t.timers.map((timer) => timer.ms)).toEqual([ORGANISE_WAIT_MS]);
-  expect(ORGANISE_WAIT_MS).toBe(120_000);
+  expect(t.timers.map((timer) => timer.ms)).toEqual([ORGANIZE_WAIT_MS]);
+  expect(ORGANIZE_WAIT_MS).toBe(120_000);
   t.timers[0]!.run();
   expect(await proposed).toBeNull();
 });
@@ -222,10 +222,10 @@ it('asks which short tags a tag would give, and gives the answer', async () => {
   t.ports[0]!.tell({ type: 'state', state: { ...READY, protocol: PROTOCOL } });
   const split = t.client.split('tag-1');
   expect(t.ports[0]!.sent.at(-1)).toEqual({ type: 'split', id: 1, userId: '42', tagId: 'tag-1' });
-  expect(t.timers.map((timer) => timer.ms)).toEqual([ORGANISE_WAIT_MS]);
+  expect(t.timers.map((timer) => timer.ms)).toEqual([ORGANIZE_WAIT_MS]);
   const answer = { main: { name: 'linux', word: 'linux' }, count: 6, extras: [{ name: 'infosec', word: 'infosec', bookmarkIds: ['1', '2', '3'] }] };
   // The answer of another request is not the answer of this one.
-  t.ports[0]!.tell({ type: 'organised', id: 1, answer: { count: 2, few: false } });
+  t.ports[0]!.tell({ type: 'organized', id: 1, answer: { count: 2, few: false } });
   t.ports[0]!.tell({ type: 'split', id: 1, answer });
   expect(await split).toBeNull();
   const again = t.client.split('tag-1');

@@ -67,14 +67,14 @@ function setup(vectors: Record<string, Float32Array> = {}, pause: () => Promise<
   const picturesOf = (id: number) => sent.flatMap((message) => (message.type === 'hits' && message.id === id ? [message.pictures] : []))[0];
   const hitsOf = (id: number) => sent.flatMap((message) => (message.type === 'hits' && message.id === id ? [message.hits] : []))[0];
   // undefined until the answer to request `id` is here.
-  const organised = (id: number) => sent.flatMap((message) => (message.type === 'organised' && message.id === id ? [message.answer] : []))[0];
+  const organized = (id: number) => sent.flatMap((message) => (message.type === 'organized' && message.id === id ? [message.answer] : []))[0];
   const splitOf = (id: number) => sent.flatMap((message) => (message.type === 'split' && message.id === id ? [message.answer] : []))[0];
   const dashboard = (userId: string) => {
     const link = indexer.connect((message) => sent.push(message));
     link.receive({ type: 'hello', userId });
     return link;
   };
-  return { indexer, fake, seeing: seeing.state, pictures, timers, started, closed: () => closed, sent, states, hitsOf, picturesOf, organised, splitOf, dashboard };
+  return { indexer, fake, seeing: seeing.state, pictures, timers, started, closed: () => closed, sent, states, hitsOf, picturesOf, organized, splitOf, dashboard };
 }
 const read = (db: LibraryDb, count: number) => vi.waitFor(async () => expect(await db.vectors.count()).toBe(count));
 
@@ -389,7 +389,7 @@ it('does not propose by itself before a full sync has finished, and does it at t
   await read(db, 60);
   // The work on tags runs one job at a time: this answer comes after a run of proposals that started by itself.
   link.receive({ type: 'tag-untagged', id: 1, userId: '972' });
-  await vi.waitFor(() => expect(t.organised(1)).toBeDefined());
+  await vi.waitFor(() => expect(t.organized(1)).toBeDefined());
   expect(await db.proposals.count()).toBe(0);
   expect(await db.meta.get(PROPOSED_KEY)).toBeUndefined();
   await startFullSync(db, 5);
@@ -409,11 +409,11 @@ it('does not propose by itself a second time', async () => {
   await t.indexer.useLibrary('973');
   await read(db, 66);
   link.receive({ type: 'tag-untagged', id: 1, userId: '973' });
-  await vi.waitFor(() => expect(t.organised(1)).toBeDefined());
+  await vi.waitFor(() => expect(t.organized(1)).toBeDefined());
   expect(await db.proposals.count()).toBe(0);
   // The user asks for them.
   link.receive({ type: 'propose', id: 2, userId: '973' });
-  await vi.waitFor(() => expect(t.organised(2)).toEqual({ count: 1, few: false }));
+  await vi.waitFor(() => expect(t.organized(2)).toEqual({ count: 1, few: false }));
 });
 
 it('answers "propose" with the number of proposals, and does not propose by itself after that', async () => {
@@ -423,7 +423,7 @@ it('answers "propose" with the number of proposals, and does not propose by itse
   const link = t.dashboard('974');
   await read(db, 60);
   link.receive({ type: 'propose', id: 3, userId: '974' });
-  await vi.waitFor(() => expect(t.organised(3)).toEqual({ count: 1, few: false }));
+  await vi.waitFor(() => expect(t.organized(3)).toEqual({ count: 1, few: false }));
   expect(await db.proposals.count()).toBe(1);
   expect(await db.meta.get(PROPOSED_KEY)).toBeDefined();
 });
@@ -437,7 +437,7 @@ it('answers "tag-untagged" with the number of bookmarks that got a tag', async (
   const tag = (await ensureTag(db, 'Bread'))!;
   await addTag(db, ids(1, 2, 3), tag.id);
   link.receive({ type: 'tag-untagged', id: 4, userId: '975' });
-  await vi.waitFor(() => expect(t.organised(4)).toEqual({ count: 5, few: false }));
+  await vi.waitFor(() => expect(t.organized(4)).toEqual({ count: 5, few: false }));
   expect(await tagsOf(db, '8')).toEqual([{ bookmarkId: '8', tagId: tag.id, auto: true }]);
 });
 
@@ -447,7 +447,7 @@ it('says that the library is too small for proposals, and tries again by itself 
   const link = t.dashboard('976');
   await read(db, 10);
   link.receive({ type: 'propose', id: 5, userId: '976' });
-  await vi.waitFor(() => expect(t.organised(5)).toEqual({ count: 0, few: 'library' }));
+  await vi.waitFor(() => expect(t.organized(5)).toEqual({ count: 0, few: 'library' }));
   expect(await db.meta.get(PROPOSED_KEY)).toBeUndefined();
 });
 
@@ -458,7 +458,7 @@ it('has no answer for the library of another account', async () => {
   const link = t.dashboard('977');
   await read(db, 60);
   link.receive({ type: 'propose', id: 6, userId: '978' });
-  await vi.waitFor(() => expect(t.organised(6)).toBeNull());
+  await vi.waitFor(() => expect(t.organized(6)).toBeNull());
   expect(await db.proposals.count()).toBe(0);
 });
 
@@ -621,7 +621,7 @@ it('does no work for a request that it does not know', async () => {
   link.receive({ type: 'merge-preview', id: 5, userId: '1051' } as never);
   link.receive({ type: 'tag-untagged', id: 6, userId: '1051' });
   // The jobs for tags run in turn: the five bookmarks are still without a tag when the second request runs.
-  await vi.waitFor(() => expect(t.organised(6)).toEqual({ count: 5, few: false }));
+  await vi.waitFor(() => expect(t.organized(6)).toEqual({ count: 5, few: false }));
   expect(t.sent.some((message) => message.type !== 'state' && message.id === 5)).toBe(false);
 });
 
@@ -648,10 +648,10 @@ it('a run of proposals that comes while the model loads waits for the model', as
   const { t, link, loaded } = await whileTheModelLoads('1022');
   link.receive({ type: 'propose', id: 1, userId: '1022' });
   await new Promise((resolve) => setTimeout(resolve, 30));
-  expect(t.organised(1)).toBeUndefined();
+  expect(t.organized(1)).toBeUndefined();
   expect(t.fake.state.words).toEqual([]);
   loaded();
-  await vi.waitFor(() => expect(t.organised(1)).toEqual({ count: 1, few: false }));
+  await vi.waitFor(() => expect(t.organized(1)).toEqual({ count: 1, few: false }));
   expect(t.fake.state.words.length).toBeGreaterThan(0);
 });
 
@@ -677,13 +677,13 @@ it('a run of proposals has no answer when the model gives no word, and the next 
   t.fake.state.failWords = true;
   const logged = vi.spyOn(console, 'error').mockImplementation(() => {});
   link.receive({ type: 'propose', id: 2, userId: '1023' });
-  await vi.waitFor(() => expect(t.organised(2)).toBeNull());
+  await vi.waitFor(() => expect(t.organized(2)).toBeNull());
   expect(logged).toHaveBeenCalledTimes(1);
   expect(await db.proposals.count()).toBe(0);
   expect(await db.meta.get(PROPOSED_KEY)).toBeUndefined();
   t.fake.state.failWords = false;
   link.receive({ type: 'propose', id: 3, userId: '1023' });
-  await vi.waitFor(() => expect(t.organised(3)).toEqual({ count: 1, few: false }));
+  await vi.waitFor(() => expect(t.organized(3)).toEqual({ count: 1, few: false }));
 });
 
 const TWENTY_WORDS = Array.from({ length: 20 }, (_, i) => `pricing${i}`).join(' ');

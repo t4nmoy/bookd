@@ -5,7 +5,7 @@ import { openLibrary } from '@/lib/db/library';
 import type { Proposal } from '@/lib/model';
 import { makeBookmark } from '@/lib/testing/make-post';
 import { ProposalPage } from './ProposalPage';
-import { fakeOrganise, giveTheListRoom } from './testing';
+import { fakeOrganize, giveTheListRoom } from './testing';
 
 // "infosec" is on bookmarks 1 and 3, and "Cron jobs" on 2, 3 and 4.
 const LINUX: Proposal = {
@@ -25,7 +25,7 @@ async function show(userId: string, openId: string | null = null) {
   giveTheListRoom(104);
   const db = openLibrary(userId);
   await db.bookmarks.bulkPut([1, 2, 3, 4, 5].map((n) => makeBookmark(n, { text: `Words of bookmark ${n}` })));
-  const t = fakeOrganise();
+  const t = fakeOrganize();
   const onOpen = vi.fn();
   const onBack = vi.fn();
   const page = (proposal: Proposal) => t.wrap(<ProposalPage db={db} proposal={proposal} openId={openId} onOpen={onOpen} onBack={onBack} reveal={null} />);

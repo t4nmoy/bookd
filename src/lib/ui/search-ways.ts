@@ -4,7 +4,7 @@ export interface SearchWay {
   way: keyof SearchIn;
   name: string;
   does: string;
-  // What its tick costs while the browser does not have the files of the model.
+  // What turning it on costs while the browser does not have the files of the model.
   cost?: string;
 }
 

@@ -37,7 +37,7 @@ export const PROTOCOL = 3;
 export const KNOWN_SINCE = { split: 2, sight: 3 };
 
 // The answer to a run of proposals (count: the proposals) and of "Tag the untagged" (count: the bookmarks that got a tag).
-export interface OrganiseAnswer {
+export interface OrganizeAnswer {
   count: number;
   // Why nothing was done: the library has too few bookmarks, or too few of them are read yet. false: the run was done.
   few: false | 'library' | 'unread';
@@ -74,9 +74,9 @@ export type FromDashboard =
 
 // hits: every bookmark that the library keeps for the search, best first. A bookmark has two hits when its post and the text of a picture are close. The dashboard cuts them to the open list. null: search by meaning has no answer now.
 // pictures: the same for what pictures show.
-// organised: the answer to 'propose' or 'tag-untagged'. null: it could not be done. The same for the answer to 'split'.
+// organized: the answer to 'propose' or 'tag-untagged'. null: it could not be done. The same for the answer to 'split'.
 export type ToDashboard =
   | { type: 'state'; state: IndexState }
   | { type: 'hits'; id: number; hits: MeaningHit[] | null; pictures?: MeaningHit[] | null }
-  | { type: 'organised'; id: number; answer: OrganiseAnswer | null }
+  | { type: 'organized'; id: number; answer: OrganizeAnswer | null }
   | { type: 'split'; id: number; answer: SplitAnswer | null };

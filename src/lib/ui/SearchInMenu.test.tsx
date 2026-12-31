@@ -48,7 +48,7 @@ it('marks its button only while a way that is on at the start is off', () => {
   expect(marked()).toBe(true);
 });
 
-it('says what "What pictures show" does, and what its first tick downloads', async () => {
+it('says what "What pictures show" does, and what turning it on downloads', async () => {
   const { rerender } = render(<SearchInMenu value={AT_START} onChange={() => {}} />);
   await userEvent.click(screen.getByRole('button', { name: 'Search in' }));
   expect((await item('What pictures show', /finds a photo of one.*Downloads 154 MB, once/)).getAttribute('aria-checked')).toBe('false');

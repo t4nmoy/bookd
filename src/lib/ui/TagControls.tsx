@@ -1,6 +1,6 @@
 import { FolderInput, Tag as TagIcon } from 'lucide-react';
 import { useContext, useEffect, useState } from 'react';
-import { tagToLeave, useOrganise } from './organise';
+import { tagToLeave, useOrganize } from './organize';
 import { RowMenuContext } from './row-menu';
 import { TagCheckMenu, TagPickMenu } from './TagMenu';
 
@@ -12,7 +12,7 @@ interface TagControlsProps {
 
 // The two buttons of a row: "Move to", when it is clear which tag the bookmark leaves, and its tags.
 export function TagControls({ bookmarkId, own }: TagControlsProps) {
-  const { tags, openTagId, actions } = useOrganise();
+  const { tags, openTagId, actions } = useOrganize();
   const rowMenu = useContext(RowMenuContext);
   const hold = rowMenu?.hold;
   const [menuOpen, setMenuOpen] = useState(false);

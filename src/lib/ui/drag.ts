@@ -1,4 +1,4 @@
-import { countText } from './organise-text';
+import { countText } from './organize-text';
 
 export const DRAG_TYPE = 'application/x-bookd-bookmarks';
 

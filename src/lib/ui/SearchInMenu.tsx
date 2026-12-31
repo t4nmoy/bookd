@@ -7,7 +7,7 @@ import { SEARCH_WAYS, waysOff } from './search-ways';
 import type { SearchIn } from './settings';
 import { Tip } from './Tip';
 
-// Asks the browser again at each opening of the menu and at each tick: the download goes on meanwhile.
+// Asks the browser again at each opening of the menu and at each choice: the download goes on meanwhile.
 function useDownloadAhead(menuOpen: boolean, wanted: boolean): boolean {
   const [answer, setAnswer] = useState<{ wanted: boolean; ahead: boolean } | null>(null);
   useEffect(() => {
@@ -22,7 +22,7 @@ function useDownloadAhead(menuOpen: boolean, wanted: boolean): boolean {
       current = false;
     };
   }, [menuOpen, wanted]);
-  // An answer from before the last tick can be too old.
+  // An answer from before the last choice can be too old.
   return !wanted && answer?.wanted === wanted && answer.ahead;
 }
 

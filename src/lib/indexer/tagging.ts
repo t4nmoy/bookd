@@ -4,15 +4,15 @@ import { contentText } from '@/lib/db/main-text';
 import { type NamedGroup, groupsToSave, heldBookmarks, saveProposals } from '@/lib/db/proposals';
 import { MOST_AUTO_TAGS, addAutoTags } from '@/lib/db/tags';
 import type { Bookmark } from '@/lib/model';
-import { type TagCentre, tagCentre, tagsFor } from '@/lib/tags/auto';
+import { type TagCenter, tagCenter, tagsFor } from '@/lib/tags/auto';
 import { tagsOfGroups } from '@/lib/tags/group-tags';
 import { groupVectors } from '@/lib/tags/groups';
 import { TAG_LIMITS, type TagLimits } from '@/lib/tags/limits';
 import { hashtagKeys, textKeys, wordKey } from '@/lib/tags/names';
 import { type Candidate, canBeGrouped } from '@/lib/tags/propose';
-import { averageOf, centred } from '@/lib/tags/vectors';
+import { averageOf, centered } from '@/lib/tags/vectors';
 import type { WordVectors } from '@/lib/tags/words';
-import type { OrganiseAnswer, SplitAnswer } from './messages';
+import type { OrganizeAnswer, SplitAnswer } from './messages';
 import type { VectorIndex } from './vector-index';
 
 export interface TaggingDeps {
@@ -29,7 +29,7 @@ export interface NamingDeps extends TaggingDeps {
 
 const ROWS_AT_A_TIME = 500;
 
-async function tooFew(db: LibraryDb, limits: TagLimits): Promise<OrganiseAnswer> {
+async function tooFew(db: LibraryDb, limits: TagLimits): Promise<OrganizeAnswer> {
   return { count: 0, few: (await db.bookmarks.count()) < limits.minLibrary ? 'library' : 'unread' };
 }
 
@@ -46,7 +46,7 @@ async function eachBookmark(db: LibraryDb, ids: string[], pause: () => Promise<v
 }
 
 // Groups the untagged bookmarks and saves the groups, each with its tags, as open proposals. A proposal that the user changed stays, with its bookmarks.
-export async function proposeTags(db: LibraryDb, index: VectorIndex, deps: NamingDeps): Promise<OrganiseAnswer> {
+export async function proposeTags(db: LibraryDb, index: VectorIndex, deps: NamingDeps): Promise<OrganizeAnswer> {
   const limits = deps.limits ?? TAG_LIMITS;
   const mains = index.mains();
   if (mains.size < limits.minLibrary) return tooFew(db, limits);
@@ -64,7 +64,7 @@ export async function proposeTags(db: LibraryDb, index: VectorIndex, deps: Namin
     for (const key of hashtagKeys(text)) hashtags.add(key);
     if (!untagged.has(id) || held.has(id) || ids.length >= limits.mostGrouped || !canBeGrouped(row.lang, text, limits.minWords)) return;
     ids.push(id);
-    candidates.push({ vector: centred(mains.get(id)!, average), text });
+    candidates.push({ vector: centered(mains.get(id)!, average), text });
   });
 
   const groups = await groupVectors(
@@ -99,7 +99,7 @@ export async function proposeTags(db: LibraryDb, index: VectorIndex, deps: Namin
 }
 
 // only: the bookmarks to look at. null: every untagged bookmark.
-async function autoTag(db: LibraryDb, index: VectorIndex, deps: TaggingDeps, only: string[] | null): Promise<OrganiseAnswer> {
+async function autoTag(db: LibraryDb, index: VectorIndex, deps: TaggingDeps, only: string[] | null): Promise<OrganizeAnswer> {
   const limits = deps.limits ?? TAG_LIMITS;
   const mains = index.mains();
   if (mains.size < limits.minLibrary) return tooFew(db, limits);
@@ -110,29 +110,29 @@ async function autoTag(db: LibraryDb, index: VectorIndex, deps: TaggingDeps, onl
     tagged.add(bookmarkId);
     members.set(tagId, [...(members.get(tagId) ?? []), bookmarkId]);
   }
-  const nothing: OrganiseAnswer = { count: 0, few: false };
+  const nothing: OrganizeAnswer = { count: 0, few: false };
   if (![...members.values()].some((bookmarkIds) => bookmarkIds.length >= limits.minTagged)) return nothing;
   const untagged = (only ?? [...mains.keys()]).filter((id) => !tagged.has(id) && mains.has(id));
   if (untagged.length === 0) return nothing;
 
   const average = averageOf([...mains.values()]);
   await deps.pause();
-  const centres: TagCentre[] = [];
+  const centers: TagCenter[] = [];
   for (const [tagId, bookmarkIds] of members) {
     const vectors = bookmarkIds.flatMap((id) => {
       const vector = mains.get(id);
-      return vector ? [centred(vector, average)] : [];
+      return vector ? [centered(vector, average)] : [];
     });
-    const centre = tagCentre(tagId, vectors, limits);
-    if (centre) centres.push(centre);
+    const center = tagCenter(tagId, vectors, limits);
+    if (center) centers.push(center);
   }
-  if (centres.length === 0) return nothing;
+  if (centers.length === 0) return nothing;
   await deps.pause();
 
   // Every tag that the bookmark is close to, the nearest first.
   const close = new Map<string, string[]>();
   for (const [i, bookmarkId] of untagged.entries()) {
-    const tagIds = tagsFor(centred(mains.get(bookmarkId)!, average), centres, centres.length);
+    const tagIds = tagsFor(centered(mains.get(bookmarkId)!, average), centers, centers.length);
     if (tagIds.length > 0) close.set(bookmarkId, tagIds);
     if ((i + 1) % ROWS_AT_A_TIME === 0) await deps.pause();
   }
@@ -152,7 +152,7 @@ async function autoTag(db: LibraryDb, index: VectorIndex, deps: TaggingDeps, onl
 }
 
 // "Tag the untagged": every untagged bookmark gets the tags that it is close to.
-export function tagUntagged(db: LibraryDb, index: VectorIndex, deps: TaggingDeps): Promise<OrganiseAnswer> {
+export function tagUntagged(db: LibraryDb, index: VectorIndex, deps: TaggingDeps): Promise<OrganizeAnswer> {
   return autoTag(db, index, deps, null);
 }
 
@@ -181,7 +181,7 @@ export async function splitPreview(db: LibraryDb, index: VectorIndex, tagId: str
     const text = contentText(row);
     for (const key of hashtagKeys(text)) hashtags.add(key);
     ids.push(id);
-    candidates.push({ vector: centred(mains.get(id)!, average), text });
+    candidates.push({ vector: centered(mains.get(id)!, average), text });
   });
   const group = ids.flatMap((id, at) => (members.has(id) ? [at] : []));
   const [tags] = await tagsOfGroups(candidates, [group], hashtags, deps.words, limits);
