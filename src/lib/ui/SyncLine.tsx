@@ -1,8 +1,8 @@
 import { Check, Circle, Clock, LoaderCircle, RefreshCw, Square, TriangleAlert } from 'lucide-react';
+import { toBackground } from '@/lib/sync/to-background';
 import { SideMenu } from './SideMenu';
 import type { SyncLine as Line } from './sync-text';
 import { Tip } from './Tip';
-import { toBackground } from './to-background';
 
 const ICONS = { never: Circle, busy: LoaderCircle, waiting: Clock, problem: TriangleAlert, done: Check };
 

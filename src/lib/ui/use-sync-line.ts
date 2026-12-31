@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { IDLE_STATUS, type SyncStatus } from '@/lib/sync/status';
+import { toBackground } from '@/lib/sync/to-background';
 import { type SyncLine, syncText } from './sync-text';
-import { toBackground } from './to-background';
 
 const EVERY_MS = 30_000;
 

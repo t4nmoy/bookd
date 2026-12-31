@@ -3,6 +3,8 @@ import { BOOKMARKS_PATTERN } from '../src/lib/x/names';
 import { expect, test } from './fixtures';
 import { line, panel, syncEverything, synced } from './helpers';
 
+declare const chrome: any;
+
 // Counts the saved bookmarks from the service worker, so no dashboard has to be open.
 function savedBookmarks(context: BrowserContext): Promise<number> {
   return context.serviceWorkers()[0]!.evaluate(
@@ -82,6 +84,54 @@ for (const [button, where] of [
     await synced(await openDashboard(), 6);
   });
 }
+
+// As if the last sync ended so many minutes ago.
+const syncedBefore = (context: BrowserContext, minutes: number) =>
+  context.serviceWorkers()[0]!.evaluate(async (finishedAt) => {
+    const { syncStatus } = await chrome.storage.local.get('syncStatus');
+    await chrome.storage.local.set({ syncStatus: { ...syncStatus, finishedAt } });
+    await chrome.storage.session.remove('lastSyncEnd');
+  }, Date.now() - minutes * 60_000);
+
+// Playwright shows every page as visible, so a change of the tab gives no event.
+const comeBack = (page: Page) => page.evaluate(() => void document.dispatchEvent(new Event('visibilitychange')));
+
+test('a bookmark from a phone reaches the library when the user opens X', async ({ fakeX, openDashboard, openFakeX, context }) => {
+  fakeX.setPosts(5);
+  const dashboard = await openDashboard();
+  await synced(dashboard, 5);
+  await dashboard.close();
+  await syncedBefore(context, 181);
+  fakeX.addPost();
+  await openFakeX();
+  await expect.poll(() => savedBookmarks(context), { timeout: 15_000 }).toBe(6);
+  expect(context.pages()).toHaveLength(1);
+});
+
+test('a bookmark from a phone reaches the open dashboard when the user comes back to it', async ({ fakeX, openDashboard, openFakeX, context }) => {
+  fakeX.setPosts(5);
+  const page = await openDashboard();
+  await synced(page, 5);
+  const opened: Page[] = [];
+  context.on('page', (tab) => opened.push(tab));
+
+  await syncedBefore(context, 30);
+  fakeX.addPost();
+  await comeBack(page);
+  const x = await openFakeX();
+  await comeBack(page);
+  await synced(page, 6);
+  expect(opened).toEqual([x]);
+
+  // With no X tab, Bookd opens one after an hour, and closes it.
+  await x.close();
+  await syncedBefore(context, 61);
+  fakeX.addPost();
+  await comeBack(page);
+  await synced(page, 7);
+  expect(opened).toHaveLength(2);
+  expect(context.pages()).toEqual([page]);
+});
 
 test('"Sync everything" marks a bookmark that is gone from X', async ({ fakeX, openDashboard }) => {
   fakeX.setPosts(5);

@@ -15,6 +15,7 @@ import { PICTURE_LIMITS } from '@/lib/search/floor';
 import { mergeHits } from '@/lib/search/merge';
 import { TAG_LIMITS } from '@/lib/tags/limits';
 import { syncStatusItem } from '@/lib/sync/status';
+import { askForCheck, toBackground } from '@/lib/sync/to-background';
 import { type DialogAsk, type Undo, libraryActions } from './actions';
 import { BookmarkList } from './BookmarkList';
 import { BookmarkPanel } from './BookmarkPanel';
@@ -47,7 +48,6 @@ import { type Showing, Sidebar } from './Sidebar';
 import { useStoredItem } from './stored';
 import './styles/index.css';
 import { SyncLine } from './SyncLine';
-import { toBackground } from './to-background';
 import { UndoBar } from './UndoBar';
 import { useKeywordSearch } from './use-keyword-search';
 import { useLibrary } from './use-library';
@@ -317,6 +317,12 @@ export function App({ connect }: AppProps = {}) {
     if (asked.current) return;
     asked.current = true;
     toBackground({ type: 'sync/request', kind: 'auto' });
+  }, []);
+
+  useEffect(() => {
+    const cameBack = () => askForCheck('dashboard');
+    document.addEventListener('visibilitychange', cameBack);
+    return () => document.removeEventListener('visibilitychange', cameBack);
   }, []);
 
   if (status === undefined || library === undefined || sidebar === undefined || widths === undefined || progress === null) return null;

@@ -4,6 +4,7 @@
 
 - A test starts as a user who agreed on the welcome page. `test.use({ agreed: false })` starts as a new one.
 - `test.use({ screenReader: true })` starts Chrome as it works with a screen reader. Only then it warns about a hidden focus.
+- Playwright shows every page as visible, so a change of the tab gives no `visibilitychange`. `comeBack` in `e2e/sync.spec.ts` sends it.
 - A request for a host that the stand-in does not play is listed in `fakeX.strangers`.
 - `fakeX.pictures` says which picture has words in it (`e2e/fake-x/words.png`), which one is a bar chart (`chart.png`) and which one X no longer has. Every other picture is one pixel, and the reader reads those too. Every video is a few bytes that no player can play.
 - Chrome's window for a folder cannot be used in a test. `stubFolder` in `e2e/media.spec.ts` puts a folder of the browser's own storage in its place.

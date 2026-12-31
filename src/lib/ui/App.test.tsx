@@ -43,6 +43,23 @@ it('asks for one automatic sync and shows the sync line alone before an account 
   expect(messages).toEqual([{ type: 'sync/request', kind: 'auto' }]);
 });
 
+it('asks for a check when the user comes back to the page, and not when they leave it', async () => {
+  const messages = sent();
+  const { unmount } = render(<App />);
+  await screen.findByRole('status');
+  messages.length = 0;
+  const seen = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('hidden');
+  fireEvent(document, new Event('visibilitychange'));
+  expect(messages).toEqual([]);
+  seen.mockReturnValue('visible');
+  fireEvent(document, new Event('visibilitychange'));
+  expect(messages).toEqual([{ type: 'sync/check', from: 'dashboard' }]);
+  unmount();
+  fireEvent(document, new Event('visibilitychange'));
+  expect(messages).toHaveLength(1);
+  seen.mockRestore();
+});
+
 it('shows the lists and the handle of the account', async () => {
   sent();
   await accountItem.setValue({ userId: '700', handle: 'owner' });

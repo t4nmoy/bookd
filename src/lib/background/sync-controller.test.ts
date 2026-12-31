@@ -10,7 +10,7 @@ import { makeParsedPage } from '@/lib/testing/make-post';
 import { BOOKMARKS_PAGE_URL } from '@/lib/x/names';
 import type { Endpoint } from '@/lib/x/request';
 import { endpointItem, lastEndpointItem } from './endpoint';
-import { type ControllerDeps, createSyncController, openedTabItem } from './sync-controller';
+import { type ControllerDeps, createSyncController, lastSyncAt, openedTabItem } from './sync-controller';
 import { tabDeps } from './testing';
 
 const ENDPOINT: Endpoint = { queryId: 'Q1', operation: 'Bookmarks', variables: '{"count":20}', features: '{}', fieldToggles: '', bearer: 'Bearer T' };
@@ -411,4 +411,77 @@ it('forgets the remembered endpoint when X no longer knows it', async () => {
   await setup({ run: async () => ({ done: false, kind: 'no-endpoint', httpStatus: 404, added: 0 }) }).controller.request('quick');
   expect(await lastEndpointItem.getValue()).toBeNull();
   expect(await endpointItem.getValue()).toBeNull();
+});
+
+const OWNER: Account = { userId: '42', handle: 'owner' };
+
+it('a check with no open X tab opens one only when it may', async () => {
+  await accountItem.setValue(OWNER);
+  for (const opensTab of [false, true]) {
+    const run = vi.fn<typeof runSync>().mockResolvedValue({ done: true, added: 0, markedGone: 0 });
+    const t = setup({ answering: [99], run });
+    await t.ready();
+    await t.controller.request('quick', undefined, { opensTab });
+    expect(t.tabs.deps.create).toHaveBeenCalledTimes(opensTab ? 1 : 0);
+    expect(run).toHaveBeenCalledTimes(opensTab ? 1 : 0);
+  }
+});
+
+it('a check that may open no tab uses the remembered endpoint when the X tab shows none', async () => {
+  await accountItem.setValue(OWNER);
+  await lastEndpointItem.setValue(ENDPOINT);
+  const run = vi.fn<typeof runSync>().mockResolvedValue({ done: true, added: 0, markedGone: 0 });
+  const t = setup({ run });
+  await t.controller.request('quick', 5, { opensTab: false });
+  expect(run).toHaveBeenCalledTimes(1);
+  expect(t.tabs.deps.create).not.toHaveBeenCalled();
+});
+
+it('a check that fails leaves the status as it was', async () => {
+  await accountItem.setValue(OWNER);
+  const synced = { ...IDLE_STATUS, added: 4, pagesRead: 1, finishedAt: 7 };
+  const failed = { ...synced, status: 'error' as const, error: { kind: 'network' as const, httpStatus: null } };
+  // The last one is left from a service worker that Chrome stopped.
+  for (const [before, after] of [[synced, synced], [failed, failed], [{ ...synced, status: 'running' as const }, synced]]) {
+    await syncStatusItem.setValue(before!);
+    const t = setup({ run: async () => { throw new Error('boom'); } });
+    await t.ready();
+    await t.controller.request('quick', 5, { opensTab: false });
+    expect(await syncStatusItem.getValue()).toEqual(after);
+  }
+});
+
+it('a check gives up when X asks to wait', async () => {
+  await accountItem.setValue(OWNER);
+  const run: typeof runSync = async (mode, deps) => {
+    deps.onProgress({ status: 'waiting', mode, pagesRead: 0, added: 0, retryAt: 5 });
+    await deps.sleep(90_000);
+    return { done: false, kind: deps.shouldStop() ? 'stopped' : 'failed', httpStatus: null, added: 0 };
+  };
+  const t = setup({ run, sleep: () => new Promise(() => {}) });
+  await t.ready();
+  expect(await t.controller.request('quick', 5, { opensTab: false })).toMatchObject({ kind: 'stopped' });
+  expect((await syncStatusItem.getValue()).status).toBe('idle');
+});
+
+it('a check does not go to the library of another X account', async () => {
+  const other: Account = { userId: '7', handle: 'someone_else' };
+  await accountItem.setValue(other);
+  const run = vi.fn();
+  const t = setup({ run: run as unknown as typeof runSync });
+  await t.ready();
+  await t.controller.request('quick', 5, { opensTab: false });
+  expect(run).not.toHaveBeenCalled();
+  expect(await accountItem.getValue()).toEqual(other);
+});
+
+it('knows when the last sync ended, also one that failed, and nothing before one has finished', async () => {
+  const failing = setup({ run: async () => ({ done: false, kind: 'network', httpStatus: null, added: 0 }) });
+  await failing.ready();
+  await failing.controller.request('quick');
+  expect(await lastSyncAt()).toBeNull();
+  await setup().controller.request('quick');
+  failing.setClock(failing.clock() + 5_000);
+  await failing.controller.request('quick');
+  expect(await lastSyncAt()).toBe(failing.clock());
 });

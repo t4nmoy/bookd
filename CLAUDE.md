@@ -75,7 +75,7 @@ The extension has four parts. Each entrypoint in `src/entrypoints/` is thin wiri
 
 - **Messages.** `lib/sync/messages.ts` has the messages to the service worker (`ToBackground`) and to an X tab (`ToXTab`). `lib/indexer/messages.ts` has the message that wakes the offscreen document and the messages of the port `bookd-index` between a dashboard and the offscreen document.
 - **A new kind of request on the port** needs a higher `PROTOCOL` (`lib/indexer/messages.ts`). The offscreen document says the number in its state, and the dashboard sends a request that the first build did not have only to a document that says the number (`KNOWN_SINCE`, and `knows` in `lib/ui/index-client.ts`). The offscreen document does no work for a request that it does not know. The first build took every such request for "Tag the untagged".
-- **Storage items** (`wxt/utils/storage`). The service worker writes `local:syncStatus` and `local:account`; the dashboard reads them. `session:endpoint`, `session:openedTab` and `local:lastEndpoint` belong to the service worker. `local:theme`, `local:sidebar`, `local:widths` and `local:searchIn` belong to the dashboard (`lib/ui/settings.ts`).
+- **Storage items** (`wxt/utils/storage`). The service worker writes `local:syncStatus` and `local:account`; the dashboard reads them. `session:endpoint`, `session:openedTab`, `session:lastSyncEnd` and `local:lastEndpoint` belong to the service worker. `local:theme`, `local:sidebar`, `local:widths` and `local:searchIn` belong to the dashboard (`lib/ui/settings.ts`).
 - **The library.** One Dexie database for each X account, `bookd-<userId>` (`lib/db/library.ts`). The service worker writes bookmarks. The offscreen document writes vectors, the texts and small copies of pictures, proposals and automatic tags. The dashboard writes tags, notes and removals (`lib/db/tags.ts`, `lib/db/edits.ts`), and accepts and drops proposals, and changes their tags (`lib/db/proposals.ts`). The dashboard reads with live queries, so no message tells it about new data.
 
 ### The way of a bookmark
@@ -87,6 +87,8 @@ The extension has four parts. Each entrypoint in `src/entrypoints/` is thin wiri
 5. The service worker wakes the offscreen document after each saved page. `lib/indexer/runner.ts` takes the pending text jobs, newest bookmark first, and writes `vectors` rows. When no text waits, `lib/indexer/image-runner.ts` takes the image jobs.
 
 A quick sync stops at the first page with nothing new. A full sync reads everything, can continue from a saved cursor, and at its end marks what it did not see as `onX: 0` ("No longer on X"). A new bookmark on X starts a quick sync 1.2 seconds after X confirmed it, and one more a minute later when the first one saved nothing: a POST of `CreateBookmark` to x.com (older page) or of `BookmarkAdd` to `api.x.com` (newer page), seen by a listener of its own (`lib/background/new-bookmark.ts`).
+
+A **check** (`lib/background/auto-check.ts`) is a quick sync that the user did not ask for. It finds bookmarks from another device when an X page comes into view (3 hours after the last sync), or when the user comes back to an open dashboard (10 minutes, or an hour when it has to open X). A check from an X page opens no tab. Every check gives up when X asks to wait, stays with the account of the open library, and leaves the shown status as it was when it fails.
 
 ## Conventions
 

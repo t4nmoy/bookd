@@ -14,6 +14,7 @@ Bookd asks for your agreement on its first page. Before you agree, it reads noth
 | Which X account is logged in: its user ID and its handle | To keep one library for each account |
 | X's security token (the cookie `ct0`), and your login on X, which Chrome adds to each request to `x.com` | X answers a request for your bookmarks only with them. Bookd reads the token for one request, sends it to `x.com` only, and never stores it. It does not read your password or your login cookie |
 | The requests that X's own page sends for bookmarks | To learn the address that X uses for bookmarks, and to notice that you added one |
+| That you look at a page of `x.com`. Bookd does not use which page it is | To look for bookmarks that you made on another device. Bookd does this at most every three hours |
 | What you make in Bookd: tags, notes, searches and settings | To show them to you and to use them in the search |
 
 Bookd reads no other website and no browsing history.

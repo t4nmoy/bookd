@@ -10,7 +10,7 @@ const FACTS = [
   {
     Icon: Bookmark,
     title: 'It reads your bookmarks from X',
-    text: 'The posts with their authors, pictures and links, and which X account is logged in. While Chrome runs, Bookd also notices when you bookmark a post.',
+    text: 'The posts with their authors, pictures and links, and which X account is logged in. While Chrome runs, Bookd also notices when you bookmark a post, and it looks for new bookmarks when you open X.',
   },
   {
     Icon: KeyRound,

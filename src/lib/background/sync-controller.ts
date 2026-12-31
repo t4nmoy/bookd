@@ -19,6 +19,8 @@ const ENDPOINT_CHECK_MS = 500;
 
 // The X tab that the running sync opened. A new service worker removes a tab that a stopped one left.
 export const openedTabItem = storage.defineItem<number | null>('session:openedTab', { fallback: null });
+// When the last sync of this browser session ended, finished or not.
+const lastEndItem = storage.defineItem<number | null>('session:lastSyncEnd', { fallback: null });
 
 export interface ControllerDeps {
   tabs: TabDeps;
@@ -51,6 +53,21 @@ async function modeFor(kind: SyncRequest, db: LibraryDb, now: number): Promise<S
   return fullIsDue && mayTryNow ? 'full' : 'quick';
 }
 
+// null before the first sync that finished. A later sync that failed counts, so that checks do not repeat it at once.
+export async function lastSyncAt(): Promise<number | null> {
+  const { finishedAt } = await syncStatusItem.getValue();
+  return finishedAt === null ? null : Math.max(finishedAt, (await lastEndItem.getValue()) ?? 0);
+}
+
+// A status of "running" or "waiting" with no running sync is left from a service worker that Chrome stopped.
+const settled = (status: SyncStatus): SyncStatus =>
+  status.status === 'running' || status.status === 'waiting' ? { ...status, status: 'idle', retryAt: null } : status;
+
+// A sync that the user did not ask for. When it fails, the status stays as it was.
+interface Check {
+  opensTab: boolean;
+}
+
 export function createSyncController(deps: ControllerDeps) {
   const run = deps.run ?? runSync;
   let running = false;
@@ -58,7 +75,7 @@ export function createSyncController(deps: ControllerDeps) {
   let endWait: (() => void) | null = null;
 
   // null at once when a sync is running. Else how its own sync ended.
-  async function request(kind: SyncRequest, preferTabId?: number): Promise<SyncOutcome | null> {
+  async function request(kind: SyncRequest, preferTabId?: number, check?: Check): Promise<SyncOutcome | null> {
     if (running) return null;
     running = true;
     stopRequested = false;
@@ -68,7 +85,8 @@ export function createSyncController(deps: ControllerDeps) {
     // A wait ends early when the user stops the sync.
     const sleep = (ms: number) => Promise.race([deps.sleep(ms), stopped]);
 
-    let shown: SyncStatus = { ...IDLE_STATUS, status: 'running', finishedAt: (await syncStatusItem.getValue()).finishedAt };
+    const before = settled(await syncStatusItem.getValue());
+    let shown: SyncStatus = { ...IDLE_STATUS, status: 'running', finishedAt: before.finishedAt };
     let writing: Promise<void> = Promise.resolve();
     const show = (change: Partial<SyncStatus>): Promise<void> => {
       shown = { ...shown, ...change };
@@ -106,7 +124,7 @@ export function createSyncController(deps: ControllerDeps) {
       let tabId = await findXTab(tabs, preferTabId);
       let endpoint = await usableEndpoint();
       if (tabId !== null) endpoint ??= await endpointFrom(tabId);
-      if (tabId === null || endpoint === null) {
+      if ((tabId === null || endpoint === null) && (check?.opensTab ?? true)) {
         // Loading X's older bookmarks page makes X send the request that shows the endpoint.
         openedTab = await openXTab(tabs);
         tabId = openedTab ?? tabId;
@@ -119,6 +137,8 @@ export function createSyncController(deps: ControllerDeps) {
       if (seen === null) return stop('logged-out');
       // A page that just opened does not show the handle yet. The handle from an earlier sync of this account is kept.
       const known = await accountItem.getValue();
+      // Another account is a first load, and the dashboard would change to its library.
+      if (check && known?.userId !== seen.userId) return stop('account-changed');
       account = { userId: seen.userId, handle: seen.handle || (known?.userId === seen.userId ? known.handle : '') };
       // Written before anything is saved, so the dashboard opens the library of this account.
       await accountItem.setValue(account);
@@ -160,6 +180,7 @@ export function createSyncController(deps: ControllerDeps) {
           void show({ status, mode: runMode, pagesRead, added, retryAt });
           // The sync loop reports "running" after each page that it saved.
           if (status === 'running') deps.wakeIndex(userId);
+          else if (check) endSync();
         },
         shouldStop: () => stopRequested,
       });
@@ -191,6 +212,7 @@ export function createSyncController(deps: ControllerDeps) {
       await readMissingHandle().catch(() => {});
       // The tab goes first: when the status says that the sync ended, nothing of it is left.
       if (openedTab !== null) await tabs.remove(openedTab).catch(() => {});
+      await lastEndItem.setValue(deps.now());
       if (outcome.done) {
         await show({ status: 'idle', retryAt: null, error: null, finishedAt: deps.now() });
       } else {
@@ -199,7 +221,7 @@ export function createSyncController(deps: ControllerDeps) {
           await endpointItem.removeValue();
           await lastEndpointItem.removeValue();
         }
-        await show({ status: 'error', retryAt: null, error: { kind: outcome.kind, httpStatus: outcome.httpStatus } });
+        await show(check ? before : { status: 'error', retryAt: null, error: { kind: outcome.kind, httpStatus: outcome.httpStatus } });
       }
       return outcome;
     } finally {
@@ -209,19 +231,17 @@ export function createSyncController(deps: ControllerDeps) {
     }
   }
 
-  function stop(): void {
+  function endSync(): void {
     stopRequested = true;
     endWait?.();
   }
 
-  // A status of "running" or "waiting" with no running sync is left from a service worker that Chrome stopped.
   async function onWorkerStart(): Promise<void> {
     const stored = await syncStatusItem.getValue();
     // The message that started this worker can start a sync before the line above has its answer.
     if (running) return;
-    if (stored.status === 'running' || stored.status === 'waiting') {
-      await syncStatusItem.setValue({ ...stored, status: 'idle', retryAt: null });
-    }
+    const status = settled(stored);
+    if (status !== stored) await syncStatusItem.setValue(status);
     const leftTab = await openedTabItem.getValue();
     if (leftTab !== null && !running) {
       await openedTabItem.removeValue();
@@ -229,5 +249,5 @@ export function createSyncController(deps: ControllerDeps) {
     }
   }
 
-  return { request, stop, onWorkerStart };
+  return { request, stop: endSync, onWorkerStart };
 }

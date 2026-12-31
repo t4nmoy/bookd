@@ -1,9 +1,9 @@
 import { Menu } from '@base-ui/react/menu';
 import { Check, Ellipsis } from 'lucide-react';
+import { toBackground } from '@/lib/sync/to-background';
 import { type Theme, themeItem } from './settings';
 import { useStoredItem } from './stored';
 import { Tip } from './Tip';
-import { toBackground } from './to-background';
 
 const THEMES: [Theme, string][] = [
   ['system', 'System'],

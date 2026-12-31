@@ -59,7 +59,7 @@ SEE YOUR MEDIA
 
 KEEP WHAT YOU SAVED
 • A synced post stays in your library when it is gone from X.
-• A post that you bookmark on X is in Bookd a few seconds later.
+• A post that you bookmark on X is in Bookd a few seconds later. One that you bookmark on your phone comes when you open Bookd.
 
 YOUR DATA
 Bookd reads your bookmarks from X with the login of this browser and keeps them in Chrome's storage on your computer. Your posts, tags, notes and searches are sent to nobody. Bookd never posts, and never changes your bookmarks on X. It asks for your agreement before it reads anything.
@@ -116,7 +116,7 @@ Saves pictures and videos of the user's bookmarks to the computer, only when the
 Host permissions
 
 ```text
-x.com: a content script asks X for the bookmarks of the logged-in user, from X's own site. api.x.com: only to observe the "add bookmark" request of X's page, so that a new bookmark is synced. Bookd sends no request there. pbs.twimg.com: X's picture server. Bookd reads the text in the pictures of the user's bookmarks and keeps small copies.
+x.com: a content script asks X for the bookmarks of the logged-in user, from X's own site. It also tells Bookd when the user looks at x.com, so that Bookd can look for new bookmarks, at most every three hours. Bookd does not use which page it is. api.x.com: only to observe the "add bookmark" request of X's page, so that a new bookmark is synced. Bookd sends no request there. pbs.twimg.com: X's picture server. Bookd reads the text in the pictures of the user's bookmarks and keeps small copies.
 ```
 
 **Remote code:** No, I am not using remote code.

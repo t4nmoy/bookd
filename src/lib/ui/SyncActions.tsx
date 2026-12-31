@@ -1,6 +1,6 @@
 import { browser } from 'wxt/browser';
+import { toBackground } from '@/lib/sync/to-background';
 import type { SyncLine } from './sync-text';
-import { toBackground } from './to-background';
 
 // The way on from a sync that stopped.
 export function SyncActions({ line }: { line: SyncLine }) {

@@ -38,7 +38,7 @@ Bookd is a Chrome extension that copies your X (Twitter) bookmarks into a librar
 - **Tags by hand.** Drag a post onto a tag, or select many posts at once. Rename and merge tags, or split a long one into short ones.
 - **Notes.** Write a note on any post. Search finds it too.
 - **Media.** See every picture and video of your bookmarks on one page, filter them by tag, and download one or all of them.
-- **Fast sync.** A post that you bookmark on X in the same Chrome is in Bookd a few seconds later.
+- **Fast sync.** A post that you bookmark on X in the same Chrome is in Bookd a few seconds later. One that you bookmark on your phone comes when you open Bookd, or when you open X and the last sync is more than three hours old.
 - **A copy that lasts.** A synced post stays in your library when it is gone from X, with small copies of its pictures.
 - **Light and dark themes, and keyboard shortcuts** for the things you do most.
 
