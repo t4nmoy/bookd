@@ -172,6 +172,7 @@ test('the title and the filters stand beside the search box in every window of a
   await page.getByRole('option', { name: 'Postgres' }).click();
   await page.keyboard.press('Escape');
   await expect(page.getByRole('button', { name: 'Show all tags' })).toBeVisible();
+  await expect(tiles(page)).toHaveCount(2);
   for (const width of [900, 1280, 1440]) {
     await resize(width);
     expect((await box('.list')).y, `with a long tag at ${width} px`).toBe(61);

@@ -40,7 +40,7 @@ The browser tests need two things once: `npm run e2e:browser` (Playwright's Chro
 - After `npm run build`, reload the extension on `chrome://extensions`. The offscreen document of the build before stays alive while a dashboard is open, and a dashboard that is loaded again is of the new build.
 - `npm run compile` does not cover `e2e/` and `tools/`: `tsconfig.json` excludes them.
 - There is no linter and no formatter.
-- The unit tests "searches 5,000 bookmarks in less than 300 ms" and "scans 20,000 texts in under 300 ms" measure wall-clock time. On a busy machine they can fail by themselves: run them again before you look for a cause. So can the two tests of `e2e/list.spec.ts`, which count frames.
+- The unit tests "searches 5,000 bookmarks in less than 300 ms" and "scans 20,000 texts in under 300 ms" measure wall-clock time. On a busy machine they can fail by themselves: run them again before you look for a cause. So can "a scroll up keeps the rows on the screen in their places" of `e2e/list.spec.ts`, which gives the list two frames to put its rows in place.
 
 ## Where the details are
 
@@ -76,7 +76,7 @@ The extension has four parts. Each entrypoint in `src/entrypoints/` is thin wiri
 
 - **Messages.** `lib/sync/messages.ts` has the messages to the service worker (`ToBackground`) and to an X tab (`ToXTab`). `lib/indexer/messages.ts` has the message that wakes the offscreen document and the messages of the port `bookd-index` between a dashboard and the offscreen document.
 - **A new kind of request on the port** needs a higher `PROTOCOL` (`lib/indexer/messages.ts`). The offscreen document says the number in its state, and the dashboard sends a request that the first build did not have only to a document that says the number (`KNOWN_SINCE`, and `knows` in `lib/ui/index-client.ts`). The offscreen document does no work for a request that it does not know. The first build took every such request for "Tag the untagged".
-- **Storage items** (`wxt/utils/storage`). The service worker writes `local:syncStatus` and `local:account`; the dashboard reads them. `session:endpoint`, `session:openedTab`, `session:lastSyncEnd` and `local:lastEndpoint` belong to the service worker. `local:theme`, `local:sidebar`, `local:widths` and `local:searchIn` belong to the dashboard (`lib/ui/settings.ts`).
+- **Storage items** (`wxt/utils/storage`). The service worker writes `local:syncStatus` and `local:account`; the dashboard reads them. `session:endpoint`, `session:openedTab`, `session:lastSyncEnd` and `local:lastEndpoint` belong to the service worker. `local:theme`, `local:sidebar`, `local:widths` and `local:searchIn` belong to the dashboard (`lib/ui/settings.ts`). `local:agreed` (`lib/consent.ts`) is the user's agreement: the welcome page writes it, and the service worker reads it.
 - **The library.** One Dexie database for each X account, `bookd-<userId>` (`lib/db/library.ts`). The service worker writes bookmarks. The offscreen document writes vectors, the texts and small copies of pictures, proposals and automatic tags. The dashboard writes tags, notes and removals (`lib/db/tags.ts`, `lib/db/edits.ts`), and accepts and drops proposals, and changes their tags (`lib/db/proposals.ts`). An import (`lib/backup/import-library.ts`) is the one time that it writes bookmarks and what the other parts write for them. The dashboard reads with live queries, so no message tells it about new data.
 
 ### The way of a bookmark

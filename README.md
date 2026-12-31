@@ -208,6 +208,7 @@ src/
     testing/      Helpers of the unit tests
     ui/           The dashboard
     x/            Requests to X and the reading of its answers
+tests/            The setup of the unit tests
 e2e/              Browser tests, with the stand-in for X
 tools/            Scripts that measure the limits of search and tags
 ```

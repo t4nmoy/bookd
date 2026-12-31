@@ -21,9 +21,9 @@ Bookd reads no other website and no browsing history.
 
 ## What Bookd stores, and where
 
-Your library is in Chrome's storage on your computer: the posts, small copies of their pictures, the text that Bookd reads in the pictures, the search data that it makes from them, your tags and notes, the ID and handle of your X account, and your settings. Searches are not stored. Chrome does not sync any of this to your other devices. Bookd does not encrypt it: a person who can use your computer account can read it.
+Your library is in Chrome's storage on your computer: the posts, with everything that X sends about each one (such as the number of likes, and whether you liked it), small copies of their pictures, the text that Bookd reads in the pictures, the search data that it makes from them, your tags and notes, the tags that Bookd suggests and those that you refused, the ID and handle of your X account, your settings, and the state of the last sync. Bookd also keeps the details of X's request for bookmarks, so that the next sync can repeat it: its address, and the access token of X's website, which is the same for every user. Searches are not stored. Chrome does not sync any of this to your other devices. Bookd does not encrypt it: a person who can use your computer account can read it.
 
-"Export library" saves a copy in your Downloads folder, only when you choose it: the posts, your tags and notes, the ID and handle of your X account, and the small pictures of posts that are no longer on X. This file is not encrypted either. Bookd sends it to nobody.
+"Export library" saves a copy in your Downloads folder, only when you choose it: the posts, your tags and notes, the tags that you refused, and the ID and handle of your X account. For posts that are no longer on X, it also has everything that X sent about them, their small pictures and the text in those pictures. This file is not encrypted either. Bookd sends it to nobody.
 
 All models run on your computer. This includes the model that is built into Chrome, which Bookd uses to name a suggested tag when Chrome already has it.
 

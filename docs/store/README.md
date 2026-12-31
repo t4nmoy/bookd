@@ -93,7 +93,7 @@ X has no fixed address for a user's bookmarks. Bookd observes the Bookmarks requ
 `storage`
 
 ```text
-Keeps the user's settings (theme, column widths, search options), the user's agreement from the first page, the state of the last sync, and the ID and handle of the X account, so that each account has its own library.
+Keeps the user's settings (theme, sidebar, column widths, search options), the user's agreement from the first page, the state of the last sync and the number of the tab that it opened, the details of X's bookmarks request (its address and the access token of X's website, which is the same for every user), and the ID and handle of the X account, so that each account has its own library.
 ```
 
 `unlimitedStorage`

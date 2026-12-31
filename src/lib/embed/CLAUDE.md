@@ -2,7 +2,8 @@
 
 `MODELS` in `lib/embed/model.ts` names both, with the files that Bookd loads. When a model has loaded, its worker deletes every cached file of a model that is not in that list (`model-cache.ts`, which the dashboard uses too, to say whether a download is ahead). `createModelClient` is the part that the two embedders share: start, load, one call at a time, stop.
 
-- Another model has another scale of scores, so `MEANING_LIMITS` and `TAG_LIMITS` need new numbers. Also change `ONNX_BYTES` in `e2e/get-model.ts` and the download size in `lib/ui/meaning-text.ts`.
+- Another text model has another scale of scores: `MEANING_LIMITS` and `TAG_LIMITS` need new numbers, and "Similar meaning" in `lib/ui/search-ways.ts` needs an example that works with it. Another picture model needs new `PICTURE_LIMITS`.
+- For either one, change `ONNX_BYTES` in `e2e/get-model.ts` and the download size. The size is in several texts: search for "110 MB", "154 MB" and "266 MB" in the whole repository.
 - After a change of the model, the limits, the chunks, `meaningText` or `e2e/meaning-posts.ts`, run `node tools/meaning-floor.ts --check`. It exits with 1 when `floor.ts` does not hold the numbers that the tool chooses.
 - The model takes one text at a time (`lib/embed/embedder.ts`). A long text goes in chunk by chunk, so a query that arrives meanwhile goes first. Do not embed texts in batches: the 8-bit model then gives slightly different vectors.
 - The offscreen document loads the model only for an open dashboard or for texts that wait, and it closes itself after 3 minutes with nothing to do.
