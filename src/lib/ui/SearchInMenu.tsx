@@ -62,7 +62,7 @@ export function SearchInMenu({ value, onChange }: { value: SearchIn; onChange(va
                     <input type="checkbox" checked={value[way]} readOnly tabIndex={-1} aria-hidden="true" />
                     <span>{name}</span>
                     <small id={`${id}${way}`}>
-                      {last ? 'One way has to stay on' : does}
+                      {last ? 'At least one has to stay on' : does}
                       {cost !== undefined && downloadAhead && (
                         <>
                           <br />

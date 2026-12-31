@@ -71,6 +71,38 @@ test('the "Search in" menu stays open for a second choice, and one click in the 
   await expect(page.getByRole('button', { name: 'Search in (some are off)' })).toBeVisible();
 });
 
+test('a line of a menu and a field of a dialog have the pointing hand, and one that takes no click has the arrow', async ({ fakeX, openDashboard }) => {
+  fakeX.setPosts(3, ['photo']);
+  const page = await openDashboard();
+  await synced(page, 3);
+  const hand = (part: Locator) => expect(part).toHaveCSS('cursor', 'pointer');
+  const arrow = (part: Locator) => expect(part).toHaveCSS('cursor', 'default');
+  await newTag(page, 'Bread');
+  await newTag(page, 'Pasta');
+
+  await page.getByRole('button', { name: 'Search in' }).click();
+  const way = (name: string) => page.getByRole('menuitemcheckbox', { name });
+  await hand(way('Similar meaning'));
+  await way('Words in the post').click();
+  await way('Text in pictures').click();
+  await arrow(way('Similar meaning'));
+  await page.keyboard.press('Escape');
+
+  await tagLine(page, 'Bread').hover();
+  await page.getByRole('button', { name: 'Manage the tag Bread' }).click();
+  const merge = page.getByRole('menuitem', { name: 'Merge into another tag' });
+  await hand(merge);
+  await merge.click();
+  await hand(page.getByRole('combobox', { name: 'Merge into' }));
+  await page.keyboard.press('Escape');
+
+  await side(page).getByRole('button', { name: /^Media/ }).click();
+  await page.getByRole('button', { name: 'Download all' }).click();
+  const kinds = page.getByRole('dialog').locator('.dialog__check');
+  for (const part of [kinds.first(), kinds.first().locator('input')]) await hand(part);
+  for (const part of [kinds.last(), kinds.last().locator('input')]) await arrow(part);
+});
+
 test('a collapsed sidebar stays collapsed, and a drag opens it for the drop', async ({ fakeX, openDashboard }) => {
   fakeX.setPosts(4);
   const page = await openDashboard();

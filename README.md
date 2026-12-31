@@ -98,7 +98,7 @@ One search box covers all of these. The button in the box, **Search in**, turns 
 
 | Search in | What it finds | Default |
 |---|---|---|
-| Words in the post | Words in the post, in its links and in your note | On |
+| Words in the post | Words in the post, its author's name, its links and your note | On |
 | Text in pictures | Words inside a screenshot or a slide | On |
 | Similar meaning | Posts about the same thing in other words | On |
 | What pictures show | A photo of a red car, for "a red car" | Off: downloads 154 MB, once |

@@ -58,12 +58,16 @@
   padding: 0 10px;
   border-radius: var(--radius);
   outline: none;
-  cursor: default;
+  cursor: pointer;
   user-select: none;
 }
 
 .menu__item[data-highlighted] {
   background: var(--hover);
+}
+
+.menu__item[data-disabled] {
+  cursor: default;
 }
 
 .menu__item[data-disabled]:not(.checkline) {
@@ -211,6 +215,7 @@
   color: inherit;
   font: inherit;
   font-size: var(--body);
+  cursor: pointer;
 }
 
 .dialog__field select:focus {
@@ -232,6 +237,7 @@
   height: 16px;
   margin: 0;
   accent-color: var(--accent);
+  cursor: inherit;
 }
 
 .checkline small {
@@ -257,10 +263,12 @@
 .dialog__check {
   padding: 10px 0;
   border-top: 1px solid var(--line);
+  cursor: pointer;
 }
 
 .dialog__check:has(:disabled) {
   color: var(--muted);
+  cursor: default;
 }
 
 .dialog__check + .dialog__text {

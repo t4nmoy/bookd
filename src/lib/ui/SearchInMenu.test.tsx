@@ -30,8 +30,8 @@ it('keeps the last way on, and says why', async () => {
   const onChange = vi.fn();
   render(<SearchInMenu value={{ ...NONE, meaning: true }} onChange={onChange} />);
   await userEvent.click(screen.getByRole('button', { name: 'Search in (some are off)' }));
-  expect((await item('Similar meaning', 'One way has to stay on')).getAttribute('aria-disabled')).toBe('true');
-  await item('Words in the post', 'Also in its links and your note');
+  expect((await item('Similar meaning', 'At least one has to stay on')).getAttribute('aria-disabled')).toBe('true');
+  await item('Words in the post', 'Also its author, links and your note');
   await userEvent.click(await item('Similar meaning'));
   expect(onChange).not.toHaveBeenCalled();
   await userEvent.click(await item('Words in the post'));
@@ -51,9 +51,9 @@ it('marks its button only while a way that is on at the start is off', () => {
 it('says what "What pictures show" does, and what turning it on downloads', async () => {
   const { rerender } = render(<SearchInMenu value={AT_START} onChange={() => {}} />);
   await userEvent.click(screen.getByRole('button', { name: 'Search in' }));
-  expect((await item('What pictures show', /finds a photo of one.*Downloads 154 MB, once/)).getAttribute('aria-checked')).toBe('false');
+  expect((await item('What pictures show', /finds photos of red cars.*Downloads 154 MB, once/)).getAttribute('aria-checked')).toBe('false');
   rerender(<SearchInMenu value={{ ...AT_START, pictureMeaning: true }} onChange={() => {}} />);
-  expect((await item('What pictures show', /finds a photo of one$/)).getAttribute('aria-checked')).toBe('true');
+  expect((await item('What pictures show', /finds photos of red cars$/)).getAttribute('aria-checked')).toBe('true');
   // Off again before the end of the download, and after it.
   rerender(<SearchInMenu value={AT_START} onChange={() => {}} />);
   await item('What pictures show', /Downloads 154 MB, once/);
@@ -61,5 +61,5 @@ it('says what "What pictures show" does, and what turning it on downloads', asyn
   await keepFiles(PICTURE_MODEL);
   rerender(<SearchInMenu value={AT_START} onChange={() => {}} />);
   await new Promise((done) => setTimeout(done, 20));
-  await item('What pictures show', /finds a photo of one$/);
+  await item('What pictures show', /finds photos of red cars$/);
 });

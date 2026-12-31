@@ -120,7 +120,7 @@ test('finds a post by what its picture shows, after the user turns that on', asy
   await page.reload();
   await page.getByRole('button', { name: 'Search in', exact: true }).click();
   await expect(way(page, 'What pictures show')).not.toBeChecked();
-  await expect(way(page, 'What pictures show')).toHaveAccessibleDescription('"a red car" finds a photo of one');
+  await expect(way(page, 'What pictures show')).toHaveAccessibleDescription('"a red car" finds photos of red cars');
 });
 
 test('says how far the download of the model that sees pictures is', async ({ fakeX, openDashboard }) => {
