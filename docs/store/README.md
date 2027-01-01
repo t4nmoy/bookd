@@ -1,5 +1,7 @@
 # Publishing Bookd in the Chrome Web Store
 
+Bookd is in the store since January 1, 2027: [the listing](https://chromewebstore.google.com/detail/bookd-search-and-organize/fageflnicnlblakgknihfoidmgnkdlgl).
+
 The texts and pictures for the [Developer Dashboard](https://chrome.google.com/webstore/devconsole), in the order of its tabs. When Bookd handles data in another way, change these together: this file, [PRIVACY.md](../../PRIVACY.md) and the welcome page (`src/lib/ui/Welcome.tsx`). The store can reject an extension when they disagree.
 
 ## Before the first upload
@@ -22,7 +24,7 @@ The texts and pictures for the [Developer Dashboard](https://chrome.google.com/w
    gh release create v<version> .output/bookd-<version>-chrome.zip --target <full commit hash> --title "Bookd <version>" --notes-file <file>
    ```
 
-   The README installs from the latest release. If the review asks for other code, leave this release as it is and start again with a higher version.
+   The README links to the latest release. If the review asks for other code, leave this release as it is and start again with a higher version.
 
 Google says that most reviews take a few days, and some a few weeks.
 
@@ -48,7 +50,7 @@ The posts and people in the screenshots are made up. [`src/assets/logo.svg`](../
 **Description:**
 
 ```text
-Bookd turns your X (Twitter) bookmarks into a library that you can search and organize. It runs in your browser: no account, no server, no analytics.
+Bookd turns your X (Twitter) bookmarks into a library that you can search and organize. It runs in your browser: no backend server, no sign-up, no analytics.
 
 FIND A POST AGAIN
 • Search by words, or by meaning: "cheap flights" finds a post about low-cost airlines.
@@ -150,7 +152,7 @@ Then check all three statements: no sale of data, no use for another purpose, no
 
 ## Distribution
 
-- **Visibility:** Unlisted for the first version, to try the real store version with a few people. Then Public. The review is the same.
+- **Visibility:** Public
 - **Payments:** free of charge
 - **Regions:** all
 

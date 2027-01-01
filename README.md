@@ -1,20 +1,20 @@
 # Bookd
 
+[![Version in the Chrome Web Store](https://img.shields.io/chrome-web-store/v/fageflnicnlblakgknihfoidmgnkdlgl?label=Chrome%20Web%20Store)](https://chromewebstore.google.com/detail/bookd-search-and-organize/fageflnicnlblakgknihfoidmgnkdlgl)
 [![Chrome 123 or newer](https://img.shields.io/badge/Chrome-123%2B-4285F4?logo=googlechrome&logoColor=white)](#requirements)
 [![Manifest V3](https://img.shields.io/badge/Manifest-V3-4285F4)](https://developer.chrome.com/docs/extensions/develop/migrate/what-is-mv3)
 [![TypeScript 5.9](https://img.shields.io/badge/TypeScript-5.9-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 
 Search and organize your X bookmarks. Everything stays on your machine.
 
-Bookd is a Chrome extension that copies your X (Twitter) bookmarks into a library in your browser. Find a post by its words, by its meaning, or by the text in its pictures. Group your posts with tags that Bookd suggests from your own bookmarks. The models run in your browser, so there is no account, no server and no analytics.
+Bookd is a Chrome extension that copies your X (Twitter) bookmarks into a library in your browser. Find a post by its words, by its meaning, or by the text in its pictures. Group your posts with tags that Bookd suggests from your own bookmarks. The models run in your browser, so there is no backend server, no sign-up and no analytics.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/search-dark.webp">
   <img alt="The Bookd dashboard. A search for “make a database faster” finds four posts about slow Postgres queries, and the first one is open beside the list." src="docs/images/search-light.webp">
 </picture>
 
-> [!NOTE]
-> Bookd is at version 0.1.0 and is not in the Chrome Web Store yet. Until then, you install it from a ZIP file, as [Getting started](#getting-started) shows.
+**[Install Bookd from the Chrome Web Store](https://chromewebstore.google.com/detail/bookd-search-and-organize/fageflnicnlblakgknihfoidmgnkdlgl)**. It is free.
 
 ## Contents
 
@@ -58,16 +58,13 @@ Bookd is a Chrome extension that copies your X (Twitter) bookmarks into a librar
 
 ### Install
 
-1. Download `bookd-<version>-chrome.zip` from the [latest release](https://github.com/t4nmoy/bookd/releases/latest).
-2. Unpack it into a folder that can stay where it is. Chrome runs Bookd from that folder.
-3. Open `chrome://extensions` and turn on **Developer mode**.
-4. Click **Load unpacked** and choose the folder that has the file `manifest.json` in it.
-5. Click **Bookd** in the extensions menu (the puzzle piece in the toolbar). The dashboard opens and says what Bookd does with your data. When you agree, the first sync starts.
+1. Open [Bookd in the Chrome Web Store](https://chromewebstore.google.com/detail/bookd-search-and-organize/fageflnicnlblakgknihfoidmgnkdlgl) and click **Add to Chrome**.
+2. Click **Bookd** in the extensions menu (the puzzle piece in the toolbar). The dashboard opens and says what Bookd does with your data. When you agree, the first sync starts.
+
+Chrome updates Bookd by itself, and your library stays.
 
 > [!WARNING]
-> Your library belongs to this installation. If you remove the extension, or move or rename its folder, you start with an empty library, without your tags and notes. The version in the Chrome Web Store will be a separate installation too. Save your library first with [**Export library**](#export-and-import).
-
-To build Bookd yourself, see [Build from source](#build-from-source).
+> Your library belongs to this installation. If you remove the extension, you start with an empty library, without your tags and notes. Save it first with [**Export library**](#export-and-import).
 
 ### The first run
 
@@ -75,13 +72,24 @@ To build Bookd yourself, see [Build from source](#build-from-source).
 2. It downloads the model for search by meaning: 110 MB, once.
 3. It reads your bookmarks and suggests the first tags. This needs a library of at least 50 bookmarks.
 
-### Update
+### Install without the store
 
-A copy from a ZIP file does not update itself.
+The [latest release](https://github.com/t4nmoy/bookd/releases/latest) has Bookd as a ZIP file. To build it yourself, see [Build from source](#build-from-source).
 
-1. Download the ZIP file of the [latest release](https://github.com/t4nmoy/bookd/releases/latest).
-2. Delete the files in your Bookd folder, and put the new ones in the same folder.
-3. Click the reload button of Bookd on `chrome://extensions`. Your library stays.
+1. Download `bookd-<version>-chrome.zip` and unpack it into a folder that can stay where it is. Chrome runs Bookd from that folder.
+2. Open `chrome://extensions` and turn on **Developer mode**.
+3. Click **Load unpacked** and choose the folder that has the file `manifest.json` in it.
+
+This copy does not update itself. For a new version, replace the files in the same folder and click the reload button of Bookd on `chrome://extensions`. If you move or rename the folder, you start with an empty library.
+
+### Move to the store version
+
+A copy from a ZIP file or from source has a library of its own. To take it with you:
+
+1. In the old copy, choose [**Export library**](#export-and-import).
+2. Install Bookd from the store, open it, and let it find your X account.
+3. Choose **Import library** there, and check your tags and notes.
+4. Remove the old copy on `chrome://extensions`.
 
 ## Usage
 
@@ -177,7 +185,7 @@ npm install
 npm run build
 ```
 
-Load the folder `.output/chrome-mv3` as in [Install](#install). On a Mac, press <kbd>⌘</kbd> <kbd>Shift</kbd> <kbd>.</kbd> in the dialog to see hidden folders. After a new build, click the reload button of Bookd on `chrome://extensions`.
+Load the folder `.output/chrome-mv3` as in [Install without the store](#install-without-the-store). On a Mac, press <kbd>⌘</kbd> <kbd>Shift</kbd> <kbd>.</kbd> in the dialog to see hidden folders. After a new build, click the reload button of Bookd on `chrome://extensions`.
 
 ### Commands
 
