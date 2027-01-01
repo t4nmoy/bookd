@@ -14,7 +14,7 @@ Bookd is a Chrome extension that copies your X (Twitter) bookmarks into a librar
 </picture>
 
 > [!NOTE]
-> Bookd is at version 0.1.0 and is not in the Chrome Web Store yet. You build it from source, as [Getting started](#getting-started) shows.
+> Bookd is at version 0.1.0 and is not in the Chrome Web Store yet. Until then, you install it from a ZIP file, as [Getting started](#getting-started) shows.
 
 ## Contents
 
@@ -54,26 +54,20 @@ Bookd is a Chrome extension that copies your X (Twitter) bookmarks into a librar
 ### Requirements
 
 - Google Chrome 123 or newer, on a desktop computer
-- [Node.js](https://nodejs.org/) 24, with npm
 - An X account that is logged in in the same Chrome
 
 ### Install
 
-1. Build the extension:
-
-   ```bash
-   git clone https://github.com/t4nmoy/bookd.git
-   cd bookd
-   npm install
-   npm run build
-   ```
-
-2. Open `chrome://extensions` and turn on **Developer mode**.
-3. Click **Load unpacked** and choose the folder `.output/chrome-mv3`. On a Mac, press <kbd>⌘</kbd> <kbd>Shift</kbd> <kbd>.</kbd> in the dialog to see hidden folders.
-4. Click **Bookd** in the extensions menu (the puzzle piece in the toolbar). The dashboard opens and says what Bookd does with your data. When you agree, the first sync starts.
+1. Download `bookd-<version>-chrome.zip` from the [latest release](https://github.com/t4nmoy/bookd/releases/latest).
+2. Unpack it into a folder that can stay where it is. Chrome runs Bookd from that folder.
+3. Open `chrome://extensions` and turn on **Developer mode**.
+4. Click **Load unpacked** and choose the folder that has the file `manifest.json` in it.
+5. Click **Bookd** in the extensions menu (the puzzle piece in the toolbar). The dashboard opens and says what Bookd does with your data. When you agree, the first sync starts.
 
 > [!WARNING]
-> Your library belongs to this installation. If you remove the extension or move its folder, you start with an empty library, without your tags and notes. Save them first with [**Export library**](#export-and-import).
+> Your library belongs to this installation. If you remove the extension, or move or rename its folder, you start with an empty library, without your tags and notes. The version in the Chrome Web Store will be a separate installation too. Save your library first with [**Export library**](#export-and-import).
+
+To build Bookd yourself, see [Build from source](#build-from-source).
 
 ### The first run
 
@@ -83,13 +77,11 @@ Bookd is a Chrome extension that copies your X (Twitter) bookmarks into a librar
 
 ### Update
 
-```bash
-git pull
-npm install
-npm run build
-```
+A copy from a ZIP file does not update itself.
 
-Then click the reload button of Bookd on `chrome://extensions`. Your library stays.
+1. Download the ZIP file of the [latest release](https://github.com/t4nmoy/bookd/releases/latest).
+2. Delete the files in your Bookd folder, and put the new ones in the same folder.
+3. Click the reload button of Bookd on `chrome://extensions`. Your library stays.
 
 ## Usage
 
@@ -173,6 +165,21 @@ flowchart LR
 Bookd is built with [WXT](https://wxt.dev/), React, TypeScript, [Dexie](https://dexie.org/), [MiniSearch](https://lucaong.github.io/minisearch/), [Transformers.js](https://huggingface.co/docs/transformers.js), [Tesseract.js](https://github.com/naptha/tesseract.js) and [Base UI](https://base-ui.com/). [CLAUDE.md](CLAUDE.md) describes the architecture in detail, with the rules that the code keeps.
 
 ## Development
+
+### Build from source
+
+You need [Node.js](https://nodejs.org/) 24, with npm.
+
+```bash
+git clone https://github.com/t4nmoy/bookd.git
+cd bookd
+npm install
+npm run build
+```
+
+Load the folder `.output/chrome-mv3` as in [Install](#install). On a Mac, press <kbd>⌘</kbd> <kbd>Shift</kbd> <kbd>.</kbd> in the dialog to see hidden folders. After a new build, click the reload button of Bookd on `chrome://extensions`.
+
+### Commands
 
 | Command | What it does |
 |---|---|
