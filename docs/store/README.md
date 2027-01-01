@@ -16,6 +16,13 @@ The texts and pictures for the [Developer Dashboard](https://chrome.google.com/w
 3. Run `npm run zip`. The file is `.output/bookd-<version>-chrome.zip`.
 4. Upload it on the **Package** tab, and check the texts below.
 5. Click **Submit for review**. Clear the checkbox for publishing by itself if you want to choose the moment. An approved version waits for 30 days.
+6. Create the GitHub release, with the same ZIP file and the pushed commit that it was built from. There is no need to wait for the review:
+
+   ```bash
+   gh release create v<version> .output/bookd-<version>-chrome.zip --target <full commit hash> --title "Bookd <version>" --notes-file <file>
+   ```
+
+   The README installs from the latest release. If the review asks for other code, leave this release as it is and start again with a higher version.
 
 Google says that most reviews take a few days, and some a few weeks.
 
